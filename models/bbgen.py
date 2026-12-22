@@ -65,7 +65,7 @@ class Model:
         print('UV 使用高さ', max(sky), '/', self.uvh)
     def paint(self):
         NW, NH = self.uv * self.D, self.uvh * self.D
-        img = np.zeros((NH, NW, 4), np.uint8)
+        img = np.zeros((NH, NW, 4), np.uint8); lit = np.zeros_like(img)
         for n, c in enumerate(self.cubes):
             if c['mirror_of'] is not None: continue
             D = c['dens']; k = self.D // D                                            # D: このキューブの塗りの細かさ
@@ -83,11 +83,15 @@ class Model:
                         q = Q(); q.face, q.i, q.j, q.w, q.h, q.n, q.name = f, i, j, W, H, n, c['name']
                         q.x, q.y, q.z = pos(min(fw, max(0, (px + i + .5) / D - fu)), min(fh, max(0, (py + j + .5) / D - fv)))
                         col = c['paint'](q)
-                        if col is not None: img[(py + j) * k:(py + j + 1) * k, (px + i) * k:(px + i + 1) * k] = (*mul(col, self.shade.get(f, 1)), 255)
+                        if col is None: continue
+                        s = np.s_[(py + j) * k:(py + j + 1) * k, (px + i) * k:(px + i + 1) * k]; img[s] = (*mul(col[:3], self.shade.get(f, 1)), 255)
+                        lit[s] = img[s] if len(col) > 3 else 0                    # 4つ目の値がある色は光るドット
+        self.lit = Image.fromarray(lit) if lit.any() else None
         return Image.fromarray(img)
     def save(self, folder, animations=()):
         self.pack(); tex = self.paint(); buf = io.BytesIO(); tex.save(buf, 'PNG', optimize=True)
         open(os.path.join(folder, self.name + '_texture.png'), 'wb').write(buf.getvalue())
+        if self.lit: self.lit.save(os.path.join(folder, self.name + '_glow.png'), optimize=True)
         els = []
         for c in self.cubes:
             w, h, d = self.size(c); u, v = c['uv']
