@@ -270,7 +270,7 @@ def skirt(q):
 C('skirt', 'skirt_main', (-3.25, 3.25, -2), (3.25, 5, 2.25), skirt, inflate=.02)
 S('skirt', 'skirt_panel', (.75, 2.75, -2.6), (2.25, 5, -1.85), skirt_front)
 S('skirt', 'skirt_corner', (2.25, 3.25, -2.6), (3.75, 5, -1.85), skirt_front)
-S('skirt', 'skirt_side', (3, 3.25, -1.85), (3.75, 5, 2.4), skirt)
+S('skirt', 'skirt_side', (3, 3.25, -1.85), (3.5, 5, 2.4), skirt)
 C('skirt', 'skirt_inner', (-.75, 3.25, -2.45), (.75, 5, -1.95), TAN)
 leaf('skirt', 'belt_leaf', 2.75, 3.75, -2.8, 28)
 
@@ -313,7 +313,7 @@ def cape(q):
     return c
 Q.name_low = False
 C('cape', 'cape_upper', (-4, 5, 2.25), (4, 9.5, 2.75), cape)
-C('cape_lower', 'cape_mid', (-4.75, 2.5, 2.5), (3.5, 5.25, 3), cape)
+C('cape_lower', 'cape_mid', (-4.75, 2.5, 2.5), (3.25, 5.25, 3), cape)
 C('cape_lower', 'cape_hem', (-4, 1.5, 2.75), (3, 2.75, 3.25), cape)
 C('cape_lower', 'cape_hem_corner', (-5.5, 1, 2.65), (-4, 4, 3.15), cape)   # 右側は弓が通るので細くする
 
@@ -349,7 +349,7 @@ def euler(m):
     return [round(math.degrees(v), 4) for v in (math.atan2(m[2, 1], m[2, 2]), y, math.atan2(m[1, 0], m[0, 0]))]
 T = json.loads(os.environ.get('BOW', '[24, 62, 0.14, 45, 0.4]'))   # 腕の上げ / 開き / 弓の横傾き / ひねり / 弦の離れ
 ARM = (T[0], 0, T[1])
-GRIP = (4, 4.75, 0)
+GRIP = (4, 4.97, 0)
 up = np.array([T[2], .58, -.75]); up /= np.linalg.norm(up)       # 弓の上端の向き (モデル座標)
 u = rot(ARM).T @ up                                              # 柄が拳の前後の面をまっすぐ貫くよう、腕を軸まわりに回す
 ARM = euler(rot(ARM) @ rot((0, math.degrees(math.atan2(-u[0], -u[2])), 0)))
