@@ -22,3 +22,13 @@ node tools/blockbench/shot.cjs model.bbmodel out.png 25,8 0,0 90,0     # 任意�
 python3 tools/blockbench/check_penetration.py model.bbmodel bow,string_upper   # 指定ボーンのめり込み量 (待機姿勢)
 python3 tools/blockbench/check_zfight.py model.bbmodel                 # 同じ平面に重なってちらつく面
 ```
+
+## アニメーションの検査
+
+```bash
+node tools/blockbench/dump_pose.cjs model.bbmodel pose.json 12         # 動作中の全キューブの位置を本体から取り出す
+python3 models/check_anim.py slash                                      # ボスの動作中のめり込み・足の沈み・手と柄・刃の向き (省略で全部)
+```
+
+Blockbench の Java 書き出しは全アニメを1つのクラスにまとめる。1キー約28バイトで、合計が約2300キーを超えると
+64KB の上限で「code too large」のコンパイルエラーになる。キーは `models/bbanim.py` の `tol` で間引く。

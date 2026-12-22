@@ -5,8 +5,10 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 from bbgen import Model, rnd, mix, mul, rot, euler
 
-M = Model('ruin_knight_lord', 256, 1, dict(north=1.12, east=1.2, west=1.2, south=1.08, down=1.25))
-bone, C, S = M.bone, M.C, M.S
+M = Model('ruin_knight_lord', 256, 2, dict(north=1.12, east=1.2, west=1.2, south=1.08, down=1.25), uvh=512)
+bone = M.bone
+def C(*a, **k): M.C(*a, **{'dens': 1, **k})
+def S(*a, **k): M.S(*a, **{'dens': 1, **k})
 
 # ---------------------------------------------------------------- 色
 ST = [(30, 34, 38), (50, 57, 61), (72, 81, 84), (96, 107, 108), (136, 149, 146)]     # 石: 暗 -> 明
@@ -85,6 +87,7 @@ for s, n in ((1, 'right'), (-1, 'left')):
     bone(f'{n}_tasset', 'body', (9 * s, 45, 0), (0, 0, 13 * s))
     bone(f'{n}_leg', 'root', (HIP[0] * s, HIP[1], 0), (0, 0, 7 * s))
     bone(f'{n}_shin', f'{n}_leg', (KNEE[0] * s, KNEE[1], 0), (0, -14 * s, -7 * s))
+    bone(f'{n}_foot', f'{n}_shin', (KNEE[0] * s, 4, 0))
 
 # ---------------------------------------------------------------- 胴
 C('body', 'pelvis', (-8, 36, -5.5), (8, 45, 5.5), under)
@@ -158,9 +161,9 @@ S(N, 'greave', (2.5, 4, -5.5), (12.5, 19, 5.5), plate('b', .1))
 S(N, 'greave_front', (4, 5, -7), (11, 18, -5), plate('s', 0, .5))
 S(N, 'knee', (2, 17, -7.5), (13, 24, 4), plate('b', .1, .3))
 S(N, 'knee_cap', (4.5, 18.5, -9), (10.5, 25.5, -7), plate('t', 0, 1))
-S(N, 'boot', (1.5, -.15, -7), (13.5, 5, 6.5), plate('', .25))
-S(N, 'boot_toe', (2.5, -.15, -11), (12.5, 3.5, -6.5), plate('t', .1))
-S(N, 'boot_tip', (4.5, -.15, -13), (10.5, 2, -10.5), gold_)
+S('right_foot', 'boot', (1.5, -.15, -7), (13.5, 5, 6.5), plate('', .25))
+S('right_foot', 'boot_toe', (2.5, -.15, -11), (12.5, 3.5, -6.5), plate('t', .1))
+S('right_foot', 'boot_tip', (4.5, -.15, -13), (10.5, 2, -10.5), gold_)
 
 # ---------------------------------------------------------------- 腕 (2ボーン)。肘と手の位置から回転を求める
 GRIP_Z = -21.0
@@ -181,7 +184,7 @@ def fist(q):
     if q.face in ('up', 'down'): return ST[2] if q.i % 2 else ST[1]
     return ramp(ST, 3.4 - .5 * (q.j % 3) if q.j < q.h - 1 else 1.4)
 def cuff(q): return UN[1] if q.face == 'down' else gold_(q)
-for s, n, el, h in ((1, 'right', (16.6, 50.3, -8.2), RH), (-1, 'left', (-16.8, 51.1, -9.6), LH)):
+for s, n, el, h in ((1, 'right', (17.2, 50.4, -8.4), RH), (-1, 'left', (-17.8, 51.3, -9.6), LH)):
     ra, rf, F, ln = solve(s, el, h); arms[n] = (F, ln)
     bone(f'{n}_arm', 'body', (SH[0] * s, SH[1], SH[2]), ra)
     bone(f'{n}_forearm', f'{n}_arm', (EL[0] * s, EL[1], EL[2]), rf)
@@ -195,10 +198,9 @@ for s, n, el, h in ((1, 'right', (16.6, 50.3, -8.2), RH), (-1, 'left', (-16.8, 5
     C(f, f'{n}_cuff', (x - 4.25, hy + 4, z - 4.25), (x + 4.25, hy + 5.5, z + 4.25), cuff)
     C(f, f'{n}_fist', (x - 3.5, hy - 3.5, z - 3.25), (x + 3.5, hy + 4.5, z + 3.25), fist)
 
-# ---------------------------------------------------------------- 大剣: 右前腕の子。局所 +Y が柄頭
-F, ln = arms['right']
-o = np.array([EL[0], EL[1] - ln, EL[2]])
-bone('greatsword', 'right_forearm', o, euler(F.T))
+# ---------------------------------------------------------------- 大剣: +Y が柄頭。地面に刺さったまま手を離せるように root の子にする
+o = np.array(RH, float)
+bone('greatsword', 'root', o)
 G = lambda n, a, z, p, **k: C('greatsword', 'sword_' + n, (a[0] + o[0], a[1] + o[1] - 43.5, a[2] + o[2]), (z[0] + o[0], z[1] + o[1] - 43.5, z[2] + o[2]), p,
                               origin=tuple(np.array(k.pop('at', (0, 43.5, 0))) + [o[0], o[1] - 43.5, o[2]]), **k)
 def G2(n, a, z, p, **k):
@@ -256,12 +258,89 @@ def cape(q):
         if tower or sword: c = AU[2] if rnd(q.i, q.j, 6) > .3 else AU[1]
     if q.y < 20 and rnd(math.floor(q.x + 60) // 2, math.floor(q.y) // 2, 41) > .7 + q.y / 90: c = MO[1]
     return c
-C('cape_upper', 'cape_mantle', (-15, 66, 8.5), (15, 73, 11), lambda q: MO[int(rnd(q.i // 2, q.j, q.n) * 2.99)] if rnd(q.i, q.j // 2, 3) > .25 else CL[2])
-C('cape_upper', 'cape_back', (-14.5, 43, 9.25), (14.5, 68, 10.75), cape)
-S('cape_upper', 'cape_flare', (14.5, 43, 9.5), (18, 60, 10.5), cape)
-C('cape_lower', 'cape_wide', (-20.5, 22, 9.5), (20.5, 45, 11), cape)
+C('cape_upper', 'cape_mantle', (-13, 66, 9.25), (13, 73, 12), lambda q: MO[int(rnd(q.i // 2, q.j, q.n) * 2.99)] if rnd(q.i, q.j // 2, 3) > .25 else CL[2])
+C('cape_upper', 'cape_back', (-14.5, 43, 10), (14.5, 68, 11.5), cape)
+S('cape_upper', 'cape_flare', (14.5, 43, 10.25), (18, 60, 11.25), cape)
+C('cape_lower', 'cape_wide', (-20.5, 22, 10.25), (20.5, 45, 11.75), cape)
 for k, (x0, x1, y) in enumerate([(-23, -15, 4), (-15, -8.5, 8.5), (-8.5, -1, 3.5), (-1, 6, 7.5), (6, 14, 3.5), (14, 23, 6)]):
-    C('cape_lower', f'cape_hem_{k}', (x0, y, 9.75), (x1, 23, 10.75 + .3 * (k % 2)), cape)
+    C('cape_lower', f'cape_hem_{k}', (x0, y, 10.5), (x1, 23, 11.5 + .3 * (k % 2)), cape)
+
+# ---------------------------------------------------------------- 演出 (アニメーション中だけ見える)
+# 鎧の光: 鎧と同じ形の殻を内側に隠しておき、ボーンを少し拡大すると表面に光の線が浮き出る。線以外は透明なので鎧の模様は残る。
+def rune(q):
+    e, t, b = edge(q)
+    if min(e, t, b) == 0: return EM[3] if rnd(q.i // 2, q.j // 2, 5) > .45 else EM[2]
+    if q.face in ('up', 'down') or min(q.w, q.h) < 7: return None
+    c = abs(q.i - (q.w - 1) / 2); m = q.j - q.h // 2                                      # 中央のルーン文字
+    k = int(c) + abs(m)
+    if k == 3: return EM[2]
+    if k == 0: return EM[3]
+GLOW = {}
+def shell(name, parent, origin, cubes, scale):
+    bone(name, parent, origin); GLOW[name] = scale
+    for c in [c for c in M.cubes if c['name'] in cubes]:
+        C(name, 'glow_' + c['name'], c['a'], c['z'], rune, c['rot'], c['origin'], inflate=c['inflate'] - .3)
+shell('fx_glow_body', 'body', (0, 58, 0), ['pectoral_r', 'pectoral_l', 'pectoral_step_r', 'pectoral_step_l', 'belly_lame_a', 'belly_lame_b', 'belly_lame_c', 'gorget_front'], 1.09)
+shell('fx_glow_head', 'head', (0, 79, 0), ['cheek_r', 'cheek_l', 'skull'], 1.1)
+for s, n in ((1, 'right'), (-1, 'left')):
+    q = n[0]
+    shell(f'fx_glow_pauldron_{n}', f'{n}_pauldron', (17 * s, 68, 0), [f'pauldron_{k}_{q}' for k in ('main', 'front', 'lame', 'top')], 1.1)
+    shell(f'fx_glow_arm_{n}', f'{n}_forearm', (EL[0] * s, 40, EL[2]), [f'{n}_elbow', f'{n}_gauntlet', f'{n}_gauntlet_low'], 1.14)
+    shell(f'fx_glow_tasset_{n}', f'{n}_tasset', (9 * s, 37, 0), [f'tasset_a_{q}', f'tasset_b_{q}', f'tasset_front_{q}'], 1.13)
+    shell(f'fx_glow_shin_{n}', f'{n}_shin', (7.5 * s, 14, 0), [f'greave_{q}', f'greave_front_{q}', f'knee_{q}'], 1.12)
+
+# 地面に出るもの: 胸の中に 1/K の大きさで隠し、アニメーションで位置と大きさを与える。座標は出現位置の中心から見た実寸。
+FXO, FXK = (0, 63, 0), {}
+def fx(name, K): bone(name, 'root', FXO); FXK[name] = K
+def FX(b, name, a, z, paint, rot=(0, 0, 0), at=(0, 0, 0), **k):
+    K = FXK[b]; f = lambda v: tuple(FXO[i] + v[i] / K for i in range(3)); M.C(b, name, f(a), f(z), paint, rot, f(at), **k)
+def lit(v): return lambda q: ramp(EM, v + (.4 if rnd(q.i, q.j, q.n) > .5 else -.2))
+
+fx('fx_aura', 6)                                                                       # 足元の魔法陣
+for k in range(12):
+    FX('fx_aura', f'aura_ring_{k}', (-9.2, .1, -35), (9.2, .7, -33.2), lit(2.4), rot=(0, 30 * k, 0))
+    if k % 2 == 0: FX('fx_aura', f'aura_ray_{k}', (-.8, .1, -33.5), (.8, .5, -24), lit(1.6), rot=(0, 30 * k, 0))
+for k in range(2):
+    for j in range(3): FX('fx_aura', f'aura_tri_{k}{j}', (-21, .15 + .1 * k, -12.7), (21, .55 + .1 * k, -11.3), lit(2), rot=(0, 120 * j + 60 * k, 0))
+fx('fx_beams', 7)                                                                      # 立ちのぼる光の柱
+for k in range(12):
+    h = (46, 72, 34, 60)[k % 4]
+    FX('fx_beams', f'beam_{k}', (-.9, 0, -34.9), (.9, h, -33.3), lit(2.5 if k % 2 else 1.9), rot=(0, 30 * k + 15, 0))
+fx('fx_cracks', 6)                                                                     # 光る亀裂: 折れ線を放射状に
+for k in range(9):
+    ang = math.radians(40 * k + 14 * (rnd(k, 3) - .5)); x = z = 0; d = ang; w = 3.2
+    for j in range(4):
+        L = 8.5 + 4 * rnd(k, j, 7); cx, cz = x - math.sin(d) * L / 2, z - math.cos(d) * L / 2
+        lift = .02 * k + .05 * j
+        FX('fx_cracks', f'crack_{k}_{j}', (cx - w / 2 - .7, 0, cz - L / 2 - .4), (cx + w / 2 + .7, .4 + lift, cz + L / 2 + .4), dark, rot=(0, math.degrees(d), 0), at=(cx, 0, cz))
+        FX('fx_cracks', f'crack_glow_{k}_{j}', (cx - w / 2, 0, cz - L / 2), (cx + w / 2, .9 + lift, cz + L / 2), lit(2.6 - .4 * j), rot=(0, math.degrees(d), 0), at=(cx, 0, cz))
+        x -= math.sin(d) * L; z -= math.cos(d) * L; d += (rnd(k, j, 11) - .5) * 1.5; w = max(1, w - .7)
+ROCKS = 6
+for k in range(ROCKS):
+    fx(f'fx_rock_{k}', 3); s = 2.5 + 2 * rnd(k, 5)
+    FX(f'fx_rock_{k}', f'rock_{k}', (-s, -s * .7, -s * .8), (s, s * .7, s * .8), plate('', .25, .4), rot=(20 * k, 35 * k, 0))
+    FX(f'fx_rock_{k}', f'rock_{k}b', (-s * .5, s * .3, -s * .6), (s * 1.2, s * 1.2, s * .5), plate('', .25, .7), rot=(20 * k, 35 * k, 0))
+# 召喚される苔むした石の兵士 (K=4、1ドット=2ユニット)
+def mstone(q):
+    e, t, b = edge(q); v = 2.3 + (rnd(q.i, q.j, q.n) - .5) * 1.3 + (1 if t == 0 else 0) - (.8 if b == 0 else 0)
+    return MO[int(rnd(q.i, q.j, q.n, 3) * 2.99)] if rnd(q.i, q.j, q.n, 7) < (.6 if q.face == 'up' else .16 if q.j < 3 else .05) else ramp(ST, v)
+def mface(q):
+    if q.face != 'north': return mstone(q)
+    c = abs(q.i - (q.w - 1) / 2)
+    if q.j == 2: return dark(q) if c < .6 or c > 2.6 else EM[3]
+    if q.j > 2 and c < .6: return dark(q)
+    return mstone(q)
+def msteel(q): return ramp(STEEL, 1.6 + rnd(q.i, q.j, q.n))
+for s, n in ((1, 'r'), (-1, 'l')):
+    b = 'fx_minion_' + n; fx(b, 4); P_ = lambda nm, a, z, p, **k: FX(b, f'minion_{n}_{nm}', a, z, p, **k)
+    P_('leg_a', (1, 0, -3), (7, 10, 3), mstone); P_('leg_b', (-7, 0, -3), (-1, 10, 3), mstone)
+    P_('body', (-8, 10, -4), (8, 24, 4), mstone); P_('belt', (-8.5, 10, -4.5), (8.5, 12.5, 4.5), gold_); P_('gem', (-2, 16, -5), (2, 20, -4), gem)
+    P_('head', (-7, 24, -6), (7, 36, 6), mface); P_('brow', (-8, 33, -7), (8, 36, -5), mstone); P_('crest', (-1.5, 36, -5), (1.5, 40, 5), mstone)
+    P_('shoulder_a', (7, 19, -5), (14, 26, 5), mstone); P_('shoulder_b', (-14, 19, -5), (-7, 26, 5), mstone)
+    P_('arm_a', (8, 10, -3), (13, 20, 3), mstone, rot=(35, 0, 0), at=(10, 20, 0)); P_('arm_b', (-13, 10, -3), (-8, 20, 3), mstone, rot=(25, 0, 0), at=(-10, 20, 0))
+    P_('blade', (9.5, 11, -26), (11.5, 15, -8), msteel, rot=(35, 0, 0), at=(10, 20, 0)); P_('hilt', (8, 9, -8), (13, 17, -6), gold_, rot=(35, 0, 0), at=(10, 20, 0))
+    P_('shield', (-15, 5, -10), (-4, 19, -8), mstone); P_('shield_gem', (-11.5, 10, -11), (-7.5, 14, -10), gem)
 
 if __name__ == '__main__':
-    M.save(HERE)
+    import animate
+    M.save(HERE, animate.build(M, sys.modules[__name__]))

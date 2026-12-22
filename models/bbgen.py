@@ -29,18 +29,18 @@ class Q:
     __slots__ = 'face x y z i j w h n name'.split()
 
 class Model:
-    def __init__(self, name, uv, density=1, shade=None):
-        self.name, self.uv, self.D = name, uv, density
+    def __init__(self, name, uv, density=1, shade=None, uvh=None):
+        self.name, self.uv, self.uvh, self.D = name, uv, uvh or uv, density
         self.bones, self.cubes = {}, []
         self.ns = uuid.uuid5(uuid.UUID('6f1d3c1e-0000-4000-8000-000000000001'), name)
         self.shade = shade or {}
     def uid(self, s): return str(uuid.uuid5(self.ns, s))
     def bone(self, name, parent, origin, rot=(0, 0, 0)):
         self.bones[name] = dict(name=name, parent=parent, origin=[round(v, 4) for v in origin], rot=list(rot))
-    def C(self, b, name, a, z, paint, rot=(0, 0, 0), origin=None, inflate=0.0, mirror_of=None):
+    def C(self, b, name, a, z, paint, rot=(0, 0, 0), origin=None, inflate=0.0, mirror_of=None, dens=None):
         a, z = [round(v, 4) for v in a], [round(v, 4) for v in z]
         assert all(q > p for p, q in zip(a, z)), name
-        self.cubes.append(dict(bone=b, name=name, a=a, z=z, paint=paint, rot=list(rot), origin=list(origin or self.bones[b]['origin']), inflate=inflate, mirror_of=mirror_of))
+        self.cubes.append(dict(bone=b, name=name, a=a, z=z, paint=paint, rot=list(rot), origin=list(origin or self.bones[b]['origin']), inflate=inflate, mirror_of=mirror_of, dens=dens or self.D))
     def S(self, b, name, a, z, paint, rot=(0, 0, 0), origin=None, **k):
         """左右対称に2つ。引数は +X (右) 側。b が 'x_right' なら左側は 'x_left' に入れる。
         左側は右側のテクスチャを鏡写しで共有する。"""
@@ -58,16 +58,17 @@ class Model:
         for i in order:
             w, h, d = self.size(cs[i]); W, H = math.ceil(2 * (w + d)), math.ceil(h + d)
             y, x = min((max(sky[x:x + W]), x) for x in range(U - W + 1))
-            assert y + H <= U, 'テクスチャに入りきらない: ' + cs[i]['name']
+            assert y + H <= self.uvh, 'テクスチャに入りきらない: ' + cs[i]['name']
             cs[i]['uv'] = (x, y); sky[x:x + W] = [y + H] * W
         for c in cs:
             if c['mirror_of'] is not None: c['uv'] = cs[c['mirror_of']]['uv']
-        print('UV 使用高さ', max(sky), '/', U)
+        print('UV 使用高さ', max(sky), '/', self.uvh)
     def paint(self):
-        D, N = self.D, self.uv * self.D
-        img = np.zeros((N, N, 4), np.uint8)
+        NW, NH = self.uv * self.D, self.uvh * self.D
+        img = np.zeros((NH, NW, 4), np.uint8)
         for n, c in enumerate(self.cubes):
             if c['mirror_of'] is not None: continue
+            D = c['dens']; k = self.D // D                                            # D: このキューブの塗りの細かさ
             w, h, d = self.size(c); u, v = c['uv']; (x0, y0, z0), (x1, y1, z1) = c['a'], c['z']
             F = dict(
                 east=(u, v + d, d, h, lambda s, t: (x1, y1 - t, z1 - s)), north=(u + d, v + d, w, h, lambda s, t: (x1 - s, y1 - t, z0)),
@@ -82,7 +83,7 @@ class Model:
                         q = Q(); q.face, q.i, q.j, q.w, q.h, q.n, q.name = f, i, j, W, H, n, c['name']
                         q.x, q.y, q.z = pos(min(fw, max(0, (px + i + .5) / D - fu)), min(fh, max(0, (py + j + .5) / D - fv)))
                         col = c['paint'](q)
-                        if col is not None and px + i < N and py + j < N: img[py + j, px + i] = (*mul(col, self.shade.get(f, 1)), 255)
+                        if col is not None: img[(py + j) * k:(py + j + 1) * k, (px + i) * k:(px + i + 1) * k] = (*mul(col, self.shade.get(f, 1)), 255)
         return Image.fromarray(img)
     def save(self, folder, animations=()):
         self.pack(); tex = self.paint(); buf = io.BytesIO(); tex.save(buf, 'PNG', optimize=True)
@@ -100,10 +101,9 @@ class Model:
             b = self.bones[n]
             return dict(name=n, origin=b['origin'], rotation=b['rot'], color=0, uuid=self.uid('bone/' + n), export=True, mirror_uv=False, isOpen=n in ('root', 'body'), locked=False,
                         visibility=True, autouv=0, children=[node(m) for m in self.bones if self.bones[m]['parent'] == n] + [self.uid('cube/' + c['name']) for c in self.cubes if c['bone'] == n])
-        N = self.uv * self.D
         json.dump(dict(meta=dict(format_version='4.10', model_format='modded_entity', box_uv=True), name=self.name, model_identifier='', modded_entity_version='1.17',
-                       modded_entity_flip_y=True, visible_box=[5, 7, 3], variable_placeholders='', resolution=dict(width=self.uv, height=self.uv), elements=els, outliner=[node('root')],
-                       textures=[dict(name=self.name + '_texture.png', id='0', width=N, height=N, uv_width=self.uv, uv_height=self.uv, render_mode='default', visible=True, internal=True,
+                       modded_entity_flip_y=True, visible_box=[5, 7, 3], variable_placeholders='', resolution=dict(width=self.uv, height=self.uvh), elements=els, outliner=[node('root')],
+                       textures=[dict(name=self.name + '_texture.png', id='0', width=self.uv * self.D, height=self.uvh * self.D, uv_width=self.uv, uv_height=self.uvh, render_mode='default', visible=True, internal=True,
                                       saved=True, uuid=self.uid('texture'), source='data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode())],
                        animations=list(animations)), open(os.path.join(folder, self.name + '.bbmodel'), 'w'), ensure_ascii=False)
         print('キューブ', len(els), 'ボーン', len(self.bones))
