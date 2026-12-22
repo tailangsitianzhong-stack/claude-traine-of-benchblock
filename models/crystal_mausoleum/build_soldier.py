@@ -98,4 +98,6 @@ def boot(q):
     if q.face in ('up',) or q.j == 0: return ramp(BR, 2.2 + .6 * (rnd(q.i // 2, q.n, F(q)) - .5))
     return ramp(ST, .5 + rnd(q.i // 2, q.n) * .5) if q.h - 1 - q.j == 0 else stone(lift=.2)(q)
 S('right_leg', 'boot', (.25, 0, -2), (3.25, 2.25, 2), boot)
-if __name__ == '__main__': M.save(HERE + '/crystal_soldier')
+if __name__ == '__main__':
+    import anim_small
+    M.save(HERE + '/crystal_soldier', anim_small.soldier(M))

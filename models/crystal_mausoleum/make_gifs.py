@@ -1,0 +1,18 @@
+"""全アニメーションを Blockbench で撮り、敵ごとに GIF とキーフレーム一覧を作る。使い方: python3 make_gifs.py 作業フォルダ [名前...]"""
+import json, os, subprocess, sys
+from PIL import Image, ImageDraw
+W, names = sys.argv[1], sys.argv[2:]; HERE = os.path.dirname(os.path.abspath(__file__)); SHOT = HERE + '/../../tools/blockbench/shot.cjs'; FPS, Z = 15, 400
+ZOOM = dict(mausoleum_crystal_golem=1.3, crystal_mausoleum_seraph=1.15); YAW = {'mausoleum_crystal_golem': '28,8', 'crystal_mausoleum_seraph': '25,8', 'crystal_archer': '-42,10'}
+JP = dict(idle='idle', walk='walk', move='move')
+for n in names:
+    A = json.load(open(f'{HERE}/{n}/{n}.bbmodel'))['animations']; jobs = [(a['name'], k / FPS) for a in A for k in range(round(a['length'] * FPS))]; fr = []
+    for i in range(0, len(jobs), 40):
+        o = f'{W}/{n}_{i}.png'; subprocess.run(['node', SHOT, f'{HERE}/{n}/{n}.bbmodel', o] + [f'{YAW.get(n, "30,10")},{a},{t:.4f}' for a, t in jobs[i:i + 40]], check=True, env=dict(os.environ, SIZE=str(Z), ZOOM=str(ZOOM.get(n, 1.25))))
+        im = Image.open(o).convert('RGB'); fr += [im.crop((k * Z, 0, k * Z + Z, Z)) for k in range(im.width // Z)]
+    out = []
+    for a in A:
+        f = [x for x, (b, _) in zip(fr, jobs) if b == a['name']]
+        for x in f: ImageDraw.Draw(x).text((12, 8), a['name'], fill=(70, 66, 74), font_size=22)
+        out += f * (2 if a['loop'] == 'loop' and a['length'] < 1.7 else 1) if a['loop'] == 'loop' else (f + [f[0]] * 5) * (2 if a['length'] < 1.6 else 1)
+    pal = Image.new('RGB', (Z * 8, Z)); [pal.paste(out[len(out) * k // 8], (Z * k, 0)) for k in range(8)]; pal = pal.quantize(160); q = [x.quantize(palette=pal, dither=0) for x in out]
+    q[0].save(f'{HERE}/{n}/{n}_animations.gif', save_all=True, append_images=q[1:], duration=round(1000 / FPS / 10) * 10, loop=0); print(n, len(out), 'コマ', os.path.getsize(f'{HERE}/{n}/{n}_animations.gif') // 1024, 'KB')

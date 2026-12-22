@@ -82,6 +82,14 @@ def crystal(M, b, name, p, d, w, L, cs, tip=0, twist=20, sink=.5, u=.5, dens=Non
     for n, k in enumerate((.75, .45) if tip and w >= 2 * u * 2 else (.6,) if tip else ()):   # 細くなる先端
         k = max(u, round(w * k / u) * u); a, tl = y1 + tip * n * .6, tip * (.6 if w >= 4 * u else 1); M.C(b, name + '_tip' + 'ab'[n], (x - k / 2, a - .01, z - k / 2), (x + k / 2, a + tl, z + k / 2), crystal_paint(cs, y0, y1 + tip, True), r, p, dens=dens)
 
+def burst(M, b, at, K, items, dens=None):
+    """床から突き出す結晶の束。at に 1/K の大きさで隠す。items: (x, z, 外への傾き, 色 0/1, 太さ, 高さ) [実際の大きさ]"""
+    M.bone(b, 'root', at); at = np.array(at, float)
+    for k, (x, z, tilt, c, w, h) in enumerate(items):
+        p = at + np.array([x, -1.5, z]) / K; r = math.hypot(x, z) or 1; s = math.tan(math.radians(tilt)); d = (x / r * s, 1, z / r * s); w /= K; h /= K; cs = (MX, PU)[c]
+        g = 1 / (dens or M.D); w = max(g, round(w / g) * g); h = max(2 * g, round(h / g) * g); q = [float(v) for v in p]; R = aim(d, 25 * k); paint = crystal_paint(cs, q[1], q[1] + h * 1.2)
+        M.C(b, f'{b}_{k}', (q[0] - w / 2, q[1], q[2] - w / 2), (q[0] + w / 2, q[1] + h, q[2] + w / 2), paint, R, q, dens=dens)
+        if w > g: t = max(g, w / 2); M.C(b, f'{b}_{k}t', (q[0] - t / 2, q[1] + h - .01, q[2] - t / 2), (q[0] + t / 2, q[1] + h + max(g, w / 2), q[2] + t / 2), paint, R, q, dens=dens)
 gold, purple, dark = tone(GO, base=1.9), tone(PL, (2, 4), 1.6), tone(DK, (3, 3), 1.6)
 def basis(y, z):
     """ローカル +Y を y に、+Z をなるべく z に向ける行列。"""

@@ -1,0 +1,21 @@
+"""アニメーション中のめり込みを調べる。静止時からある重なりより深くなった組だけを出す。
+使い方: python3 check_motion.py soldier|archer|golem|acolyte|seraph|boss [しきい値]"""
+import contextlib, importlib, io, sys
+import crystal
+from motion import *
+import motion
+n = sys.argv[1]; lim = float(sys.argv[2]) if len(sys.argv) > 2 else (1.2 if n in ('seraph', 'boss') else .6)
+with contextlib.redirect_stdout(io.StringIO()):
+    M = importlib.import_module('build_' + n).M; mod = importlib.import_module('anim_big' if n in ('seraph', 'boss') else 'anim_small'); getattr(mod, n)(M)
+rig = Rig(M); skip = ('fx_', 'motes', 'string', 'arrow', 'halo', 'cloth', 'robe', 'staff_light', 'face_light')
+bones = [b for b in M.bones if rig.kids[b] and not b.startswith(skip)]; par = {b: M.bones[b]['parent'] for b in M.bones}; names = {b: [c['name'] for c in rig.kids[b]] for b in bones}
+pairs = [(a, b) for i, a in enumerate(bones) for b in bones[i + 1:] if par[a] != b and par[b] != a and not (a.startswith(('wing', 'pinion')) and b.startswith(('wing', 'pinion')))]
+W0 = rig.world({}); base = {p: depth(rig.fast(W0, [p[0]]), rig.fast(W0, [p[1]])) for p in pairs}
+for name, (L, cv, _) in motion.ANIMS.items():
+    worst = {}
+    for i in range(41):
+        t = L * i / 40; W = rig.world(pose_at(cv, t)); F = {b: rig.fast(W, [b]) for b in bones}
+        for p in pairs:
+            d = depth(F[p[0]], F[p[1]]); d = np.where(d > np.maximum(0, base[p]) + lim, d, 0); k = np.unravel_index(d.argmax(), d.shape)
+            if d[k] > worst.get(p, (0,))[0]: worst[p] = (round(float(d[k]), 1), round(t, 2), names[p[0]][k[0]], names[p[1]][k[1]])
+    print(name, *(f'\n   {a} / {b}: 深さ {v[0]} t={v[1]} ({v[2]} と {v[3]})' for (a, b), v in sorted(worst.items(), key=lambda q: -q[1][0])[:7]))

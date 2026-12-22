@@ -51,4 +51,6 @@ A = dict(r=[('arm', 7.8, 20, .2, (.2, 1, .1), 2, 2.5, PU, .5), ('arm', 6.3, 20, 
 for s, l in A.items():
     for k, (b, x, y, z, d, w, L, cs, tip) in enumerate(l): crystal(M, ('right_' if s == 'r' else 'left_') + b, f'cr_{s}_{k + 1}', (x, y, z), d, w, L, cs, tip, twist=15 + 30 * k)
 crystal(M, 'body', 'cr_back_1', (2, 16, 3.5), (.3, .5, 1), 2, 3, PU, .5); crystal(M, 'body', 'cr_back_2', (-1.5, 13.5, 3.5), (-.3, .3, 1), 1.5, 2, CY); crystal(M, 'body', 'cr_back_3', (-2.8, 17.5, 3.5), (-.3, .8, 1), 1.5, 2, PU)
-if __name__ == '__main__': M.save(HERE + '/crystal_golem')
+if __name__ == '__main__':
+    import anim_small
+    M.save(HERE + '/crystal_golem', anim_small.golem(M))

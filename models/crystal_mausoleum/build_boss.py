@@ -9,7 +9,7 @@ bone('root', None, (0, 0, 0)); bone('body', 'root', (0, 40, 0)); bone('chest', '
 for s, n, ax, fx in ((1, 'right', 8, 22), (-1, 'left', -3, 9)):
     bone(f'{n}_arm', 'chest', (SH[0] * s, *SH[1:]), (ax, 0, 10 * s)); bone(f'{n}_forearm', f'{n}_arm', (EL[0] * s, *EL[1:]), (fx, 0, -6 * s))
     bone(f'{n}_leg', 'root', (HIP[0] * s, *HIP[1:]), (0, 0, 9 * s)); bone(f'{n}_shin', f'{n}_leg', (KN[0] * s, *KN[1:]), (0, 0, -9 * s))
-    bone(f'cloth_{n}', 'body', (13 * s, 36, 0), (0, 0, 14 * s))
+    bone(f'{n}_foot', f'{n}_shin', (10 * s, 6.5, -1)); bone(f'cloth_{n}', 'body', (13 * s, 36, 0), (0, 0, 14 * s))
 bone('cloth_front', 'body', (0, 35, -10), (5, 0, 0)); bone('cloth_back', 'body', (0, 35, 9), (-7, 0, 0))
 B, slab = brick(.2), stone(moss=.14, lift=.6)
 
@@ -59,7 +59,7 @@ X('cloth_front', 'cr_belt_a', (1.5, 33, -11.5), (0, -1, 0), 3, 9, MX, 0, 0, 1); 
 
 # ---- 脚
 S('right_leg', 'thigh', (3, 23, -6), (14, 38, 6), brick(.28, 6, 9)); S('right_leg', 'knee_joint', (5, 21, -5), (15, 26, 5), stone(lift=-1.2))
-S('right_shin', 'shin', (3.5, 6, -7), (16.5, 23, 6), brick(.24, 6, 9)); S('right_shin', 'foot', (2.5, 0, -11), (17.5, 7, 7), brick(.08, 7, 5, .1))
+S('right_shin', 'shin', (3.5, 6, -7), (16.5, 23, 6), brick(.24, 6, 9)); S('right_foot', 'foot', (2.5, 0, -11), (17.5, 7, 7), brick(.08, 7, 5, .1))
 for s, b in ((1, 'right_shin'), (-1, 'left_shin')):
     n = 'rl'[s < 0]; X(b, f'cr_knee_{n}1', (12 * s, 17, -7.5), (.12 * s, 1, -.28), 5, 9, MX, 0, 0, 1); X(b, f'cr_knee_{n}2', (7 * s, 17, -7.5), (-.15 * s, 1, -.35), 4, 5, PU, 0, 0, 1)
 
@@ -104,4 +104,10 @@ for k in range(15):
         return lit(ramp(PU, .4 + 2.6 * tipk + (.5 if d > .8 else 0) + 1.5 * (rnd((q.x + 90) // 2, (q.y + 90) // 2, 8) - .5)))
     K(n, x - 1, x + 1, y0, y1, 3 if k % 2 else 3.04, blade)
 for k, (x, h) in enumerate([(33, 7), (30, 10.0), (27, 13), (24, 16)]): K(f'axe_spike_{k + 1}', x - 1.5, x + 1.5, 4, 4 + h - 2, 5 - .04 * k, shine(MX, 'y', H[1] + 18, H[1] + 2, k, -.2, 3.6))
-if __name__ == '__main__': M.save(HERE + '/mausoleum_crystal_golem')
+# ---- 演出: 地面から突き出す結晶。胸の中に小さく隠しておき、動きの中で K 倍に広げる
+burst(M, 'fx_burst_a', (0, 46, 0), 4, [(0, 0, 0, 0, 9, 40), (9, 4, 20, 0, 8, 28), (-9, 5, 22, 1, 7, 26), (3, -10, 20, 1, 8, 30), (-6, -8, 24, 0, 6, 20), (13, -6, 34, 1, 5, 17), (-14, -2, 36, 0, 5, 16), (2, 12, 30, 1, 6, 18)])
+burst(M, 'fx_burst_b', (0, 46, 0), 4, [(27 * math.cos(a), 27 * math.sin(a), 30, k % 2, 5 + 2 * (k % 3 == 0), 14 + 6 * rnd(k, 3)) for k, a in enumerate(np.arange(10) * math.pi / 5 + .2)])
+for n in 'rl': burst(M, 'fx_gate_' + n, (0, 46, 0), 4, [(0, 0, 0, 1, 9, 46), (8, 0, 14, 0, 7, 32), (-8, 2, 15, 0, 7, 34), (1, -8, 18, 1, 6, 24), (0, 9, 18, 0, 6, 26), (12, -7, 34, 1, 4, 14), (-12, -7, 34, 0, 4, 15)])
+if __name__ == '__main__':
+    import anim_big
+    M.save(HERE + '/mausoleum_crystal_golem', anim_big.boss(M))

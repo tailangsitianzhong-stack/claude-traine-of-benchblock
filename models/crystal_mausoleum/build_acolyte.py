@@ -117,4 +117,6 @@ def G(name, hw, y0, y1, paint, dx=0, dz=0, **k): C('lantern', name, L + (dx - hw
 G('lantern_chain', .25, -.5, .25, st); G('lantern_cap_a', .75, -1, -.5, st); G('lantern_cap_b', 1.5, -1.5, -1, st); G('lantern_base', 1.5, -4, -3.5, st)
 for i, (a, b) in enumerate([(1, 1), (1, -1), (-1, 1), (-1, -1)]): G(f'lantern_post_{i + 1}', .25, -3.5, -1.5, st, 1.1 * a, 1.1 * b)
 G('lantern_crystal', .75, -3.5, -1.75, crystal_paint(MX, L[1] - 3.5, L[1] - 1.5), rot=(0, 25, 0)); G('lantern_drip', .5, -4.75, -4, crystal_paint(PU, L[1] - 5, L[1] - 3.5), rot=(0, 45, 0))
-if __name__ == '__main__': M.save(HERE + '/crystal_mausoleum_acolyte')
+if __name__ == '__main__':
+    import anim_small
+    M.save(HERE + '/crystal_mausoleum_acolyte', anim_small.acolyte(M))

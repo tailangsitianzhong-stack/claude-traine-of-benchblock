@@ -151,4 +151,9 @@ K('blade_ridge', -.5, .5, 15, 35, 3, shine(CY, 'y', H[1] + 8, H[1] + 34, 5, 1.6,
 # ---- 裾の下に浮く結晶
 for k, (x, y, z, L, cs) in enumerate([(5, 1.5, -4, 3, MX), (-4, .5, -5, 4, PU), (1, 1, 4, 3, CY)]):
     C('motes', f'mote_{k + 1}', (x - 1, y + 1, z - 1), (x + 1, y + 1 + L, z + 1), shine(cs, 'y', y, y + 6, k), (0, 45, 0), (x, y, z)); C('motes', f'mote_{k + 1}_top', (x - .5, y + 1 + L, z - .5), (x + .5, y + 2 + L, z + .5), lambda q: lit(CY[4]), (0, 45, 0), (x, y, z)); C('motes', f'mote_{k + 1}_low', (x - .5, y, z - .5), (x + .5, y + 1, z + .5), lambda q: lit(PU[1]), (0, 45, 0), (x, y, z))
-if __name__ == '__main__': M.save(HERE + '/crystal_mausoleum_seraph')
+# ---- 演出: 裁きの一撃で地面から突き出す結晶 (胸の中に隠してある)
+
+burst(M, 'fx_burst', (0, 35, 0), 5, [(0, -3, 8, 0, 6, 26), (7, 2, 22, 1, 5, 19), (-7, 1, 22, 1, 5, 20), (1, 8, 22, 0, 5, 16), (15, -4, 34, 0, 4, 12), (-15, -3, 34, 0, 4, 13), (9, 13, 36, 1, 4, 11), (-9, 13, 36, 0, 4, 11), (5, -14, 34, 1, 4, 13), (-6, -13, 34, 0, 4, 12)], dens=2)
+if __name__ == '__main__':
+    import anim_big
+    M.save(HERE + '/crystal_mausoleum_seraph', anim_big.seraph(M))

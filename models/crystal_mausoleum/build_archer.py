@@ -106,5 +106,13 @@ for s, n in ((1, 'a'), (-1, 'b')):
 tip = np.array([0, 3.75, 1.2]) + rot((40, 0, 0)) @ np.array([0, 2.2, 0])                    # 弦をかける所
 def string(q):
     v = rnd(math.floor((q.y + 40) / 1.0), 5); return lit((96, 214, 222) if v > .62 else (96, 120, 220) if v > .3 else (132, 86, 220))
-B('bow_string', (-.13, -tip[1], tip[2] - .13), (.13, tip[1], tip[2] + .13), string)
-if __name__ == '__main__': M.save(HERE + '/crystal_archer')
+for s, n in ((1, 'a'), (-1, 'b')):                                                        # 弦は上下に分け、引くと折れ曲がる
+    bone(f'string_{n}', 'bow', G + [0, s * tip[1], tip[2]]); C(f'string_{n}', f'bow_string_{n}', G + (-.13, min(0, s * tip[1]), tip[2] - .13), G + (.13, max(0, s * tip[1]), tip[2] + .13), string)
+# ---- つがえる矢: ふだんは矢筒の中に隠れている。原点が矢筈、矢じりは -Y
+NOCK = np.array([2.6, 8.5, 3.2]) + rot((-10, 0, -27)) @ np.array([0, 2.75, .25]); bone('arrow', 'body', NOCK, (-10, 0, -27))
+def AR(name, a, z, paint, r=(0, 0, 0)): C('arrow', name, NOCK + a, NOCK + z, paint, r, [float(v) for v in NOCK])
+AR('shot_shaft', (-.25, -6, -.25), (.25, 0, .25), tone(LE, (1, 2))); AR('shot_fletch_a', (-.75, -1.75, -.2), (.75, -.25, .2), crystal_paint(CY, NOCK[1] - 2, NOCK[1])); AR('shot_fletch_b', (-.2, -1.7, -.75), (.2, -.3, .75), crystal_paint(CY, NOCK[1] - 2, NOCK[1]))
+AR('shot_head_a', (-.5, -6.75, -.5), (.5, -5.5, .5), lambda q: lit(PU[3])); AR('shot_head_b', (-.25, -7.5, -.25), (.25, -6.75, .25), lambda q: lit(PU[4]))
+if __name__ == '__main__':
+    import anim_small
+    M.save(HERE + '/crystal_archer', anim_small.archer(M))
