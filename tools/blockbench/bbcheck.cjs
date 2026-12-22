@@ -14,7 +14,7 @@ if (!model || !out) { console.error('usage: node bbcheck.cjs <model.bbmodel> <ou
     loadModelFile({ name, path: '/nonexistent/' + name, content });
     await sleep(1200);
     Project.saved = true;
-    const pv = Preview.selected;
+    const pv = MediaPreview; pv.setProjectionMode(false); // 撮影専用。画面上のプレビューはサイズを変えられない
     const S = 600;
     pv.resize(S, S);
 
@@ -34,7 +34,7 @@ if (!model || !out) { console.error('usage: node bbcheck.cjs <model.bbmodel> <ou
     const VIEWS = { front: [0, 0, -1], quarter: [0.6, 0.15, -1], side_left: [-1, 0, 0], side_right: [1, 0, 0], back: [0, 0, 1] };
     const shot = (dir, box) => {
       const center = box.getCenter(new THREE.Vector3()), r = box.getSize(new THREE.Vector3()).length() / 2;
-      const cam = pv.camera; cam.fov = 18; cam.updateProjectionMatrix();
+      const cam = pv.camera; cam.fov = 18; cam.aspect = pv.canvas.width / pv.canvas.height; cam.updateProjectionMatrix();
       const d = r / Math.sin(cam.fov * Math.PI / 360) * 1.02;
       pv.controls.target.copy(center);
       cam.position.copy(new THREE.Vector3(...dir).normalize().multiplyScalar(d).add(center));

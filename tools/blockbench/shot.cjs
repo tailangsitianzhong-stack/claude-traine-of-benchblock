@@ -1,0 +1,40 @@
+// 任意の角度で大きく撮影して横に並べる。
+// 使い方: node shot.cjs <model.bbmodel> <out.png> <yaw,pitch[,anim,time]> ...   環境変数 SIZE=700  FOCUS=ボーン名(その付近を拡大)
+//   yaw 0=正面, 正でキャラの左側へ回り込む (90=左側面, 180=背面, -90=右側面)。pitch 正で見下ろし。
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const [model, out, ...angles] = process.argv.slice(2);
+(async () => {
+  const browser = await chromium.connectOverCDP(`http://127.0.0.1:${process.env.BB_PORT || 9333}`);
+  const page = browser.contexts()[0].pages()[0];
+  const url = await page.evaluate(async ({ content, name, angles, S, focus }) => {
+    while (ModelProject.all.length) { Project.saved = true; await Project.close(true); }
+    loadModelFile({ name, path: '/nonexistent/' + name, content });
+    await new Promise(r => setTimeout(r, 1000));
+    const pv = MediaPreview; pv.setProjectionMode(false); const cam = pv.camera; // 撮影専用。画面上のプレビューはサイズを変えられない
+    pv.resize(S, S); unselectAll();
+    const under = c => { for (let p = c.parent; p && p.name; p = p.parent) if (p.name === focus) return true; return false; };
+    const box = () => {
+      scene.updateMatrixWorld(true); const b = new THREE.Box3();
+      for (const c of Cube.all) { if (focus && !under(c)) continue; const m = c.mesh, a = m.geometry.attributes.position;
+        for (let i = 0; i < a.count; i++) b.expandByPoint(new THREE.Vector3().fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld)); }
+      return b;
+    };
+    const cv = document.createElement('canvas'); cv.width = S * angles.length; cv.height = S;
+    const g = cv.getContext('2d'); g.fillStyle = '#f2efe8'; g.fillRect(0, 0, cv.width, S);
+    const rest = box(), c = rest.getCenter(new THREE.Vector3()), r = rest.getSize(new THREE.Vector3()).length() / 2 * .92;
+    for (let n = 0; n < angles.length; n++) {
+      const [yaw, pitch, anim, time] = angles[n].split(',');
+      if (anim) { Modes.options.animate.select(); Animation.all.find(a => a.name === anim).select(); Timeline.setTime(+time); Animator.preview(); }
+      else if (Modes.selected.id !== 'edit') Modes.options.edit.select();
+      const y = yaw * Math.PI / 180, p = pitch * Math.PI / 180;
+      cam.fov = 12; cam.aspect = pv.canvas.width / pv.canvas.height; cam.updateProjectionMatrix(); pv.controls.target.copy(c);
+      cam.position.set(-Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)).multiplyScalar(r / Math.sin(6 * Math.PI / 180)).add(c); cam.lookAt(c);
+      let u; Canvas.withoutGizmos(() => { pv.render(); u = pv.canvas.toDataURL(); });
+      await new Promise(res => { const im = new Image(); im.onload = () => { g.drawImage(im, n * S, 0, S, S); res(); }; im.src = u; });
+    }
+    if (Modes.selected.id !== 'edit') Modes.options.edit.select();
+    Project.saved = true; return cv.toDataURL();
+  }, { content: fs.readFileSync(model, 'utf8'), name: path.basename(model), angles, S: +(process.env.SIZE || 700), focus: process.env.FOCUS || '' });
+  fs.writeFileSync(out, Buffer.from(url.split(',')[1], 'base64')); process.exit(0);
+})().catch(e => { console.error(e.message); process.exit(1); });

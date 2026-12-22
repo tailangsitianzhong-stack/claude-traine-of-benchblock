@@ -14,3 +14,11 @@ node tools/blockbench/bbcheck.cjs model.bbmodel out/        # 画像を out/ に
 Blockbench 5.2.4 の Java 書き出しは x を反転する。バニラの右腕は Java で x=-5 なので、
 Blockbench 上では +X がキャラの右。過去のパーティモデルは `right_arm` が -X にあり、
 ゲーム内では左手で武器を持つ形になっている。
+
+## そのほかの検査
+
+```bash
+node tools/blockbench/shot.cjs model.bbmodel out.png 25,8 0,0 90,0     # 任意の角度 (yaw,pitch) で大きく撮影
+python3 tools/blockbench/check_penetration.py model.bbmodel bow,string_upper   # 指定ボーンのめり込み量 (待機姿勢)
+python3 tools/blockbench/check_zfight.py model.bbmodel                 # 同じ平面に重なってちらつく面
+```
