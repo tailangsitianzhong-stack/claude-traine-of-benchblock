@@ -33,7 +33,7 @@ class Model:
         self.name, self.uv, self.uvh, self.D = name, uv, uvh or uv, density
         self.bones, self.cubes = {}, []
         self.ns = uuid.uuid5(uuid.UUID('6f1d3c1e-0000-4000-8000-000000000001'), name)
-        self.shade = shade or {}
+        self.shade = shade or {}; self.pad = 0                                   # pad: 部品の間の余白 (透明な縁に隣の色がにじむのを防ぐ)
     def uid(self, s): return str(uuid.uuid5(self.ns, s))
     def bone(self, name, parent, origin, rot=(0, 0, 0)):
         self.bones[name] = dict(name=name, parent=parent, origin=[round(v, 4) for v in origin], rot=list(rot))
@@ -56,7 +56,7 @@ class Model:
         order = sorted((i for i in range(len(cs)) if cs[i]['mirror_of'] is None), key=lambda i: (-math.ceil(self.size(cs[i])[1] + self.size(cs[i])[2]), -self.size(cs[i])[0]))
         sky = [0] * U
         for i in order:
-            w, h, d = self.size(cs[i]); W, H = math.ceil(2 * (w + d)), math.ceil(h + d)
+            w, h, d = self.size(cs[i]); W, H = math.ceil(2 * (w + d)) + self.pad, math.ceil(h + d) + self.pad
             y, x = min((max(sky[x:x + W]), x) for x in range(U - W + 1))
             assert y + H <= self.uvh, 'テクスチャに入りきらない: ' + cs[i]['name']
             cs[i]['uv'] = (x, y); sky[x:x + W] = [y + H] * W
