@@ -32,3 +32,15 @@ python3 models/check_anim.py slash                                      # ボス
 
 Blockbench の Java 書き出しは全アニメを1つのクラスにまとめる。1キー約28バイトで、合計が約2300キーを超えると
 64KB の上限で「code too large」のコンパイルエラーになる。キーは `models/bbanim.py` の `tol` で間引く。
+
+## 古いモデルの変換 (XYZ 順・左右鏡写し)
+
+引き継ぎ資料の敵5体は、XYZ 順・+X がキャラの左という前提の描画で作られていた。`fix_xyz_mirror.py` で Blockbench の規約に直す (結果は `models/ruins_enemies/`)。
+
+```
+node sample_anim.cjs 元.bbmodel s.json              # 本体の補間どおりの角度を取り出す
+python3 fix_xyz_mirror.py 元.bbmodel s.json 新.bbmodel
+node dump_pose.cjs 新.bbmodel p.json 60 && python3 verify_fix.py 元.bbmodel s.json p.json   # 意図した位置との差
+```
+
+変換済みのファイルにもう一度かけないこと (左右が元に戻り、角度が壊れる)。
