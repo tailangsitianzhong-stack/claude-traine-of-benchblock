@@ -12,4 +12,4 @@
 - 各フォルダ: `.bbmodel` (これが本体)、`_texture.png`、`_glow.png` (光るドットだけの画像)、`_preview.png`、`_animations.gif`
 - `fx_` で始まるボーンは地面から出る結晶。ふだんは胸の中に小さく隠れ、技の間だけ大きくなる。モデルの外まで伸びるので、描画の省略判定 (culling) の箱を広げること
 - slam の結晶は正面約4.5マス、judgment は約2.8マス、summon は左右約3.8マスの位置に出る
-- 作り直し: `python3 build_<名前>.py`。動きは `anim_small.py` と `anim_big.py`、検査は `check_motion.py` と `check_rest.py`、GIF は `make_gifs.py`
+- 作り直し: `python3 build_<名前>.py`。動きは `anim_small.py` と `anim_big.py`、検査は1つ上の `check_motion.py` と `check_rest.py`、GIF は `make_gifs.py`

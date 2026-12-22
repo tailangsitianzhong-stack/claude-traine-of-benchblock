@@ -1,13 +1,13 @@
 """アニメーション中のめり込みを調べる。静止時からある重なりより深くなった組だけを出す。
-使い方: python3 check_motion.py soldier|archer|golem|acolyte|seraph|boss [しきい値]"""
-import contextlib, importlib, io, sys
-import crystal
+使い方: python3 check_motion.py crystal_mausoleum boss [しきい値]"""
+import contextlib, importlib, io, os, sys
+theme = sys.argv.pop(1); sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), theme)]
 from motion import *
 import motion
-n = sys.argv[1]; lim = float(sys.argv[2]) if len(sys.argv) > 2 else (1.2 if n in ('seraph', 'boss') else .6)
+n = sys.argv[1]; lim = float(sys.argv[2]) if len(sys.argv) > 2 else (1.2 if n in ('seraph', 'beast', 'boss') else .6)
 with contextlib.redirect_stdout(io.StringIO()):
-    M = importlib.import_module('build_' + n).M; mod = importlib.import_module('anim_big' if n in ('seraph', 'boss') else 'anim_small'); getattr(mod, n)(M)
-rig = Rig(M); skip = ('fx_', 'motes', 'string', 'arrow', 'halo', 'cloth', 'robe', 'staff_light', 'face_light')
+    M = importlib.import_module('build_' + n).M; mod = importlib.import_module(('ember_' if 'ember' in theme else 'anim_') + 'big' if n in ('seraph', 'beast', 'boss') else ('ember_' if 'ember' in theme else 'anim_') + 'small'); getattr(mod, n)(M)
+rig = Rig(M); skip = ('fx_', 'motes', 'string', 'arrow', 'halo', 'cloth', 'robe', 'staff_light', 'face_light', 'flame', 'flag', 'cape', 'cloak')
 bones = [b for b in M.bones if rig.kids[b] and not b.startswith(skip)]; par = {b: M.bones[b]['parent'] for b in M.bones}; names = {b: [c['name'] for c in rig.kids[b]] for b in bones}
 pairs = [(a, b) for i, a in enumerate(bones) for b in bones[i + 1:] if par[a] != b and par[b] != a and not (a.startswith(('wing', 'pinion')) and b.startswith(('wing', 'pinion')))]
 W0 = rig.world({}); base = {p: depth(rig.fast(W0, [p[0]]), rig.fast(W0, [p[1]])) for p in pairs}

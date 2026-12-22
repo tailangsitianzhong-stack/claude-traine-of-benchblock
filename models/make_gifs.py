@@ -1,8 +1,8 @@
-"""全アニメーションを Blockbench で撮り、敵ごとに GIF とキーフレーム一覧を作る。使い方: python3 make_gifs.py 作業フォルダ [名前...]"""
+"""全アニメーションを Blockbench で撮り、敵ごとに GIF とキーフレーム一覧を作る。使い方: python3 make_gifs.py テーマのフォルダ 作業フォルダ [名前...]"""
 import json, os, subprocess, sys
 from PIL import Image, ImageDraw
-W, names = sys.argv[1], sys.argv[2:]; HERE = os.path.dirname(os.path.abspath(__file__)); SHOT = HERE + '/../../tools/blockbench/shot.cjs'; FPS, Z = 15, 400
-ZOOM = dict(mausoleum_crystal_golem=1.3, crystal_mausoleum_seraph=1.15); YAW = {'mausoleum_crystal_golem': '28,8', 'crystal_mausoleum_seraph': '25,8', 'crystal_archer': '-42,10'}
+TOP = os.path.dirname(os.path.abspath(__file__)); HERE = os.path.join(TOP, sys.argv[1]); W, names = sys.argv[2], sys.argv[3:]; SHOT = TOP + '/../tools/blockbench/shot.cjs'; FPS, Z = 15, 400
+ZOOM = dict(ember_acolyte=1.75, ember_golem=1.45, ember_forge_master=1.3, ember_siege_beast=1.15, mausoleum_crystal_golem=1.3, crystal_mausoleum_seraph=1.15); YAW = {'ember_forge_master': '28,8', 'ember_siege_beast': '35,12', 'mausoleum_crystal_golem': '28,8', 'crystal_mausoleum_seraph': '25,8', 'crystal_archer': '-42,10', 'ember_archer': '-35,10'}
 JP = dict(idle='idle', walk='walk', move='move')
 for n in names:
     A = json.load(open(f'{HERE}/{n}/{n}.bbmodel'))['animations']; jobs = [(a['name'], k / FPS) for a in A for k in range(round(a['length'] * FPS))]; fr = []

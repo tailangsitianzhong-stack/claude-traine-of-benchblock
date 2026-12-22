@@ -1,7 +1,7 @@
 """静止時の大きさと、床 (y=0) より下に出ている部品を調べる。使い方: python3 check_rest.py model.bbmodel [除くボーン...]"""
 import json, sys, itertools
 import numpy as np
-from crystal import rot
+from bbgen import rot
 d = json.load(open(sys.argv[1])); E = {e['uuid']: e for e in d['elements']}; P = []; low = []
 def walk(n, R, t, po, skip):
     o = np.array(n['origin']); t = t + R @ (o - po); R = R @ rot(n['rotation']); skip = skip or n['name'] in sys.argv[2:]

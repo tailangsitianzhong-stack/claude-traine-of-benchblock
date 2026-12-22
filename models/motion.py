@@ -138,3 +138,49 @@ def make(M, clips, tol=(1.5, .1, .03), fine=(.25, .6)):
                 W = c.a.rig.world(pose_at(cv, t)); d = [(b, round(float(max(np.abs(W[b][0] - c.a.W0[b][0]).max() * 10, np.abs(W[b][1] - c.a.W0[b][1]).max())), 2)) for b in M.bones if not b.startswith('fx_')]; d = [x for x in d if x[1] > .15]
                 if d: print('   静止姿勢とのずれ t=%.2f' % t, d)
     print('キー合計', tot); return out
+
+def rise(M, b, K, at, on, off, t, over=.18, xz=None):
+    """床から突き出す結晶: on で一気に伸び、off で沈む。at: 出る場所"""
+    o = np.array(M.bones[b]['origin']); up = ease(on, on + .09, t); g = up * (1 + over * math.sin(math.pi * ease(on + .05, on + .3, t)) * (1 - ease(on + .05, on + .3, t))) * (1 - ease(off, off + .3, t)); s = K * max(0, g)
+    return (I3, np.array(at, float) - o, np.array([K * (xz or 1) if s > 1e-3 else 0, s, K * (xz or 1) if s > 1e-3 else 0]))
+
+# ================================================================ ボス: ひじ・ひざ・足首のある人型
+BD = dict(px=0, py=0, pz=0, bl=.3, fxr=0, fxl=0, tr=0, tl=0, sr=0, sl=0, wl=0, wf=0, hw=0, hip=.45, cr=1, ht=1, gx=0)
+class Lord:
+    """2関節の腕と脚を逆算で解く。手の位置は胸基準 (静止時の座標からのずれではなく絶対値)、hw=1 で世界基準。wl=1 で左手が斧の柄 (右手から LX + gx) を握る"""
+    LX = -14
+    def __init__(self, M, weapon='axe', axes=((1, 0, 0), (0, -1, 0)), pulse=('crown', 'heart'), hang=None):
+        self.w, self.pulse = weapon, pulse; self.M = M; self.A = A = Actor(M, base='chest', weapons={weapon: ('right_forearm', *axes)}, hang=hang or dict(cloth_front=('front', .5), cloth_back=('back', .5), cloth_right=('side', .5), cloth_left=('side', .5)))
+        W = A.W0; self.cp = np.array(M.bones['chest']['origin'], float); self.bp = np.array(M.bones['body']['origin'], float); H = np.array(M.bones[weapon]['origin'], float); self.arm = {}; self.leg = {}; self.short = 0
+        for s, n in ((1, 'right'), (-1, 'left')):
+            q = A.two[n]; f0 = W[f'{n}_forearm'][0]; hand = q['el'] + f0 @ (H * [s, 1, 1] - M.bones[f'{n}_forearm']['origin']); u = unit(hand - q['sh'])
+            self.arm[n] = dict(q, hand=hand, L1=np.linalg.norm(q['el'] - q['sh']), L2=np.linalg.norm(hand - q['el']), a0=unit(q['el'] - q['sh']), f0=unit(hand - q['el']), pole=unit((q['el'] - q['sh']) - u * ((q['el'] - q['sh']) @ u)))
+            hip, kn, an = W[f'{n}_leg'][1], W[f'{n}_shin'][1], W[f'{n}_foot'][1]
+            self.leg[n] = dict(hip=hip, L1=np.linalg.norm(kn - hip), L2=np.linalg.norm(an - kn), an=an, S0=W[f'{n}_shin'][0], T0=W[f'{n}_leg'][0], d0=unit(kn - hip), e0=unit(an - kn), s=s, D=np.linalg.norm(an - hip), pole=unit((kn - hip) - unit(an - hip) * ((kn - hip) @ unit(an - hip))))
+        self.AX = A.rest(weapon)
+    def clip(self, name, L, loop=False, axe=None, rh=None, lh=None, rp=None, lp=None, more=None, **k):
+        c = Clip.__new__(Clip); self.cur = c; R, Q = self.arm['right'], self.arm['left']
+        for f, d in BD.items(): BASE.setdefault(f, d)
+        c.hands = (axe or (lambda t: self.AX), rh or (lambda t: R['hand']), lh or (lambda t: Q['hand']), rp or (lambda t: R['pole']), lp or (lambda t: Q['pole'])); Clip.__init__(c, self.A, name, L, loop, more=more, solver=self.solve, **k); return c
+    def solve(self, c, t, v, out):
+        a, b = v['bl'], 1 - v['bl']; pos = np.array([v['px'], v['py'], v['pz']])
+        B = ry(v['yaw'] * a) @ rx(-v['lean'] * a) @ rz(v['roll'] * a); Rc = ry(v['yaw']) @ rx(-v['lean']) @ rz(v['roll']); O = self.bp + pos; Oc = O + B @ (self.cp - self.bp); w = lambda p: Oc + Rc @ (np.asarray(p, float) - self.cp)
+        out['body'] = (B, pos, None); out['chest'] = (B.T @ Rc, None, None); [out.__setitem__(b, (I3, None, np.ones(3) * v[k])) for b, k in zip(self.pulse, ('cr', 'ht'))]
+        axe, rh, lh, rp, lp = [f(t) for f in c.hands]; X = Rc @ axe * (1 - v['wf']) + axe * v['wf']; u_, _, vt = np.linalg.svd(X); X = u_ @ vt; hands = {}
+        g = w(rh) * (1 - v['hw']) + np.asarray(rh) * v['hw']; hands['right'] = g; free = w(lh); hands['left'] = free * (1 - v['wl']) + (g + X @ np.array(self.A.weapons[self.w][1], float) * (self.LX + v['gx'])) * v['wl']; self.dbg = dict(hand=g, X=X)
+        for n, q in self.arm.items():
+            sh = w(q['sh']); P = Rc @ np.asarray(rp if n == 'right' else lp, float); el, short = ik(sh, hands[n], q['L1'], q['L2'], P)
+            if short > self.short: self.short = short; self.at = (c.name, round(t, 2), n)
+            Aa = turn(q['a0'], Rc.T @ unit(el - sh)) @ q['A0']; Fa = turn(q['f0'], Rc.T @ unit(hands[n] - el)) @ q['F0']
+            out[f'{n}_arm'] = (Aa, None, None); out[f'{n}_forearm'] = (Aa.T @ Fa, None, None)
+            if n == 'right': out[self.w] = ((Rc @ Fa).T @ X, None, None)
+        hp = ry(v['yaw'] * a * v['hip']); th = {}
+        for n, q in self.leg.items():
+            k = n[0]; hip = hp @ (q['hip'] * [1, 0, 1]) + [0, q['hip'][1], 0] + pos; tip = v['t' + k]; Ft = ry(v['fx' + k]) @ rx(-tip)
+            an = q['an'] + [v['s' + k], v['l' + k] + (13 if tip > 0 else -10) * math.sin(math.radians(tip)) * .85, v['f' + k]]
+            m = min(1, abs(q['D'] - np.linalg.norm(an - hip)) / 1.5); kn, short = ik(hip, an, q['L1'], q['L2'], hp @ (q['pole'] * (1 - m) + np.array([.35 * q['s'], 0, -1.]) * m))
+            if short > self.short: self.short = short; self.at = (c.name, round(t, 2), n + '_leg')
+            Tm = turn(q['d0'], unit(kn - hip)) @ q['T0']; Sm = turn(q['e0'], unit(an - kn)) @ q['S0']; d = unit(kn - hip); r0 = q['d0']; th[n] = math.degrees(math.atan2(-d[2], -d[1]) - math.atan2(-r0[2], -r0[1]))
+            out[f'{n}_leg'] = (Tm, hip - q['hip'], None); out[f'{n}_shin'] = (Tm.T @ Sm, None, None); out[f'{n}_foot'] = (Sm.T @ Ft, None, None)
+        c.th = th
+
