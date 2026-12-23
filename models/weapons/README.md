@@ -8,6 +8,8 @@
 | `sun_greatsword` 陽鉄の大剣 | 239 |
 | `umbral_scythe` 冥晶の大鎌 | 237 |
 | `poseidon_trident` ポセイドンの三叉槍 (テクスチャは 128×128) | 284 |
+| `verdant_whip` 翠冠の茨鞭 (いばらむち)。持ち物欄・地面・額縁用の S 字 (128×128) | 466 |
+| `verdant_whip_hand` 同じ鞭の、手に持つとき用の垂れた形 (128×128) | 466 |
 | `sun_greatsword_flame_1`〜`3` 大剣に重ねる伸びる炎の刃 | 各 8 |
 
 - 置き場所: `assets/delversrealm/models/item/<名前>.json` と `assets/delversrealm/textures/item/<名前>.png`。別に、このモデルを指すアイテム定義 `assets/delversrealm/items/<名前>.json` が要る
@@ -17,6 +19,14 @@
 - 確認画像と検査: `python3 preview.py <名前> <作業フォルダ>` (大鎌は最後に `wide` を付ける)
 - 持ち方の確認: `node ../../tools/blockbench/display_shots.cjs <bbmodel> <出力の頭>`
 - 部品は1つの軸だけで回す。回転の順序が違う環境でもずれない
+
+## 翠冠の茨鞭 (`verdant_whip/`, `verdant_whip_hand/`)
+
+- 絵の S 字のまま手に持つと顔の前に大きく浮くので、手に持つときだけ別のモデルに切り替える。部品と塗りは同じで、節を並べる曲線だけが違う
+- 切り替えは `verdant_whip/items/verdant_whip.json` (アイテム定義。`assets/delversrealm/items/` へ置く)。2つのモデルとテクスチャの両方が要る
+- 手持ちの形は、王冠の先から前へ垂れ、折り返して足元から後ろへ流れる。長さは手から前へ約1.2マス、後ろへ約2.5マス
+- アイテムのモデルなので鞭はしならない。振る動きには、節ごとにボーンを分けた別のモデルが要る (まだない)
+- 作り直し: `python3 build_verdant_whip.py [名前]` のあと2つとも `finish_item.cjs`
 
 ## 伸びる炎の刃 (`sun_greatsword_flame/`)
 

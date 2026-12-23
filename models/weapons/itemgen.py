@@ -120,11 +120,11 @@ class Item:
             return True
         n = 0
         for _ in range(600):
-            P = self.corners()[:, [0, 1, 3, 2], :2]; bad = None
+            P = self.corners()[:, [0, 1, 3, 2], :2]; bad = None; O = P.mean(1); far = np.linalg.norm(P - O[:, None], axis=2).max(1)
             for i, p in enumerate(self.cubes):
                 for j in range(i):
                     q = self.cubes[j]
-                    if abs(p['z'][2] - q['z'][2]) < gap and hit(P[i], P[j]): bad = min(p, q, key=lambda c: (c['z'] - c['a'])[:2].prod()); own = p['twin'] is q or q['twin'] is p; break
+                    if abs(p['z'][2] - q['z'][2]) < gap and math.hypot(O[i][0] - O[j][0], O[i][1] - O[j][1]) < far[i] + far[j] and hit(P[i], P[j]): bad = min(p, q, key=lambda c: (c['z'] - c['a'])[:2].prod()); own = p['twin'] is q or q['twin'] is p; break
                 if bad: break
             if not bad: break
             for c in self.cubes:
