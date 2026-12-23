@@ -99,7 +99,7 @@ class Model:
             fc = dict(north=[u + d, v + d, u + d + w, v + d + h], east=[u, v + d, u + d, v + d + h], south=[u + 2 * d + w, v + d, u + 2 * d + 2 * w, v + d + h],
                       west=[u + d + w, v + d, u + 2 * d + w, v + d + h], up=[u + d + w, v + d, u + d, v], down=[u + d + 2 * w, v, u + d + w, v + d])
             els.append(dict(name=c['name'], box_uv=True, rescale=False, locked=False, render_order='default', allow_mirror_modeling=True, autouv=0, color=0,
-                            **{'from': c['a']}, to=c['z'], inflate=c['inflate'], origin=c['origin'], rotation=c['rot'], uv_offset=list(c['uv']), mirror_uv=c['mirror_of'] is not None,
+                            **{'from': c['a']}, to=c['z'], inflate=c['inflate'], origin=c['origin'], rotation=c['rot'], uv_offset=list(c['uv']), mirror_uv=c['mirror_of'] is not None and not c.get('same'),
                             faces={k: dict(uv=r, texture=0) for k, r in fc.items()}, type='cube', uuid=self.uid('cube/' + c['name'])))
         assert len({e['name'] for e in els}) == len(els), '名前が重複'
         def node(n):

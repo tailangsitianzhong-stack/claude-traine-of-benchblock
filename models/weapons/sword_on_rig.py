@@ -38,7 +38,7 @@ def sword_on_rig(rigf, wf, out, grip, fx=None, fxa=None, flip=False):
         [put(n) for n in m['outliner']]; FA = {x['name']: x for x in d['animations']}
         for an in m['animations']:                                                                # 演出の動きを 1/60 秒ごとに写す
             if not fxa or an['name'].removesuffix('_fp') not in fxa: continue
-            src, st = fxa[an['name'].removesuffix('_fp')]; src = FA[src]; ts = [i / 60 for i in range(round(an['length'] * 60) + 1)]
+            src, st = fxa.get(an['name'], fxa[an['name'].removesuffix('_fp')]); src = FA[src]; ts = [i / 60 for i in range(round(an['length'] * 60) + 1)]
             for u0, b0 in src['animators'].items():
                 K = []
                 for ch in ('rotation', 'position', 'scale'):

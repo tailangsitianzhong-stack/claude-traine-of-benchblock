@@ -3,32 +3,7 @@
 import sys
 from movekit import *
 SRC = Src(HERE + '/poseidon_trident_moves/src/rig_player_original.bbmodel'); P = lambda base, **k: dict(base, **k)
-class Spear(Moves):
-    def hands(self, h, d, v):
-        """両手の位置を腕の届く範囲に収める。h: 右手の目安 (胴の座標), d: 穂先の向き (胴の座標)"""
-        Sr, Sl = np.array([-5., 22, 0]), np.array([5., 22, 0]); g, sep = float(v['g'][0]), float(v['sep'][0]); out = lambda q, a, b: q - min(b, max(a, q)); left = lambda x: g * (x + d * sep) + (1 - g) * v['lh']
-        def res(x): return np.array([*(x - h) * .25, 2 * out(self.arm(Sr, x, -1)[1], 8.3, 11.2), 2 * g * out(self.arm(Sl, left(x), 1)[1], 7.6, 11.4)])
-        x = np.array(h, float)
-        for _ in range(14):
-            r = res(x); J = np.stack([(res(x + e) - r) / 1e-3 for e in np.eye(3) * 1e-3], 1); x = x + np.linalg.solve(J.T @ J + 1e-3 * np.eye(3), -J.T @ r)
-        A, _ = self.arm(Sr, x, -1); L, dl = self.arm(Sl, left(x), 1); c = min(9.4, max(7.4, dl)); p, q = x - Sr - A @ [-1, -9, 0], left(x) - Sl - L @ [1, -c, 0]; self.gap = max(self.gap, np.linalg.norm(p), np.linalg.norm(q)); return A, p, L, q
-    def full(self, name, length, keys, loop=False, lead=.02, legs=True):
-        """全身。pos 胴のずれ, ry 全体の向き, yaw/lean/roll 胴, hy/hp 頭, h 右手, b 穂先の向き (az,el), rho 柄のひねり (0=三つの穂先が縦に並ぶ, 90=横), g/sep/lh 左手, lr/ll 脚, step 全体のずれ"""
-        T = self._tracks(keys, lead); self.gap = 0
-        def fn(t):
-            v = {k: f(t) for k, f in T.items()}; n = lambda k: float(v[k][0]); R0 = rot((0, -n('ry'), 0)); Rb = rot((0, -n('yaw'), 0)) @ rot((-n('lean'), 0, 0)) @ rot((0, 0, n('roll'))); d, W = self.aim(v['b'], n('rho')); A, p, L, q = self.hands(v['h'], Rb.T @ d, v)
-            o = dict(body=(R0.T @ Rb, v['pos'], None), head=(Rb.T @ rot((0, -n('hy'), 0)) @ rot((-n('hp'), 0, 0)), None, None), right_arm=(A, p, None), weapon=((Rb @ A).T @ W, None, None), left_arm=(L, q, None))
-            if legs: low = max(12 * math.cos(math.radians(a)) + 2 * abs(math.sin(math.radians(a))) for a in (n('lr'), n('ll'))); o['right_leg'] = (rot((n('lr'), 0, 0)), None, None); o['left_leg'] = (rot((n('ll'), 0, 0)), None, None); o['root'] = (R0, v['step'] + [0, low - 12, 0], None)
-            return o
-        self._bake(name, length, loop, fn); print(f'   腕を肩から伸ばした量 最大 {self.gap:.2f}')
-    def eye(self, name, length, keys, loop=False):
-        """一人称。h 右手・lh 左手を離した時の位置 (カメラから x, y, 奥行き。右は -x), ra / la 腕の向き"""
-        T = self._tracks(keys, 0); cam = np.array([0, 25.9, 0])
-        def fn(t):
-            v = {k: f(t) for k, f in T.items()}; d, W = self.aim(v['b'], float(v['rho'][0])); g = float(v['g'][0]); at = lambda k: cam + v[k] * [1, 1, -1]; h = at('h'); o = {}
-            for n, a, s, p in (('right_arm', 'ra', -1, h), ('left_arm', 'la', 1, g * (h + d * v['sep'][0]) + (1 - g) * at('lh'))): Y = -vec(*v[a]); X = unit(np.array([1., 0, 0]) - Y[0] * Y); A = np.stack([X, Y, np.cross(X, Y)], 1); o[n] = (A, p - A @ [s, -9, 0] - self.src.bones[n]['origin'], None)
-            o['weapon'] = (o['right_arm'][0].T @ W, None, None); return o
-        self._bake(name, length, loop, fn)
+class Spear(Free):
     def grips(self, name, keys):
         """左手が握っているはずの時刻での、左手と柄の離れ。穂先と石突の最低点"""
         G = self._tracks(keys, 0); gap = 0; low = (99, 0)

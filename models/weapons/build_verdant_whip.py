@@ -97,19 +97,22 @@ def handle(M, F):
 # ---- 節の並び (絵の画素の座標, 種類, 進む向きの長さ)。L 葉、E 翠玉、C 金冠の輪、K 芯だけ。末尾の数字は飾り (葉の小枝)
 LINKS = [((355, 300), 'L', 74, 0), ((437, 245), 'L', 72, 0), ((512, 190), 'E', 70, 0), ((588, 149), 'C', 58, 3), ((663, 130), 'L', 62, 0), ((740, 129), 'E', 62, 0), ((812, 148), 'L', 60, 0), ((851, 172), 'c', 30, 0), ((885, 206), 'E', 58, 0), ((911, 260), 'L', 56, 1), ((904, 326), 'L', 60, 0), ((864, 396), 'E', 62, 0), ((805, 440), 'L', 62, 0), ((740, 465), 'C', 50, 2), ((675, 484), 'L', 62, 1), ((602, 507), 'E', 62, 0), ((544, 551), 'L', 58, 0), ((514, 607), 'L', 56, 0), ((519, 660), 'c', 30, 0), ((545, 706), 'E', 60, 0), ((601, 741), 'C', 50, 2), ((665, 753), 'L', 62, 0), ((745, 751), 'E', 64, 0), ((820, 724), 'L', 64, 2), ((868, 696), 'K', 40, 0)]
 TIP = ((888, 684), (1062, 565))
-def chain(M, P, T, tip, root):
-    """P: 節の中心 (モデルの単位), T: 節の向き (ラジアン), tip: 穂先の根元と向き"""
+def chain(M, P, T, tip, root, split=False):
+    """P: 節の中心 (モデルの単位), T: 節の向き (ラジアン), tip: 穂先の根元と向き。split: 節ごとにグループを分ける (動く鞭用)"""
     first = {}; ref = {}; X = 3.55; F0 = None
     fr = [Fr(M, p, t) for p, t in zip(P, T)]
     M.group = 'joints'; F = fr[0]; M.seg('root', root, F.at(0, -1.2), 2.7, 2.7, dark)
     for k, (a, b) in enumerate(zip(fr, fr[1:])):
         la, lb = LINKS[k][2] * U / 2 - .15, LINKS[k + 1][2] * U / 2 - .15; p, q = a.at(0, la), b.at(0, -lb)
-        if math.dist(p, q) > .25: M.seg(f'joint_{k}', p, q, 2.3, 2.3 + .05 * (k % 2), joint, ext=(.3, .3))
+        if split:                                                                                 # つなぎ目を折れ目で2つに分ける
+            m = tuple((i + j) / 2 for i, j in zip(p, q)); e = a.at(0, la - .3), b.at(0, .3 - lb); M.group = f'link_{k}'; M.seg(f'joint_{k}', e[0], m, 2.3, 2.3, joint, ext=(0, .35)); M.group = f'link_{k + 1}'; M.seg(f'joint_{k}b', m, e[1], 2.2, 2.2, joint, ext=(.35, 0))
+        elif math.dist(p, q) > .25: M.seg(f'joint_{k}', p, q, 2.3, 2.3 + .05 * (k % 2), joint, ext=(.3, .3))
         M.box(f'pin_{k}', (*[(i + j) / 2 for i, j in zip(p, q)], 0), (1.9, 1.9, 1.9 + .05 * (k % 2)), joint, rot=-math.degrees((a.a + b.a) / 2) if abs(a.a - b.a) < 3 else 0, like=first.setdefault(('pin', k % 2), None) or None)
         first[('pin', k % 2)] = first[('pin', k % 2)] or M.cubes[-1]
     M.group = 'links'; cnt = dict(L=0, E=0, C=0, c=0, K=0)
     for k, (F, (_, kind, ln, orn)) in enumerate(zip(fr, LINKS)):
         L = ln * U; i = cnt[kind]; cnt[kind] += 1
+        if split: M.group = f'link_{k}'
         if kind in 'LE':
             key = (kind, round(L, 2), i % 2); b = F.box(f'{dict(L="leaf", E="gem")[kind]}_{k}', 0, 0, X, L, X, leafy if kind == 'L' else emblock, light=7 if kind == 'E' else 0, D=3, like=first.get(key)); first.setdefault(key, b)
             for s in (1, -1):                                                                     # とげ: 上下に1本ずつ、手前と奥は交互
@@ -159,6 +162,10 @@ def flat():
     t = hold(M, (0, -90, 10), .85, (0, -1.3, 1.4), g, d); f = hold(M, (0, -62, 18), .42, (.6, -.6, -.35), g, d)
     M.display = dict(thirdperson_righthand=t, thirdperson_lefthand=t, firstperson_righthand=f, firstperson_lefthand=f, gui=M.fit((14, -20, 0)), ground=dict(rotation=[0, 0, 0], translation=[0, 3, 0], scale=[.42] * 3), fixed=dict(n, rotation=[0, 180, 0], scale=[.56] * 3), on_shelf=dict(n, rotation=[0, 180, 0], scale=[.42] * 3))
     return M
+def straight(M):
+    """まっすぐ伸ばした鞭 (動く鞭用)。握りが y=0。戻り値: 折れ目の高さ (最後は穂先の根元)"""
+    root = handle(M, Fr(M, (0, -118 * U), 0)); D0, S0 = catmull([I(l[0]) for l in LINKS]); s = [S0[min(range(len(D0)), key=lambda j: math.dist(D0[j], I(l[0])))] for l in LINKS]; y0 = 17.4 - 118 * U; end = s[-1] + math.dist(I(LINKS[-1][0]), I(TIP[0]))
+    Y = [y0 + v for v in s]; M.group = 'link_0'; chain(M, [(0, y) for y in Y], [0] * len(Y), ((0, y0 + end), 0), root, True); h = [l[2] * U / 2 - .15 for l in LINKS]; return [(a + ha + b - hb) / 2 for a, b, ha, hb in zip(Y, Y[1:], h, h[1:])] + [y0 + end - .8]
 LIE = [(0, 11.8), (.3, 17), (.4, 21.5), (-2.4, 25.6), (-7.2, 26.0), (-10.9, 22.6), (-12.0, 17), (-12.2, 9), (-12.4, 1), (-12.5, -7), (-12.2, -14), (-11.0, -21), (-7.6, -26.5), (-3, -31), (1, -34)]    # 手持ちの曲線 (v, u)。柄が前を向くので -v が下
 def held():
     M = Item('verdant_whip_hand', tex=128, oy=10.5, D=2, k=.72); H = Fr(M, (4.5, 0), 0); root = handle(M, H); D0, S0 = catmull([I(l[0]) for l in LINKS]); s0 = []
