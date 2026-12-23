@@ -24,3 +24,8 @@
 - `items/sun_greatsword.json` はアイテム定義の見本 (`assets/delversrealm/items/` へ置く)。`custom_model_data` の floats の 1 つ目が 0 なら大剣だけ、1〜3 で炎の段階。持ち物欄・地面・額縁・棚では大剣だけを描く
 - 発動時は 1 → 2 → 3、終わりは 3 → 2 → 1 → 0 と、2〜3 tick ずつ (GIF は 6 tick ずつ) 切り替えると伸び縮みして見える
 - 作り直し: `python3 build_sun_greatsword_flame.py` のあと 3 つとも `finish_item.cjs`。重ねた確認用モデルは `combine.py`
+
+## 武器の動きと演出
+
+- `thunder_sword_moves/`: 雷晶の剣の動き10本と演出用モデル3つ。使い方は中の `README.md`
+- 動きの共通の道具は `movekit.py` (プレイヤー用ひな形は右腕が -X)。確認画像は `preview_moves.py` / `preview_fx.py`、撮影は `tools/blockbench/cam_shots.cjs`、仕上げの照合は `tools/blockbench/finish_modded.cjs`

@@ -1,0 +1,22 @@
+"""確認用: 動きを付けたひな形の仮の箱を、本物の武器モデルに差し替える。sword_on_rig(ひな形, 武器の .bbmodel, 出力)。武器の拡大率は3人称の値"""
+import base64, io, json, uuid
+import numpy as np
+from PIL import Image
+from movekit import HERE
+from bbgen import rot, euler
+def sword_on_rig(rigf, wf, out, grip):
+    """grip: 武器モデルの中での握りの高さ (モデル座標)"""
+    m, w = json.load(open(rigf)), json.load(open(wf)); k = w['display']['thirdperson_righthand']['scale'][0]; o = np.array([-6, 13, 0.]); img = lambda t: Image.open(io.BytesIO(base64.b64decode(t['source'].split(',')[1]))).convert('RGBA')
+    a, b = img(m['textures'][0]), img(w['textures'][0]); f = m['resolution']['width']; Z = a.width // f; big = Image.new('RGBA', (f * Z, f * Z)); big.paste(a, (0, 0)); big.paste(b.resize((b.width * Z, b.height * Z), 0), (0, 128 * Z)); s = io.BytesIO(); big.save(s, 'PNG')
+    m['textures'][0].update(source='data:image/png;base64,' + base64.b64encode(s.getvalue()).decode(), width=f * Z, height=f * Z, uv_width=f, uv_height=f); hide = {e['uuid'] for e in m['elements'] if e['name'].startswith('weapon_')}; m['elements'] = [e for e in m['elements'] if e['uuid'] not in hide]
+    g = lambda p: [round(float(v), 4) for v in o + (np.array(p, float) - [8, grip, 8]) * k]; ids = []; r = b.width / w['resolution']['width']
+    for e in w['elements']:
+        q = dict(e, uuid=str(uuid.uuid4()), box_uv=False, name='sw_' + e['name'], origin=g(e.get('origin', [8, 8, 8])), rotation=e.get('rotation', [0, 0, 0]), faces={n: dict(uv=[f0['uv'][0] * r, f0['uv'][1] * r + 128, f0['uv'][2] * r, f0['uv'][3] * r + 128], texture=0) for n, f0 in e['faces'].items()}); q['from'], q['to'] = g(e['from']), g(e['to']); m['elements'].append(q); ids.append(q['uuid'])
+    node = dict(name='sword_vis', uuid=str(uuid.uuid4()), origin=o.tolist(), rotation=euler(rot((-90, 0, 0)) @ rot((0, 90, 0))), export=True, visibility=True, isOpen=False, children=ids); G = {x['uuid']: x for x in m.get('groups', [])}
+    def walk(n):
+        if not isinstance(n, dict): return
+        if (n.get('name') or G[n['uuid']]['name']) == 'weapon': n['children'] = [node if not G else dict(uuid=node['uuid'], isOpen=False, children=ids)]; return
+        [walk(c) for c in n['children']]
+    [walk(n) for n in m['outliner']]
+    if G: m['groups'].append({k2: v for k2, v in node.items() if k2 != 'children'})
+    m['meta'].update(model_format='bedrock', box_uv=False); json.dump(m, open(out, 'w'))                       # modded_entity は面ごとの UV を持てないので、回転順が同じ (ZYX) bedrock 形式で見る

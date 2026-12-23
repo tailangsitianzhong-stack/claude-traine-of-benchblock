@@ -84,7 +84,7 @@ class Model:
                         q.x, q.y, q.z = pos(min(fw, max(0, (px + i + .5) / D - fu)), min(fh, max(0, (py + j + .5) / D - fv)))
                         col = c['paint'](q)
                         if col is None: continue
-                        s = np.s_[(py + j) * k:(py + j + 1) * k, (px + i) * k:(px + i + 1) * k]; img[s] = (*mul(col[:3], self.shade.get(f, 1)), 255)
+                        s = np.s_[(py + j) * k:(py + j + 1) * k, (px + i) * k:(px + i + 1) * k]; al = c.get('alpha', 255); img[s] = (*mul(col[:3], self.shade.get(f, 1)), al(q) if callable(al) else al)   # alpha: 半透明 (値か、ドットごとの関数)
                         lit[s] = img[s] if len(col) > 3 else 0                    # 4つ目の値がある色は光るドット
         self.lit = Image.fromarray(lit) if lit.any() else None
         return Image.fromarray(img)

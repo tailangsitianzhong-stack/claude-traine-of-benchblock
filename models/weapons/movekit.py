@@ -1,0 +1,85 @@
+"""プレイヤー用ひな形 (rig_*.bbmodel) に武器の動きを付ける共通の道具。
+
+座標: 正面 -Z、**ひな形の右腕は -X** (依頼書の決まり。モンスターのモデルとは左右が逆)。向き az: 0=前, +=左 (+X), -=右。el: +=上。
+動きは「腕の向き・刃の向き・胴のひねり」を時刻ごとに決め、ボーンの回転を逆算して linear のキーに焼き込む。
+"""
+import json, math, os, sys, uuid
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE + '/..')
+from bbgen import rot
+from bbanim import Rig, track, bake, turn, unit, depth, pose_at
+
+NS = uuid.UUID('6f1d3c1e-0000-4000-8000-000000000001')
+class Src:
+    """ひな形を読み、bbanim.Rig が使う形にする"""
+    def __init__(self, path):
+        self.doc = json.load(open(path)); self.bones, self.cubes = {}, []; E = {e['uuid']: e for e in self.doc['elements']}
+        def walk(n, p):
+            self.bones[n['name']] = dict(name=n['name'], parent=p, origin=n['origin'], rot=n.get('rotation', [0, 0, 0]), uuid=n['uuid'])
+            for c in n['children']:
+                if isinstance(c, dict): walk(c, n['name'])
+                else: e = E[c]; self.cubes.append(dict(bone=n['name'], name=e['name'], a=e['from'], z=e['to'], inflate=e.get('inflate', 0), origin=e['origin'], rot=e.get('rotation', [0, 0, 0])))
+        for n in self.doc['outliner']: walk(n, None)
+    def uid(self, s): return self.bones[s[5:]]['uuid'] if s.startswith('bone/') else str(uuid.uuid5(NS, 'moves/' + s))
+
+def vec(az, el): a, e = math.radians(az), math.radians(el); return np.array([math.sin(a) * math.cos(e), math.sin(e), -math.cos(a) * math.cos(e)])
+def hold(d, b):
+    """腕の向き d (肩→手) と刃の向き b から、腕と武器の世界の回転。逆手: 刃は腕の後ろ側、斬る側 (-Y) は腕と反対"""
+    Y = -d; Z = unit(b - (b @ Y) * Y); A = np.stack([np.cross(Y, Z), Y, Z], 1); w = -b; y = -unit(d - (d @ b) * b); return A, np.stack([np.cross(y, w), y, w], 1)
+
+class Moves:
+    LEAD = ('yaw', 'lean', 'roll', 'hy', 'hp')                                                     # 胴は腕より先に動く
+    def __init__(self, src): self.src, self.rig, self.out, self.curves, self.len = src, Rig(src), [], {}, {}
+    def _tracks(self, keys, lead):
+        n = len(keys); names = keys[0][1].keys()
+        return {k: track(*[(max(0, x[0] - (lead if k in self.LEAD and 0 < i < n - 1 else 0)), x[1][k], *x[2:]) for i, x in enumerate(keys)]) for k in names}
+    def _bake(self, name, length, loop, fn): a, c = bake(self.rig, name, length, loop, fn, self.src.uid, tol=(.6, .06, .01)); self.out.append(a); self.curves[name] = c; self.len[name] = length
+    def body(self, name, length, keys, loop=False, lead=.012, legs=True):
+        """全身。keys: [(時刻, 姿勢, 印)]。姿勢: pos 胴のずれ, yaw/lean/roll 胴, hy/hp 頭の向き, a 右腕 (az,el), b 刃 (az,el), s 右肩のずれ, l 左腕, lr/ll 脚 (+で前), step 全体のずれ (高さは足が地面に着くよう自動, 値は浮かせる量)"""
+        T = self._tracks(keys, lead); B = self.src.bones
+        def fn(t):
+            v = {k: f(t) for k, f in T.items()}; g = lambda k: float(v[k][0])
+            Rb = rot((0, -g('yaw'), 0)) @ rot((-g('lean'), 0, 0)) @ rot((0, 0, g('roll'))); A, W = hold(vec(*v['a']), vec(*v['b'])); L = turn(np.array([0, -1., 0]), Rb.T @ vec(*v['l']))
+            o = dict(body=(Rb, v['pos'], None), head=(Rb.T @ rot((0, -g('hy'), 0)) @ rot((-g('hp'), 0, 0)), None, None), right_arm=(Rb.T @ A, v['s'], None), weapon=(A.T @ W, None, None), left_arm=(L, None, None))
+            if legs:
+                low = max(12 * math.cos(math.radians(q)) + 2 * abs(math.sin(math.radians(q))) for q in (g('lr'), g('ll'))); o['right_leg'] = (rot((g('lr'), 0, 0)), None, None); o['left_leg'] = (rot((g('ll'), 0, 0)), None, None); o['root'] = (None, v['step'] + [0, low - 12, 0], None)
+            return o
+        self._bake(name, length, loop, fn)
+    def first(self, name, length, keys, loop=False):
+        """一人称。姿勢: h 右手の位置 (カメラからの x, y, 奥行き), a 腕 (az,el), b 刃 (az,el), lh 左手の位置, l 左腕"""
+        T = self._tracks(keys, 0); B = self.src.bones; off = {n: np.array(B['weapon']['origin']) - B['right_arm']['origin'] if n == 'right_arm' else np.array([1., -9, 0]) for n in ('right_arm', 'left_arm')}; cam = np.array([0, 25.9, 0])
+        def fn(t):
+            v = {k: f(t) for k, f in T.items()}; A, W = hold(vec(*v['a']), vec(*v['b'])); L = turn(np.array([0, -1., 0]), vec(*v['l'])); p = lambda h, R, n: cam + h * [1, 1, -1] - R @ off[n] - B[n]['origin']
+            return dict(right_arm=(A, p(v['h'], A, 'right_arm'), None), weapon=(A.T @ W, None, None), left_arm=(L, p(v['lh'], L, 'left_arm'), None))
+        self._bake(name, length, loop, fn)
+    def save(self, path): d = dict(self.src.doc, animations=self.out); json.dump(d, open(path, 'w'), ensure_ascii=False)
+    # ---- 検査
+    def world(self, name, t): return self.rig.world(pose_at(self.curves[name], t))
+    def chain(self, *names):
+        """前の動きの終わりと次の動きの始まりの差 (部品の角の最大のずれ)"""
+        for a, b in zip(names, names[1:]):
+            P = [np.concatenate(self.rig.fast(W, [x for x in self.src.bones if not (a.endswith('_fp') and x in ('body', 'head', 'root') or 'leg' in x)])[:1]) for W in (self.world(a, self.len[a]), self.world(b, 0))]; print(f'  {a} → {b}: ずれ {np.abs(P[0] - P[1]).max():.3f}')
+    def clip(self, name):
+        """刃・腕と体のめり込み、足の最低点"""
+        bad = {}; low = 9
+        for k in range(round(self.len[name] * 60) + 1):
+            t = k / 60; W = self.world(name, t); X = {b: self.rig.boxes(W, [b]) for b in self.src.bones}
+            for p, qs in (('weapon', ('body', 'head', 'left_arm', 'right_leg', 'left_leg')), ('right_arm', ('head', 'left_arm', 'body')), ('left_arm', ('head',))):
+                for q in qs:
+                    if not X[q]: continue
+                    d = depth(*[(np.array([x[1] for x in X[n]]), np.array([x[2] for x in X[n]])) for n in (p, q)]).max()
+                    if d > bad.get((p, q), (.3,))[0]: bad[p, q] = (round(float(d), 2), round(t, 3))
+            for b in ('right_leg', 'left_leg'):
+                for x in X[b]: low = min(low, x[1][1] - np.abs(x[2][:, 1]).sum())
+        print(f'  {name}: 足の最低点 {low:.2f}  めり込み', bad or 'なし')
+    def screen(self, name, times=None):
+        """一人称: 照準 (画面の中央) からの近さと、腕の付け根が画面に写らないか"""
+        ty = math.tan(math.radians(35)); tx = ty * 16 / 9; near = (9, 0); seen = 0
+        for k in range(round(self.len[name] * 60) + 1):
+            W = self.world(name, k / 60)
+            for b in ('right_arm', 'weapon', 'left_arm'):
+                for n, c, h in self.rig.boxes(W, [b]):
+                    g = np.array([[i, j, m] for i in np.linspace(-1, 1, 5) for j in np.linspace(-1, 1, 13) for m in np.linspace(-1, 1, 5)]); p = c + g @ h - [0, 25.9, 0]; f = p[:, 2] < -.8; q = np.stack([p[:, 0] / -p[:, 2] / tx, p[:, 1] / -p[:, 2] / ty], 1)
+                    if f.any(): r = np.hypot(q[f, 0] * 16 / 9, q[f, 1]).min(); near = min(near, (round(float(r), 2), round(k / 60, 3)))
+                    if 'arm' in b: top = f & (g[:, 1] > .99) & (np.abs(q) < 1).all(1); seen += top.any()
+        print(f'  {name}: 照準に最も近い所 {near[0]} (画面の半分の高さ=1, t={near[1]})  付け根が写るコマ {seen}')
