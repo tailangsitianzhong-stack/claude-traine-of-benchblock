@@ -1,0 +1,80 @@
+{
+  "hand_animation_on_swap": false,
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "ground",
+          "fixed",
+          "on_shelf"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "delversrealm:item/sun_greatsword"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:custom_model_data",
+      "index": 0,
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "delversrealm:item/sun_greatsword"
+      },
+      "entries": [
+        {
+          "threshold": 1,
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "delversrealm:item/sun_greatsword"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "delversrealm:item/sun_greatsword_flame_1"
+              }
+            ]
+          }
+        },
+        {
+          "threshold": 2,
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "delversrealm:item/sun_greatsword"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "delversrealm:item/sun_greatsword_flame_2"
+              }
+            ]
+          }
+        },
+        {
+          "threshold": 3,
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "delversrealm:item/sun_greatsword"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "delversrealm:item/sun_greatsword_flame_3"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

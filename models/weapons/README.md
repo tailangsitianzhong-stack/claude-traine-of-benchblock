@@ -6,6 +6,7 @@
 |---|---|
 | `thunder_sword` 雷晶の剣 | 113 |
 | `sun_greatsword` 陽鉄の大剣 | 239 |
+| `sun_greatsword_flame_1`〜`3` 大剣に重ねる伸びる炎の刃 | 各 8 |
 
 - 置き場所: `assets/delversrealm/models/item/<名前>.json` と `assets/delversrealm/textures/item/<名前>.png`。別に、このモデルを指すアイテム定義 `assets/delversrealm/items/<名前>.json` が要る
 - `.json` の中のテクスチャの参照先は `delversrealm:item/<名前>`。置き場所を変えるときはここも直す
@@ -14,3 +15,12 @@
 - 確認画像と検査: `python3 preview.py <名前> <作業フォルダ>`
 - 持ち方の確認: `node ../../tools/blockbench/display_shots.cjs <bbmodel> <出力の頭>`
 - 部品は1つの軸だけで回す。回転の順序が違う環境でもずれない
+
+## 伸びる炎の刃 (`sun_greatsword_flame/`)
+
+- 大剣のモデルは変えず、炎だけのモデルを重ねて描く。持ち方の値を合わせてあるので、そのまま重ねれば位置が合う
+- 長さは大剣だけを 1 とすると、段階 1 が約 1.2 倍、2 が約 1.4 倍、3 が約 1.7 倍
+- `.png` は縦に 8 コマ並んだ動くテクスチャ。`.png.mcmeta` も必ず一緒に `textures/item/` へ置く
+- `items/sun_greatsword.json` はアイテム定義の見本 (`assets/delversrealm/items/` へ置く)。`custom_model_data` の floats の 1 つ目が 0 なら大剣だけ、1〜3 で炎の段階。持ち物欄・地面・額縁・棚では大剣だけを描く
+- 発動時は 1 → 2 → 3、終わりは 3 → 2 → 1 → 0 と、2〜3 tick ずつ (GIF は 6 tick ずつ) 切り替えると伸び縮みして見える
+- 作り直し: `python3 build_sun_greatsword_flame.py` のあと 3 つとも `finish_item.cjs`。重ねた確認用モデルは `combine.py`

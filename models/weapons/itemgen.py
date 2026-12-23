@@ -18,12 +18,13 @@ def rot(x, y, z):
 class Q: pass
 
 class Item:
-    def __init__(self, name, tex=64, D=2, folder='item', namespace='delversrealm', oy=0):
-        self.name, self.tex, self.D, self.folder, self.namespace, self.oy = name, tex, D, folder, namespace, oy; self.cubes = []; self.group = 'body'; self.display = {}
-    def box(self, name, c, size, paint, rot=0, axis='z', at=None, light=0, mirror=False, like=None, D=None):
-        """c: 中心 (x, y, z)。x と z は中心からの距離、y は下端からの高さ。rot: 度 (z 軸なら + で上端が -X へ倒れる)。at: 回転の中心 (省略で c)。like: 同じ大きさの部品とテクスチャを共用, D: この部品だけの塗りの細かさ"""
+    def __init__(self, name, tex=64, D=2, folder='item', namespace='delversrealm', oy=0, k=1, frames=1, frametime=2):
+        """oy: 下端の高さ, k: 縮尺 (長い物を座標の上限に収める。持ち方の拡大率で戻す), frames: 動くテクスチャのコマ数"""
+        self.name, self.tex, self.D, self.folder, self.namespace, self.oy = name, tex, D, folder, namespace, oy; self.k, self.frames, self.frametime = k, frames, frametime; self.cubes = []; self.group = 'body'; self.display = {}
+    def box(self, name, c, size, paint, rot=0, axis='z', at=None, light=0, mirror=False, like=None, D=None, full=False):
+        """c: 中心 (x, y, z)。x と z は中心からの距離、y は下端からの高さ。rot: 度 (z 軸なら + で上端が -X へ倒れる)。at: 回転の中心 (省略で c)。like: 同じ大きさの部品とテクスチャを共用, D: この部品だけの塗りの細かさ, full: 厚みの面も省かず描く"""
         c = np.array(c, float); size = np.array(size, float); at = c if at is None else np.array(at, float)
-        k = dict(name=name, a=c - size / 2, z=c + size / 2, rot=rot, axis=axis, at=at, paint=paint, light=light, group=self.group, twin=None, like=like, D=D or self.D); self.cubes.append(k)
+        k = dict(name=name, a=c - size / 2, z=c + size / 2, rot=rot, axis=axis, at=at, paint=paint, light=light, group=self.group, twin=None, like=like, D=D or self.D, full=full); self.cubes.append(k)
         if mirror:                                                       # 反対側 (X を反転)。テクスチャは共用
             m = lambda v: v * [-1, 1, 1]
             self.cubes.append(dict(k, name=name + '_l', a=m(c) - size / 2, z=m(c) + size / 2, rot=-rot if axis != 'x' else rot, at=m(at), twin=k)); k['name'] = name + '_r'
@@ -62,18 +63,20 @@ class Item:
         T = self.tex; F = []
         for i, c in enumerate(self.cubes):
             D = c['D']
-            if c['twin'] is None and c['like'] is None: F += [(max(1, min((1 if h < 2.2 else 2) if f in ('up', 'down') else 99, round(h * D))), max(1, min((1 if w < 1 else 2) if f == 'west' else 99, round(w * D))), i, f) for f, (w, h) in self.faces(c).items() if f not in ('south', 'east')]      # 裏は表と、東は西と共用。厚みの面は2ドットまで
-        F.sort(key=lambda q: (-q[0] * q[1], -q[0])); occ = np.zeros((T, T), bool); print('面の合計', sum(q[0] * q[1] for q in F), '/', T * T); img = np.zeros((T, T, 4), np.uint8)
+            if c['twin'] is None and c['like'] is None: F += [(max(1, min((1 if h < 2.2 else 2) if f in ('up', 'down') else 99, round(h * D))), max(1, min((1 if w < 1 else 2) if f == 'west' and not c['full'] else 99, round(w * D))), i, f) for f, (w, h) in self.faces(c).items() if f not in ('south', 'east')]      # 裏は表と、東は西と共用。厚みの面は2ドットまで
+        F.sort(key=lambda q: (-q[0] * q[1], -q[0])); occ = np.zeros((T, T), bool); print('面の合計', sum(q[0] * q[1] for q in F), '/', T * T); img = np.zeros((T * self.frames, T, 4), np.uint8)
         for h, w, i, f in F:
             I = np.pad(occ.cumsum(0).cumsum(1), ((1, 0), (1, 0))); free = np.argwhere(I[h:, w:] - I[:-h, w:] - I[h:, :-w] + I[:-h, :-w] == 0); assert len(free), f'テクスチャに入りきらない {self.cubes[i]["name"]}'
             y, x = map(int, free[0]); occ[y:y + h, x:x + w] = True; c = self.cubes[i]; c.setdefault('uv', {})[f] = (x, y, x + w, y + h); A, Z = c['a'], c['z']; r = math.radians(c['rot'])
-            for j in range(h):
+            for fr in range(self.frames):
+              for j in range(h):
                 for k in range(w):
-                    s, t = (k + .5) / w, (j + .5) / h; q = Q(); q.face, q.i, q.j, q.w, q.h, q.n, q.name = f, k, j, w, h, i, c['name']; L = lambda a, u: A[a] + (Z[a] - A[a]) * u
+                    s, t = (k + .5) / w, (j + .5) / h; q = Q(); q.f = fr; q.face, q.i, q.j, q.w, q.h, q.n, q.name = f, k, j, w, h, i, c['name']; L = lambda a, u: A[a] + (Z[a] - A[a]) * u
                     p = dict(north=(L(0, 1 - s), L(1, 1 - t), A[2]), south=(L(0, s), L(1, 1 - t), Z[2]), west=(A[0], L(1, 1 - t), L(2, s)), east=(Z[0], L(1, 1 - t), L(2, 1 - s)), up=(L(0, s), Z[1], L(2, t)), down=(L(0, s), A[1], L(2, 1 - t)))[f]
                     m = (A + Z) / 2; q.lx, q.ly, q.lz = p - m; q.sx, q.sy, q.sz = Z - A                # 部品の中での位置と大きさ
                     d = np.array(p) - c['at']; q.x, q.y = (c['at'][0] + d[0] * math.cos(r) - d[1] * math.sin(r), c['at'][1] + d[0] * math.sin(r) + d[1] * math.cos(r)) if c['axis'] == 'z' else p[:2]; q.z = p[2]
-                    img[y + j, x + k] = (*[min(255, max(0, round(v))) for v in c['paint'](q)], 255)
+                    col = c['paint'](q)
+                    if col is not None: img[y + j + fr * T, x + k] = (*[min(255, max(0, round(v))) for v in col], 255)
         flip = lambda b: (b[2], b[1], b[0], b[3])
         for c in self.cubes:
             if c['twin'] is None and c['like'] is None: c['uv'].update(south=flip(c['uv']['north']), east=flip(c['uv']['west']))
@@ -83,17 +86,22 @@ class Item:
             if c['twin'] is not None:
                 u = c['twin']['uv']; sw = dict(east='west', west='east'); c['uv'] = {f: flip(u[sw.get(f, f)]) for f in u}
         print(self.name, 'キューブ', len(self.cubes), 'テクスチャの使用高さ', int(np.argwhere(occ)[:, 0].max()) + 1, '/', T); self.img = Image.fromarray(img); return self.img
+    def conv(self, v): return np.array([8, 8, 8]) + self.k * (np.asarray(v, float) - [0, 8 - self.oy, 0])          # 作るときの座標 -> モデル座標
     def corners(self):
         """全キューブの角の座標 (回転後、モデル座標)"""
-        O = np.array([8, self.oy, 8]); out = []
+        out = []
         for c in self.cubes:
             P = np.array([[(c['a'], c['z'])[b >> i & 1][i] for i in range(3)] for b in range(8)]); d = P - c['at']; r = math.radians(c['rot']); i, j = dict(x=(1, 2), y=(2, 0), z=(0, 1))[c['axis']]; e = d.copy()
-            e[:, i] = d[:, i] * math.cos(r) - d[:, j] * math.sin(r); e[:, j] = d[:, i] * math.sin(r) + d[:, j] * math.cos(r); out.append(e + c['at'] + O)
+            e[:, i] = d[:, i] * math.cos(r) - d[:, j] * math.sin(r); e[:, j] = d[:, i] * math.sin(r) + d[:, j] * math.cos(r); out.append(self.conv(e + c['at']))
         return np.array(out)
     # ---- 持ち方
     def hold(self, r, s, hand, y):
         """握りの中心 (高さ y) が hand に来る移動量を計算する"""
         v = rot(*r) @ [0, (y + self.oy - 8) * s, 0]; return dict(rotation=list(r), translation=[round(float(a - b), 2) for a, b in zip(hand, v)], scale=[s] * 3)
+    def follow(self, other):
+        """別のモデル (大剣) とぴったり重なる持ち方にする"""
+        for s, d in other.display.items():
+            v = np.array(d['translation']) + rot(*d['rotation']) @ [0, (other.oy - self.oy) * d['scale'][0], 0]; self.display[s] = dict(rotation=d['rotation'], translation=[round(float(x), 3) for x in v], scale=[round(d['scale'][0] / self.k, 4)] * 3)
     def fit(self, r, half=7.6):
         """持ち物欄の枠 (中心から half) いっぱいに収まる拡大率と移動量"""
         P = (self.corners().reshape(-1, 3) - 8) @ rot(*r).T; a, b = P.min(0)[:2], P.max(0)[:2]; s = round(2 * half / max(b - a) - .005, 2); return dict(rotation=list(r), translation=[round(float(v), 2) for v in -(a + b) / 2 * s] + [0], scale=[s] * 3)
@@ -133,13 +141,14 @@ class Item:
                     o = 1 - k
                     if min(a[:, o].max(), b[:, o].max()) - max(a[:, o].min(), b[:, o].min()) > .05 and min(abs(a[:, k].max() - b[:, k].max()), abs(a[:, k].min() - b[:, k].min())) < .01: print('   側面が重なる', p['name'], q['name'])
     def save(self, folder):
-        self.settle(); img = self.build(); b = io.BytesIO(); img.save(b, 'PNG', optimize=True); open(f'{folder}/{self.name}.png', 'wb').write(b.getvalue()); uid = lambda s: str(uuid.uuid5(NS, self.name + '/' + s)); O = np.array([8, self.oy, 8]); els, groups = [], {}
+        self.settle(); img = self.build(); b = io.BytesIO(); img.save(b, 'PNG', optimize=True); open(f'{folder}/{self.name}.png', 'wb').write(b.getvalue()); uid = lambda s: str(uuid.uuid5(NS, self.name + '/' + s)); els, groups = [], {}
         for i, c in enumerate(self.cubes):
-            rn = lambda v: [round(float(x), 4) + 0. for x in v]; a, z = rn(c['a'] + O), rn(c['z'] + O); assert min(a) >= -16 and max(z) <= 32, (c['name'], a, z)
-            e = dict(name=c['name'], box_uv=False, rescale=False, locked=False, light_emission=c['light'], render_order='default', allow_mirror_modeling=True, **{'from': a}, to=z, autouv=0, color=0, rotation=[round(c['rot'], 3) if q == c['axis'] else 0 for q in 'xyz'], origin=rn(c['at'] + O),
+            rn = lambda v: [round(float(x), 4) + 0. for x in v]; a, z = rn(self.conv(c['a'])), rn(self.conv(c['z'])); assert min(a) >= -16 and max(z) <= 32, (c['name'], a, z)
+            e = dict(name=c['name'], box_uv=False, rescale=False, locked=False, light_emission=c['light'], render_order='default', allow_mirror_modeling=True, **{'from': a}, to=z, autouv=0, color=0, rotation=[round(c['rot'], 3) if q == c['axis'] else 0 for q in 'xyz'], origin=rn(self.conv(c['at'])),
                      faces={f: dict(uv=list(c['uv'][f]), texture=0) for f in ('north', 'east', 'south', 'west', 'up', 'down')}, type='cube', uuid=uid(f'{i}/{c["name"]}'))
             els.append(e); groups.setdefault(c['group'], []).append(e['uuid'])
         m = dict(meta=dict(format_version='4.10', model_format='java_block', box_uv=False), name=self.name, parent='', java_block_version='1.21.11', ambientocclusion=True, front_gui_light=True, visible_box=[1, 1, 0], resolution=dict(width=self.tex, height=self.tex), elements=els,
                  outliner=[dict(name=g, origin=[8, 8, 8], color=0, uuid=uid('group/' + g), export=True, isOpen=False, locked=False, visibility=True, autouv=0, children=v) for g, v in groups.items()],
-                 textures=[dict(name=self.name + '.png', folder=self.folder, namespace=self.namespace, id='0', particle=True, width=self.tex, height=self.tex, uv_width=self.tex, uv_height=self.tex, uuid=uid('texture'), source='data:image/png;base64,' + base64.b64encode(b.getvalue()).decode())], display=self.display)
+                 textures=[dict(name=self.name + '.png', folder=self.folder, namespace=self.namespace, id='0', particle=True, width=self.tex, height=self.tex * self.frames, frame_time=self.frametime, uv_width=self.tex, uv_height=self.tex, uuid=uid('texture'), source='data:image/png;base64,' + base64.b64encode(b.getvalue()).decode())], display=self.display)
+        if self.frames > 1: json.dump(dict(animation=dict(frametime=self.frametime)), open(f'{folder}/{self.name}.png.mcmeta', 'w'))
         json.dump(m, open(f'{folder}/{self.name}.bbmodel', 'w'), ensure_ascii=False); P = self.corners(); print('範囲', P.min((0, 1)).round(1), P.max((0, 1)).round(1)); return m
