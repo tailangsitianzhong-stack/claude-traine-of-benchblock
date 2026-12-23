@@ -21,6 +21,7 @@ def rot(r):
     cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
     return np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
 def euler(m):
+    if abs(m[2, 0]) > .999999: return [round(math.degrees(math.atan2(-m[1, 2], m[1, 1])), 4), -90.0 if m[2, 0] > 0 else 90.0, 0.0]     # 真横 (y = ±90) では x と z を分けられないので z = 0 とする
     y = math.asin(max(-1, min(1, -m[2, 0])))
     return [round(math.degrees(v), 4) for v in (math.atan2(m[2, 1], m[2, 2]), y, math.atan2(m[1, 0], m[0, 0]))]
 
@@ -40,7 +41,7 @@ class Model:
     def C(self, b, name, a, z, paint, rot=(0, 0, 0), origin=None, inflate=0.0, mirror_of=None, dens=None):
         a, z = [round(v, 4) for v in a], [round(v, 4) for v in z]
         assert all(q > p for p, q in zip(a, z)), name
-        self.cubes.append(dict(bone=b, name=name, a=a, z=z, paint=paint, rot=list(rot), origin=list(origin or self.bones[b]['origin']), inflate=inflate, mirror_of=mirror_of, dens=dens or self.D))
+        self.cubes.append(dict(bone=b, name=name, a=a, z=z, paint=paint, rot=list(rot), origin=[float(v) for v in (self.bones[b]['origin'] if origin is None else origin)], inflate=inflate, mirror_of=mirror_of, dens=dens or self.D))
     def S(self, b, name, a, z, paint, rot=(0, 0, 0), origin=None, **k):
         """左右対称に2つ。引数は +X (右) 側。b が 'x_right' なら左側は 'x_left' に入れる。
         左側は右側のテクスチャを鏡写しで共有する。"""
