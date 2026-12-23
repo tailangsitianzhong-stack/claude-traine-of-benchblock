@@ -1,6 +1,6 @@
 """動きの確認用 GIF と一覧画像を作る。使い方: python3 preview_moves.py ひな形.bbmodel 武器.bbmodel 握りの高さ 作業フォルダ 出力フォルダ [設定.json]
 設定 (省略すると雷晶の剣): fov 引き具合 / combos {名前: [動き...]} / keys [[動き, [コマ...]]...] / hits [[動き, コマ]...] / fx 武器に重ねる演出モデル / fx_anims {動き: [演出の動き, 始める秒]} / fx_from {動き: 演出が出る秒} / fx_combos [演出を出し続ける連続技...]
-over {動き: [{model, anim, start 出す秒, pos 置く所, vel 1秒の移動, flip 左右返し}]} 置くだけの演出を重ねて写す (体に隠れる所は無視) / flip 斬る側が -X の武器
+gone {動き: [始め, 終わり]} 武器が手元に無い時間 (投げた後) / over {動き: [{model, anim, start 出す秒, pos 置く所, vel 1秒の移動, flip 左右返し}]} 置くだけの演出を重ねて写す (体に隠れる所は無視)。model を VIS にすると飛んでいる武器そのもの / flip 斬る側が -X の武器
 環境変数 BB_PORT2 があれば、演出つきの分をそちらの Blockbench で同時に撮る。
 ひな形は右腕が -X なので、Blockbench の画面では左右が逆に見える。画像はゲームでの見え方 (右手が右) に合わせて左右を反転してある。"""
 import json, os, subprocess, sys
@@ -10,18 +10,19 @@ from movekit import HERE; from sword_on_rig import sword_on_rig
 rig, wp, grip, W, OUT = sys.argv[1:6]; CF = json.load(open(sys.argv[6])) if len(sys.argv) > 6 else dict(fov=32, combos=dict(dash_combo=['dash_out', 'dash_slash', 'dash_return']), keys=[['idle', [0]], ['slash', [0, 5, 8, 9, 13, 20]], ['dash_out', [4, 9]], ['dash_slash', [5, 6, 9]], ['dash_return', [4, 9]]], hits=[['slash', 9], ['dash_slash', 6]])
 FX, FROM, FC = CF.get('fx'), CF.get('fx_from', {}), CF.get('fx_combos', []); sword_on_rig(rig, wp, W + '/vis.bbmodel', float(grip), FX, CF.get('fx_anims'), CF.get('flip', False)); A = {a['name']: a for a in json.load(open(rig))['animations']}; Z = 300; FW = 533; fov = CF['fov']
 V = dict(f=dict(pos=[0, 20, -120], look=[0, 14, 0], fov=fov, w=Z, h=Z), s=dict(pos=[-120, 20, CF.get('side', -4)], look=[0, 14, CF.get('side', -6)], fov=fov, w=Z, h=Z), p=dict(pos=[0, 25.9, 0], look=[0, 25.9, -10], fov=70, w=FW, h=Z, only=['right_arm', 'left_arm'], bg='#9db4c8'))
-N = [n for n in A if not n.endswith('_fp')]; J = []; TS = {n: [round(k / (20 if A[n]['loop'] == 'loop' else 60), 4) for k in range(round(A[n]['length'] * (20 if A[n]['loop'] == 'loop' else 60)) + 1)] for n in N}; JX = []
+N = [n for n in A if not n.endswith('_fp')]; J = []; TS = {n: [round(k / (20 if A[n]['length'] > 1.5 else 60), 4) for k in range(round(A[n]['length'] * (20 if A[n]['length'] > 1.5 else 60)) + 1)] for n in N}; JX = []
+GONE = CF.get('gone', {}); away = lambda n, t: n in GONE and GONE[n][0] - 1e-6 <= t < GONE[n][1] - 1e-6
 def job(n, v, i, t, fx): return dict(V[v], out=f"m{'x' if fx else ''}_{n}_{v}_{i}.png", anim=n + ('_fp' if v == 'p' else ''), time=min(t, A[n]['length'] - 1e-4))
 BG = dict(f=dict(bg='#262b36', fov=CF.get('fx_fov', fov)), s=dict(bg='#262b36', fov=CF.get('fx_fov', fov)), p=dict(bg='#5b6f80'))                                                 # 演出つきは暗い背景で
 for n in N:
     for v in V:
         for i, t in enumerate(TS[n]):
             if n in FROM: JX.append(dict(job(n, v, i, t, False), **BG[v], **({} if t >= FROM[n] - 1e-6 else dict(hide='fx_'))))
-            else: J.append(dict(job(n, v, i, t, False), hide='fx_', **(CF['bg'].get(v) and dict(bg=CF['bg'][v]) or {} if 'bg' in CF else {})))
+            else: J.append(dict(job(n, v, i, t, False), hide='sw_' if away(n, t) else 'fx_', **(CF['bg'].get(v) and dict(bg=CF['bg'][v]) or {} if 'bg' in CF else {})))
 for n in dict.fromkeys(m for c in FC for m in CF['combos'][c] if m not in FROM):
     for v in V: JX += [dict(job(n, v, i, t, True), **BG[v]) for i, t in enumerate(TS[n]) if i % 3 == 0]
-R = []
-for k, (jobs, env) in enumerate(((J, {}), (JX, dict(UNLIT='1', **({'BB_PORT': os.environ['BB_PORT2']} if 'BB_PORT2' in os.environ else {}))))):
+R = []; HALF = len(J) // 2 if not JX and 'BB_PORT2' in os.environ else 0                          # 演出つきが無ければ、2つの Blockbench で半分ずつ撮る
+for k, (jobs, env) in enumerate((*(((J[:HALF], {}), (J[HALF:], {'BB_PORT': os.environ['BB_PORT2']})) if HALF else ((J, {}),)), (JX, dict(UNLIT='1', **({'BB_PORT': os.environ['BB_PORT2']} if 'BB_PORT2' in os.environ else {}))))):
     if not jobs or os.environ.get('SKIP_SHOTS'): continue
     json.dump(jobs, open(f'{W}/m{k}.json', 'w')); R.append(subprocess.Popen(['node', HERE + '/../../tools/blockbench/cam_shots.cjs', W + '/vis.bbmodel', W, f'{W}/m{k}.json'], env=dict(os.environ, **env)))
     if 'BB_PORT2' not in os.environ: R[-1].wait()
@@ -29,19 +30,19 @@ for r in R: assert r.wait() == 0
 OV = CF.get('over', {}); by = {}
 for n, L in OV.items():                                                                           # 演出を、置く所の分だけカメラをずらして透明の背景で撮る
     for k, e in enumerate(L):
-        a = {x['name']: x for x in json.load(open(e['model']))['animations']}[e['anim']]
+        vis = e['model'] == 'VIS'; a = dict(loop='once', length=e['length']) if vis else {x['name']: x for x in json.load(open(e['model']))['animations']}[e['anim']]
         for v in V:
             for i, t in enumerate(TS[n]):
                 u = t - e['start']
                 if u < -1e-6 or a['loop'] != 'loop' and u >= a['length'] - 1e-6: continue
-                c = V[v]; m = -1 if e.get('flip') else 1; at = [p + q * u for p, q in zip(e['pos'], e.get('vel', [0, 0, 0]))]
+                c = V[v]; m = -1 if e.get('flip') else 1; at = [p + q * u for p, q in zip(e['pos'], e.get('vel', [0, 0, 0]))]; at = [p - q for p, q in zip(at, (-6, 13, 0))] if vis else at
                 if v != 'p' and np.linalg.norm(np.subtract(c['pos'], at)) < 45: continue
                 g = lambda w: [(w[0] - at[0]) * m, w[1] - at[1], w[2] - at[2]]
-                by.setdefault(e['model'], []).append(dict(pos=g(c['pos']), look=g(c['look']), fov=c['fov'], w=c['w'], h=c['h'], bg='none', anim=e['anim'], time=max(0, u) % a['length'], out=f'o{k}_{n}_{v}_{i}.png'))
+                by.setdefault(e['model'], []).append(dict(pos=g(c['pos']), look=g(c['look']), fov=c['fov'], w=c['w'], h=c['h'], bg='none', **(dict(only=['sword_vis']) if vis else dict(anim=e['anim'], time=max(0, u) % a['length'] if a['loop'] == 'loop' else min(max(0, u), a['length'] - 1e-4))), out=f'o{k}_{n}_{v}_{i}.png'))
 if OV and not os.environ.get('SKIP_SHOTS'):
     for f in os.listdir(W):
         if f[0] == 'o' and f.endswith('.png'): os.remove(f'{W}/{f}')
-    for f, L in by.items(): json.dump(L, open(W + '/o.json', 'w')); subprocess.run(['node', HERE + '/../../tools/blockbench/cam_shots.cjs', f, W, W + '/o.json'], check=True, env=dict(os.environ, UNLIT='1'))
+    for f, L in by.items(): json.dump(L, open(W + '/o.json', 'w')); subprocess.run(['node', HERE + '/../../tools/blockbench/cam_shots.cjs', W + '/vis.bbmodel' if f == 'VIS' else f, W, W + '/o.json'], check=True, env=dict(os.environ, UNLIT='1'))
 def shot(n, v, i, x_=''):
     im = Image.open(f'{W}/m{x_}_{n}_{v}_{i}.png').convert('RGB')
     for k, e in enumerate(OV.get(n, [])):

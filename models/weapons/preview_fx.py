@@ -9,7 +9,7 @@ for n, (a, L, p, l, fv) in V.items():
     subprocess.run(['node', HERE + '/../../tools/blockbench/cam_shots.cjs', f'{D}/{n.split(":")[0]}.bbmodel', W, W + '/e.json'], check=True, env=dict(os.environ, UNLIT='1')); R[n] = [Image.open(f'{W}/e_{n}_{i}.png').convert('RGB') for i in range(len(ts))]
 M = max(len(x) for x in R.values()) - 1; LP = {n for n in R if {a['name']: a for a in json.load(open(f'{D}/{n.split(":")[0]}.bbmodel'))['animations']}[V[n][0]]['loop'] == 'loop'}; M = max(len(R[n]) for n in R if n not in LP) - 1
 def frame(i, note):                                                                               # 繰り返しの動きは流し続ける
-    o = Image.new('RGB', (Z * 3, Z), (28, 32, 41))
+    o = Image.new('RGB', (Z * len(R), Z), (28, 32, 41))
     for k, (n, im) in enumerate(R.items()):
         if n in LP: o.paste(im[i % (len(im) - 1)], (Z * k, 0))
         elif i < len(im): o.paste(im[i], (Z * k, 0))
@@ -17,5 +17,5 @@ def frame(i, note):                                                             
     ImageDraw.Draw(o).text((8, Z - 26), note, fill=(160, 200, 255), font=F); return o
 q3 = range(0, 60 if LP else M + 1, 3); once = [(frame(i, '実際の速さ'), 5) for i in q3]; hold = [] if LP else [(frame(99, ''), 40)]
 fr = (once + hold) * 2 + [(frame(i, '1/5 の速さ'), 8) for i in range(M + 1)] + [(frame(M + 1, ''), 40)]
-p = Image.new('RGB', (Z * 3, Z * 5)); [p.paste(frame(round(M * k), ''), (0, Z * j)) for j, k in enumerate((.1, .25, .4, .6, .8))]; p = p.quantize(200); q = [x.quantize(palette=p, dither=0) for x, _ in fr]; q[0].save(OUT, save_all=True, append_images=q[1:], duration=[t * 10 for _, t in fr], loop=0)
-s = Image.new('RGB', (Z * 3, Z * 4)); [s.paste(frame(i, f'{i / 60:.2f}秒'), (0, Z * j)) for j, i in enumerate((1, 3, 6, 9) if M < 20 else (2, 5, 9, 18))]; s.save(OUT.replace('.gif', '.png')); print(os.path.getsize(OUT) // 1024, 'KB')
+p = Image.new('RGB', (Z * len(R), Z * 5)); [p.paste(frame(round(M * k), ''), (0, Z * j)) for j, k in enumerate((.1, .25, .4, .6, .8))]; p = p.quantize(200); q = [x.quantize(palette=p, dither=0) for x, _ in fr]; q[0].save(OUT, save_all=True, append_images=q[1:], duration=[t * 10 for _, t in fr], loop=0)
+s = Image.new('RGB', (Z * len(R), Z * 4)); [s.paste(frame(i, f'{i / 60:.2f}秒'), (0, Z * j)) for j, i in enumerate((1, 3, 6, 9) if M < 20 else (2, 5, 9, 18))]; s.save(OUT.replace('.gif', '.png')); print(os.path.getsize(OUT) // 1024, 'KB')

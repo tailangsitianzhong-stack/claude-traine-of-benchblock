@@ -7,6 +7,7 @@
 | `thunder_sword` 雷晶の剣 | 113 |
 | `sun_greatsword` 陽鉄の大剣 | 239 |
 | `umbral_scythe` 冥晶の大鎌 | 237 |
+| `poseidon_trident` ポセイドンの三叉槍 (テクスチャは 128×128) | 284 |
 | `sun_greatsword_flame_1`〜`3` 大剣に重ねる伸びる炎の刃 | 各 8 |
 
 - 置き場所: `assets/delversrealm/models/item/<名前>.json` と `assets/delversrealm/textures/item/<名前>.png`。別に、このモデルを指すアイテム定義 `assets/delversrealm/items/<名前>.json` が要る
@@ -32,3 +33,4 @@
 - `sun_greatsword_moves/`: 陽鉄の大剣 (両手持ち) の動き10本と演出用モデル3つ。使い方は中の `README.md`。演出を作る共通の道具は `fxkit.py`
 - `umbral_scythe_moves/`: 冥晶の大鎌 (両手持ち) の動き6本と演出用モデル2つ。使い方は中の `README.md`
 - 動きの共通の道具は `movekit.py` (プレイヤー用ひな形は右腕が -X)。確認画像は `preview_moves.py` / `preview_fx.py`、撮影は `tools/blockbench/cam_shots.cjs`、仕上げの照合は `tools/blockbench/finish_modded.cjs`
+- `poseidon_trident_moves/`: ポセイドンの三叉槍の動き14本 (突き・投げ・受け止め・突進) と演出用モデル4つ。使い方は中の `README.md`
