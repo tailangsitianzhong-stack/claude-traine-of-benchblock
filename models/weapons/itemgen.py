@@ -12,15 +12,18 @@ def rnd(*k):
     h = 2166136261
     for q in k: h = ((h ^ (int(q) & 0xffff)) * 16777619) & 0xffffffff; h ^= h >> 13
     return ((h * 2654435761) & 0xffffffff) / 2 ** 32
+def rot(x, y, z):
+    f = lambda a: (math.cos(math.radians(a)), math.sin(math.radians(a))); (a, b), (c, d), (e, g) = f(x), f(y), f(z)
+    return np.array([[1, 0, 0], [0, a, -b], [0, b, a]]) @ np.array([[c, 0, d], [0, 1, 0], [-d, 0, c]]) @ np.array([[e, -g, 0], [g, e, 0], [0, 0, 1]])
 class Q: pass
 
 class Item:
     def __init__(self, name, tex=64, D=2, folder='item', namespace='delversrealm', oy=0):
         self.name, self.tex, self.D, self.folder, self.namespace, self.oy = name, tex, D, folder, namespace, oy; self.cubes = []; self.group = 'body'; self.display = {}
-    def box(self, name, c, size, paint, rot=0, axis='z', at=None, light=0, mirror=False):
-        """c: 中心 (x, y, z)。x と z は中心からの距離、y は下端からの高さ。rot: 度 (z 軸なら + で上端が -X へ倒れる)。at: 回転の中心 (省略で c)"""
+    def box(self, name, c, size, paint, rot=0, axis='z', at=None, light=0, mirror=False, like=None, D=None):
+        """c: 中心 (x, y, z)。x と z は中心からの距離、y は下端からの高さ。rot: 度 (z 軸なら + で上端が -X へ倒れる)。at: 回転の中心 (省略で c)。like: 同じ大きさの部品とテクスチャを共用, D: この部品だけの塗りの細かさ"""
         c = np.array(c, float); size = np.array(size, float); at = c if at is None else np.array(at, float)
-        k = dict(name=name, a=c - size / 2, z=c + size / 2, rot=rot, axis=axis, at=at, paint=paint, light=light, group=self.group, twin=None); self.cubes.append(k)
+        k = dict(name=name, a=c - size / 2, z=c + size / 2, rot=rot, axis=axis, at=at, paint=paint, light=light, group=self.group, twin=None, like=like, D=D or self.D); self.cubes.append(k)
         if mirror:                                                       # 反対側 (X を反転)。テクスチャは共用
             m = lambda v: v * [-1, 1, 1]
             self.cubes.append(dict(k, name=name + '_l', a=m(c) - size / 2, z=m(c) + size / 2, rot=-rot if axis != 'x' else rot, at=m(at), twin=k)); k['name'] = name + '_r'
@@ -35,6 +38,15 @@ class Item:
         for s, n in ((-1, 'a'), (1, 'b')):
             e = u * math.cos(h) + r * s * math.sin(h); v = u * math.sin(h) - r * s * math.cos(h); g = lambda t: q + e * t + v * ww / 2; self.seg(f'{name}_{n}', g(l / math.cos(h) - ww * math.tan(h)), g(a), ww, d + .05 * s, paint, **kw)
         self.seg(name + '_mid', p, q + u * (w * .27 / math.tan(h)), w * .54, d + .2, paint, **kw); self.seg(name + '_tip', q + u * a * 1.3, q + u * tip * .4, tip, d * .9, tippaint or paint, **kw)
+    def nib(self, name, p, q, w, d, paint, f=.55, **kw):
+        """小さなとげ (2段)。p から q へ"""
+        p, q = np.array(p, float), np.array(q, float); m = p + (q - p) * f; self.seg(name + '_a', p, m, w, d, paint, **kw); self.seg(name + '_b', m - (m - p) * .1, q, w * .5, d * .8, paint, **kw)
+    def ring(self, name, c, ro, ri, n, d, paint, start=0, variants=2, dz=.05, skip=(), **kw):
+        """n 角形の輪。上向き (12時) から左回りに並べる。variants: 何種類の絵を使い回すか"""
+        first = {}; w = 2 * ro * math.tan(math.pi / n)
+        for k in range(n):
+            if k in skip: continue
+            a = start + 360 * k / n; r = math.radians(a); m = (ro + ri) / 2; v = k % variants; b = self.box(f'{name}_{k}', (c[0] - math.sin(r) * m, c[1] + math.cos(r) * m, 0), (w, ro - ri, d + dz * (k % 2)), paint, rot=(a + 180) % 360 - 180, like=first.get(v), **kw); first.setdefault(v, b)
     def point(self, name, tip, half, layers, d, ydir=1, dz=.04):
         """左右の斜めの角材で作る三角の先端。half: 片側の角度, layers: (外, 内, 先からの始まり, 終わり, 厚みの追加, 塗り, 光)"""
         h = math.radians(half)
@@ -47,9 +59,10 @@ class Item:
     def faces(self, c):
         s = c['z'] - c['a']; return dict(north=(s[0], s[1]), south=(s[0], s[1]), west=(s[2], s[1]), east=(s[2], s[1]), up=(s[0], s[2]), down=(s[0], s[2]))
     def build(self):
-        T, D = self.tex, self.D; F = []
+        T = self.tex; F = []
         for i, c in enumerate(self.cubes):
-            if c['twin'] is None: F += [(max(1, min((1 if h < 2.2 else 2) if f in ('up', 'down') else 99, round(h * D))), max(1, min((1 if w < 1 else 2) if f == 'west' else 99, round(w * D))), i, f) for f, (w, h) in self.faces(c).items() if f not in ('south', 'east')]      # 裏は表と、東は西と共用。厚みの面は2ドットまで
+            D = c['D']
+            if c['twin'] is None and c['like'] is None: F += [(max(1, min((1 if h < 2.2 else 2) if f in ('up', 'down') else 99, round(h * D))), max(1, min((1 if w < 1 else 2) if f == 'west' else 99, round(w * D))), i, f) for f, (w, h) in self.faces(c).items() if f not in ('south', 'east')]      # 裏は表と、東は西と共用。厚みの面は2ドットまで
         F.sort(key=lambda q: (-q[0] * q[1], -q[0])); occ = np.zeros((T, T), bool); print('面の合計', sum(q[0] * q[1] for q in F), '/', T * T); img = np.zeros((T, T, 4), np.uint8)
         for h, w, i, f in F:
             I = np.pad(occ.cumsum(0).cumsum(1), ((1, 0), (1, 0))); free = np.argwhere(I[h:, w:] - I[:-h, w:] - I[h:, :-w] + I[:-h, :-w] == 0); assert len(free), f'テクスチャに入りきらない {self.cubes[i]["name"]}'
@@ -63,7 +76,9 @@ class Item:
                     img[y + j, x + k] = (*[min(255, max(0, round(v))) for v in c['paint'](q)], 255)
         flip = lambda b: (b[2], b[1], b[0], b[3])
         for c in self.cubes:
-            if c['twin'] is None: c['uv'].update(south=flip(c['uv']['north']), east=flip(c['uv']['west']))
+            if c['twin'] is None and c['like'] is None: c['uv'].update(south=flip(c['uv']['north']), east=flip(c['uv']['west']))
+        for c in self.cubes:
+            if c['like'] is not None: c['uv'] = dict(c['like']['uv'])
         for c in self.cubes:
             if c['twin'] is not None:
                 u = c['twin']['uv']; sw = dict(east='west', west='east'); c['uv'] = {f: flip(u[sw.get(f, f)]) for f in u}
@@ -75,6 +90,18 @@ class Item:
             P = np.array([[(c['a'], c['z'])[b >> i & 1][i] for i in range(3)] for b in range(8)]); d = P - c['at']; r = math.radians(c['rot']); i, j = dict(x=(1, 2), y=(2, 0), z=(0, 1))[c['axis']]; e = d.copy()
             e[:, i] = d[:, i] * math.cos(r) - d[:, j] * math.sin(r); e[:, j] = d[:, i] * math.sin(r) + d[:, j] * math.cos(r); out.append(e + c['at'] + O)
         return np.array(out)
+    # ---- 持ち方
+    def hold(self, r, s, hand, y):
+        """握りの中心 (高さ y) が hand に来る移動量を計算する"""
+        v = rot(*r) @ [0, (y + self.oy - 8) * s, 0]; return dict(rotation=list(r), translation=[round(float(a - b), 2) for a, b in zip(hand, v)], scale=[s] * 3)
+    def fit(self, r, half=7.6):
+        """持ち物欄の枠 (中心から half) いっぱいに収まる拡大率と移動量"""
+        P = (self.corners().reshape(-1, 3) - 8) @ rot(*r).T; a, b = P.min(0)[:2], P.max(0)[:2]; s = round(2 * half / max(b - a) - .005, 2); return dict(rotation=list(r), translation=[round(float(v), 2) for v in -(a + b) / 2 * s] + [0], scale=[s] * 3)
+    def displays(self, y, tp, fp, ground=.4, fixed=.6, shelf=.45, gui=(12, -22, -45), fprot=(0, -62, 18), fphand=(.6, -.6, -.35)):
+        """y: 握りの高さ, tp / fp: 3人称と1人称の拡大率。左手はゲームが左右を反転するので右手と同じ値"""
+        t, f = self.hold((0, -90, 10), tp, (0, -1.3, 1.4), y), self.hold(fprot, fp, fphand, y); n = dict(translation=[0, 0, 0])
+        self.display = dict(thirdperson_righthand=t, thirdperson_lefthand=t, firstperson_righthand=f, firstperson_lefthand=f, gui=self.fit(gui), ground=dict(rotation=[0, 0, -45], translation=[0, 3, 0], scale=[ground] * 3), fixed=dict(n, rotation=[0, 180, -45], scale=[fixed] * 3), on_shelf=dict(n, rotation=[0, 180, -45], scale=[shelf] * 3))
+
     def settle(self, step=.045, gap=.03):
         """表の面が同じ平面で重なる組を探し、小さい方を少し厚くする (縞模様のちらつきを防ぐ)。z 軸の回転だけの部品が対象"""
         def hit(p, q):                                                   # 回した長方形どうしの重なり (分離軸)
@@ -84,16 +111,16 @@ class Item:
                     if min(a.max(), b.max()) - max(a.min(), b.min()) < .03: return False
             return True
         n = 0
-        for _ in range(60):
+        for _ in range(600):
             P = self.corners()[:, [0, 1, 3, 2], :2]; bad = None
             for i, p in enumerate(self.cubes):
                 for j in range(i):
                     q = self.cubes[j]
-                    if abs(p['z'][2] - q['z'][2]) < gap and hit(P[i], P[j]): bad = min(p, q, key=lambda c: (c['z'] - c['a'])[:2].prod()); break
+                    if abs(p['z'][2] - q['z'][2]) < gap and hit(P[i], P[j]): bad = min(p, q, key=lambda c: (c['z'] - c['a'])[:2].prod()); own = p['twin'] is q or q['twin'] is p; break
                 if bad: break
             if not bad: break
             for c in self.cubes:
-                if c is bad or c['twin'] is bad or bad['twin'] is c or (bad['twin'] is not None and c['twin'] is bad['twin']): c['a'] = c['a'] - [0, 0, step]; c['z'] = c['z'] + [0, 0, step]
+                if c is bad or not own and (c['twin'] is bad or bad['twin'] is c or (bad['twin'] is not None and c['twin'] is bad['twin'])): c['a'] = c['a'] - [0, 0, step]; c['z'] = c['z'] + [0, 0, step]
             n += 1
         print('重なりをずらした回数', n, '' if not bad else '残りあり ' + bad['name'])
         C = self.corners()

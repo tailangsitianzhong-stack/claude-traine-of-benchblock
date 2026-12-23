@@ -77,15 +77,5 @@ M.box('pommel', (0, 5.95, 0), (3.0, 1.3, 2.7), gold); M.box('pommel_low', (0, 5.
 M.spike('shard_main', (0, 5.0), (0, 0), 2.3, 1.5, shard, light=12)
 M.spike('shard_side', (-.75, 5.4), (-1.75, 1.9), 1.7, 1.15, shard, light=12, mirror=True)
 
-# ---- 持ち方。握りの中心 (y 9.2) が手の中に来る移動量を計算して入れる
-def rot(x, y, z):
-    import numpy as np; f = lambda a: (math.cos(math.radians(a)), math.sin(math.radians(a))); (a, b), (c, d), (e, g) = f(x), f(y), f(z)
-    return np.array([[1, 0, 0], [0, a, -b], [0, b, a]]) @ np.array([[c, 0, d], [0, 1, 0], [-d, 0, c]]) @ np.array([[e, -g, 0], [g, e, 0], [0, 0, 1]])
-def hold(r, s, hand, y=9.2): v = rot(*r) @ [0, (y + M.oy - 8) * s, 0]; return dict(rotation=list(r), translation=[round(float(a - b), 2) for a, b in zip(hand, v)], scale=[s] * 3)
-def fit(r, half=7.6):
-    """持ち物欄の枠 (中心から half) いっぱいに収まる拡大率と移動量"""
-    P = (M.corners().reshape(-1, 3) - 8) @ rot(*r).T; a, b = P.min(0)[:2], P.max(0)[:2]; s = round(2 * half / max(b - a) - .005, 2); return dict(rotation=list(r), translation=[round(float(v), 2) for v in -(a + b) / 2 * s] + [0], scale=[s] * 3)
-tp, fp = hold((0, -90, 10), .56, (0, -1.3, 1.4)), hold((0, -62, 18), .38, (.6, -.6, -.35))       # 左手はゲームが左右を反転するので同じ値
-M.display = dict(thirdperson_righthand=tp, thirdperson_lefthand=tp, firstperson_righthand=fp, firstperson_lefthand=fp, gui=fit((12, -22, -45)),
-                 ground=dict(rotation=[0, 0, -45], translation=[0, 3, 0], scale=[.4] * 3), fixed=dict(rotation=[0, 180, -45], translation=[0, 0, 0], scale=[.6] * 3), on_shelf=dict(rotation=[0, 180, -45], translation=[0, 0, 0], scale=[.45] * 3))
+M.displays(y=9.2, tp=.56, fp=.38)
 if __name__ == '__main__': M.save(f'{HERE}/thunder_sword')
