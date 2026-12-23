@@ -1,0 +1,457 @@
+{
+ "fov": 46,
+ "side": -14,
+ "flip": true,
+ "bg": {
+  "f": "#2c3242",
+  "s": "#2c3242",
+  "p": "#6d7f98"
+ },
+ "combos": {
+  "boomerang": [
+   "throw",
+   "throw_wait",
+   "catch"
+  ],
+  "charge_attack": [
+   "charge",
+   "charge_loop",
+   "charge_loop",
+   "charge_swing"
+  ]
+ },
+ "gone": {
+  "throw": [
+   0.36,
+   9
+  ],
+  "throw_wait": [
+   0,
+   9
+  ],
+  "catch": [
+   0,
+   0.12
+  ]
+ },
+ "keys": [
+  [
+   "idle",
+   [
+    0,
+    26
+   ]
+  ],
+  [
+   "sweep",
+   [
+    19,
+    24,
+    28,
+    33
+   ]
+  ],
+  [
+   "slam",
+   [
+    24,
+    30,
+    36,
+    44
+   ]
+  ],
+  [
+   "throw",
+   [
+    17,
+    22,
+    26
+   ]
+  ],
+  [
+   "throw_wait",
+   [
+    14
+   ]
+  ],
+  [
+   "catch",
+   [
+    5,
+    8,
+    15,
+    20
+   ]
+  ],
+  [
+   "charge",
+   [
+    30
+   ]
+  ],
+  [
+   "charge_loop",
+   [
+    8
+   ]
+  ],
+  [
+   "charge_swing",
+   [
+    9,
+    14,
+    18,
+    24
+   ]
+  ]
+ ],
+ "hits": [
+  [
+   "sweep",
+   24
+  ],
+  [
+   "slam",
+   36
+  ],
+  [
+   "throw",
+   22,
+   "手から離れた直後"
+  ],
+  [
+   "catch",
+   8,
+   "手に戻った直後"
+  ],
+  [
+   "charge_swing",
+   14,
+   "衝撃波が出る瞬間"
+  ]
+ ],
+ "over": {
+  "sweep": [
+   {
+    "model": "prism_hammer_moves/hammer_sweep.bbmodel",
+    "anim": "flash",
+    "start": 0.35,
+    "pos": [
+     0,
+     11,
+     0
+    ]
+   }
+  ],
+  "slam": [
+   {
+    "model": "prism_hammer_moves/hammer_quake.bbmodel",
+    "anim": "burst",
+    "start": 0.6,
+    "pos": [
+     2,
+     0,
+     -34
+    ]
+   }
+  ],
+  "throw": [
+   {
+    "model": "prism_hammer_moves/hammer_whirl.bbmodel",
+    "anim": "fly",
+    "start": 0.36,
+    "until": 1.74,
+    "boomerang": {
+     "F": 1.76,
+     "a": [
+      0,
+      13.5,
+      -26.5
+     ],
+     "b": [
+      -4,
+      27.3,
+      -21
+     ],
+     "D": 150,
+     "W": 34,
+     "turns": 6
+    }
+   },
+   {
+    "model": "VIS",
+    "start": 0.36,
+    "until": 1.76,
+    "boomerang": {
+     "F": 1.76,
+     "a": [
+      0,
+      13.5,
+      -26.5
+     ],
+     "b": [
+      -4,
+      27.3,
+      -21
+     ],
+     "D": 150,
+     "W": 34,
+     "turns": 6
+    }
+   }
+  ],
+  "throw_wait": [
+   {
+    "model": "prism_hammer_moves/hammer_whirl.bbmodel",
+    "anim": "fly",
+    "start": -0.44,
+    "until": 1.74,
+    "boomerang": {
+     "F": 1.76,
+     "a": [
+      0,
+      13.5,
+      -26.5
+     ],
+     "b": [
+      -4,
+      27.3,
+      -21
+     ],
+     "D": 150,
+     "W": 34,
+     "turns": 6
+    }
+   },
+   {
+    "model": "VIS",
+    "start": -0.44,
+    "until": 1.76,
+    "boomerang": {
+     "F": 1.76,
+     "a": [
+      0,
+      13.5,
+      -26.5
+     ],
+     "b": [
+      -4,
+      27.3,
+      -21
+     ],
+     "D": 150,
+     "W": 34,
+     "turns": 6
+    }
+   }
+  ],
+  "catch": [
+   {
+    "model": "prism_hammer_moves/hammer_whirl.bbmodel",
+    "anim": "fly",
+    "start": -1.64,
+    "until": 1.74,
+    "boomerang": {
+     "F": 1.76,
+     "a": [
+      0,
+      13.5,
+      -26.5
+     ],
+     "b": [
+      -4,
+      27.3,
+      -21
+     ],
+     "D": 150,
+     "W": 34,
+     "turns": 6
+    }
+   },
+   {
+    "model": "VIS",
+    "start": -1.64,
+    "until": 1.76,
+    "boomerang": {
+     "F": 1.76,
+     "a": [
+      0,
+      13.5,
+      -26.5
+     ],
+     "b": [
+      -4,
+      27.3,
+      -21
+     ],
+     "D": 150,
+     "W": 34,
+     "turns": 6
+    }
+   }
+  ],
+  "charge": [
+   {
+    "model": "prism_hammer_moves/hammer_charge.bbmodel",
+    "anim": "gather",
+    "start": 0.3,
+    "track": "prism_hammer_moves/src/head_track.json",
+    "fp": 0.45
+   }
+  ],
+  "charge_loop": [
+   {
+    "model": "prism_hammer_moves/hammer_charge.bbmodel",
+    "anim": "full",
+    "start": 0,
+    "track": "prism_hammer_moves/src/head_track.json",
+    "fp": 0.45
+   }
+  ],
+  "charge_swing": [
+   {
+    "model": "prism_hammer_moves/hammer_charge.bbmodel",
+    "anim": "full",
+    "start": 0,
+    "track": "prism_hammer_moves/src/head_track.json",
+    "until": 0.2,
+    "fp": 0.45
+   },
+   {
+    "model": "prism_hammer_moves/hammer_sweep.bbmodel",
+    "anim": "flash",
+    "start": 0.19,
+    "pos": [
+     0,
+     14,
+     0
+    ]
+   },
+   {
+    "model": "prism_hammer_moves/hammer_shock.bbmodel",
+    "anim": "wave",
+    "start": 0.24,
+    "until": 0.5,
+    "pos": [
+     0,
+     14,
+     -34
+    ],
+    "vel": [
+     0,
+     0,
+     -320
+    ]
+   },
+   {
+    "model": "prism_hammer_moves/hammer_shock.bbmodel",
+    "anim": "fade",
+    "start": 0.74,
+    "pos": [
+     0,
+     14,
+     -194
+    ],
+    "vel": [
+     0,
+     0,
+     -160
+    ]
+   }
+  ]
+ },
+ "wide": {
+  "boomerang_wide": {
+   "view": {
+    "pos": [
+     -150,
+     120,
+     110
+    ],
+    "look": [
+     -4,
+     14,
+     -62
+    ],
+    "fov": 33
+   },
+   "seq": [
+    [
+     "throw"
+    ],
+    [
+     "throw_wait"
+    ],
+    [
+     "catch"
+    ]
+   ],
+   "stills": [
+    0.35,
+    0.55,
+    0.8,
+    1.24,
+    1.7,
+    2.05
+   ]
+  },
+  "charge_attack_wide": {
+   "view": {
+    "pos": [
+     -150,
+     85,
+     60
+    ],
+    "look": [
+     0,
+     16,
+     -72
+    ],
+    "fov": 34
+   },
+   "seq": [
+    [
+     "charge"
+    ],
+    [
+     "charge_loop",
+     [
+      {
+       "model": "prism_hammer_moves/hammer_charge.bbmodel",
+       "anim": "gather",
+       "start": 0,
+       "track": "prism_hammer_moves/src/head_track.json",
+       "fp": 0.45
+      }
+     ]
+    ],
+    [
+     "charge_loop",
+     [
+      {
+       "model": "prism_hammer_moves/hammer_charge.bbmodel",
+       "anim": "gather",
+       "start": 0,
+       "track": "prism_hammer_moves/src/head_track.json",
+       "fp": 0.45
+      }
+     ]
+    ],
+    [
+     "charge_loop"
+    ],
+    [
+     "charge_swing"
+    ]
+   ],
+   "stills": [
+    0.5,
+    1.2,
+    1.7,
+    2.05,
+    2.2,
+    2.6
+   ]
+  }
+ }
+}

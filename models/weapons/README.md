@@ -10,13 +10,14 @@
 | `poseidon_trident` ポセイドンの三叉槍 (テクスチャは 128×128) | 284 |
 | `verdant_whip` 翠冠の茨鞭 (いばらむち)。持ち物欄・地面・額縁用の S 字 (128×128) | 466 |
 | `verdant_whip_hand` 同じ鞭の、手に持つとき用の垂れた形 (128×128) | 466 |
+| `prism_hammer` 虹晶の大槌 (名前は仮。128×128) | 289 |
 | `sun_greatsword_flame_1`〜`3` 大剣に重ねる伸びる炎の刃 | 各 8 |
 
 - 置き場所: `assets/delversrealm/models/item/<名前>.json` と `assets/delversrealm/textures/item/<名前>.png`。別に、このモデルを指すアイテム定義 `assets/delversrealm/items/<名前>.json` が要る
 - `.json` の中のテクスチャの参照先は `delversrealm:item/<名前>`。置き場所を変えるときはここも直す
 - 結晶の部品には `light_emission` を付けてある (暗い所でも明るく見える)。不要なら 0 にする
 - 作り直し: `python3 build_<名前>.py` のあと、必ず `node ../../tools/blockbench/finish_item.cjs <名前>/<名前>.bbmodel` (Blockbench 本体で保存と書き出しをし、開き直して部品のずれを照合する)
-- 確認画像と検査: `python3 preview.py <名前> <作業フォルダ>` (大鎌は最後に `wide` を付ける)
+- 確認画像と検査: `python3 preview.py <名前> <作業フォルダ>` (大鎌と大槌は最後に `wide` を付ける)
 - 持ち方の確認: `node ../../tools/blockbench/display_shots.cjs <bbmodel> <出力の頭>`
 - 部品は1つの軸だけで回す。回転の順序が違う環境でもずれない
 
@@ -44,3 +45,4 @@
 - `umbral_scythe_moves/`: 冥晶の大鎌 (両手持ち) の動き6本と演出用モデル2つ。使い方は中の `README.md`
 - 動きの共通の道具は `movekit.py` (プレイヤー用ひな形は右腕が -X)。確認画像は `preview_moves.py` / `preview_fx.py`、撮影は `tools/blockbench/cam_shots.cjs`、仕上げの照合は `tools/blockbench/finish_modded.cjs`
 - `poseidon_trident_moves/`: ポセイドンの三叉槍の動き14本 (突き・投げ・受け止め・突進) と演出用モデル4つ。使い方は中の `README.md`
+- `prism_hammer_moves/`: 虹晶の大槌の動き18本 (横殴り・叩きつけ・ブーメラン・溜めてバット振り) と演出用モデル5つ。使い方は中の `README.md`。飛んでいく物まで写す引いた確認画像は `preview_wide.py`、重ねる演出の置き方は `overlay.py`

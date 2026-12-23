@@ -16,15 +16,16 @@ def rot(x, y, z):
     f = lambda a: (math.cos(math.radians(a)), math.sin(math.radians(a))); (a, b), (c, d), (e, g) = f(x), f(y), f(z)
     return np.array([[1, 0, 0], [0, a, -b], [0, b, a]]) @ np.array([[c, 0, d], [0, 1, 0], [-d, 0, c]]) @ np.array([[e, -g, 0], [g, e, 0], [0, 0, 1]])
 class Q: pass
+TH, TW = {('z', 'up'), ('z', 'down'), ('y', 'north'), ('y', 'west')}, {('z', 'west'), ('y', 'none'), ('x', 'up'), ('x', 'down'), ('x', 'north')}     # 貫く向きに長い面 (縦の塗りを省く / 横の塗りを省く)
 
 class Item:
     def __init__(self, name, tex=64, D=2, folder='item', namespace='delversrealm', oy=0, k=1, frames=1, frametime=2):
         """oy: 下端の高さ, k: 縮尺 (長い物を座標の上限に収める。持ち方の拡大率で戻す), frames: 動くテクスチャのコマ数"""
         self.name, self.tex, self.D, self.folder, self.namespace, self.oy = name, tex, D, folder, namespace, oy; self.k, self.frames, self.frametime = k, frames, frametime; self.cubes = []; self.group = 'body'; self.display = {}
-    def box(self, name, c, size, paint, rot=0, axis='z', at=None, light=0, mirror=False, like=None, D=None, full=False):
-        """c: 中心 (x, y, z)。x と z は中心からの距離、y は下端からの高さ。rot: 度 (z 軸なら + で上端が -X へ倒れる)。at: 回転の中心 (省略で c)。like: 同じ大きさの部品とテクスチャを共用, D: この部品だけの塗りの細かさ, full: 厚みの面も省かず描く"""
+    def box(self, name, c, size, paint, rot=0, axis='z', at=None, light=0, mirror=False, like=None, D=None, full=False, thru=None):
+        """c: 中心 (x, y, z)。x と z は中心からの距離、y は下端からの高さ。rot: 度 (z 軸なら + で上端が -X へ倒れる)。at: 回転の中心 (省略で c)。like: 同じ大きさの部品とテクスチャを共用, D: この部品だけの塗りの細かさ, full: 厚みの面も省かず描く, thru: ほかの部品を貫く向き (x/y/z)。その向きに長い面は隠れるので塗りを省く。ends なら両端の面だけ粗くする"""
         c = np.array(c, float); size = np.array(size, float); at = c if at is None else np.array(at, float)
-        k = dict(name=name, a=c - size / 2, z=c + size / 2, rot=rot, axis=axis, at=at, paint=paint, light=light, group=self.group, twin=None, like=like, D=D or self.D, full=full); self.cubes.append(k)
+        k = dict(name=name, a=c - size / 2, z=c + size / 2, rot=rot, axis=axis, at=at, paint=paint, light=light, group=self.group, twin=None, like=like, D=D or self.D, full=full, thru=thru); self.cubes.append(k)
         if mirror:                                                       # 反対側 (X を反転)。テクスチャは共用
             m = lambda v: v * [-1, 1, 1]
             self.cubes.append(dict(k, name=name + '_l', a=m(c) - size / 2, z=m(c) + size / 2, rot=-rot if axis != 'x' else rot, at=m(at), twin=k)); k['name'] = name + '_r'
@@ -64,6 +65,7 @@ class Item:
         for i, c in enumerate(self.cubes):
             D = c['D']
             if c['twin'] is None and c['like'] is None: F += [(max(1, min((1 if h < 2.2 else 2) if f in ('up', 'down') else 99, round(h * D))), max(1, min((1 if w < 1 else 2) if f == 'west' and not c['full'] else 99, round(w * D))), i, f) for f, (w, h) in self.faces(c).items() if f not in ('south', 'east')]      # 裏は表と、東は西と共用。厚みの面は2ドットまで
+        F = [(min(h, 6), min(w, 6), i, f) if self.cubes[i]['thru'] == 'ends' and f == 'west' else (min(h, 2) if (self.cubes[i]['thru'], f) in TH else h, min(w, 2) if (self.cubes[i]['thru'], f) in TW else w, i, f) for h, w, i, f in F]
         F.sort(key=lambda q: (-q[0] * q[1], -q[0])); occ = np.zeros((T, T), bool); print('面の合計', sum(q[0] * q[1] for q in F), '/', T * T); img = np.zeros((T * self.frames, T, 4), np.uint8)
         for h, w, i, f in F:
             I = np.pad(occ.cumsum(0).cumsum(1), ((1, 0), (1, 0))); free = np.argwhere(I[h:, w:] - I[:-h, w:] - I[h:, :-w] + I[:-h, :-w] == 0); assert len(free), f'テクスチャに入りきらない {self.cubes[i]["name"]}'
