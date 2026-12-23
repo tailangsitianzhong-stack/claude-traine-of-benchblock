@@ -132,22 +132,22 @@
 	"display": {
 		"thirdperson_righthand": {
 			"rotation": [0, -90, 10],
-			"translation": [0, 27.238, -3.633],
-			"scale": [0.875, 0.875, 0.875]
+			"translation": [0, 33.192, -4.682],
+			"scale": [1.1, 1.1, 1.1]
 		},
 		"thirdperson_lefthand": {
 			"rotation": [0, -90, 10],
-			"translation": [0, 27.238, -3.633],
-			"scale": [0.875, 0.875, 0.875]
+			"translation": [0, 33.192, -4.682],
+			"scale": [1.1, 1.1, 1.1]
 		},
 		"firstperson_righthand": {
 			"rotation": [0, -62, 18],
-			"translation": [-2.045, 16.728, -5.321],
+			"translation": [-1.945, 16.058, -5.131],
 			"scale": [0.55, 0.55, 0.55]
 		},
 		"firstperson_lefthand": {
 			"rotation": [0, -62, 18],
-			"translation": [-2.045, 16.728, -5.321],
+			"translation": [-1.945, 16.058, -5.131],
 			"scale": [0.55, 0.55, 0.55]
 		},
 		"ground": {

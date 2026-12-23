@@ -1,26 +1,13 @@
 """雷晶の剣の演出用モデル3つ (移動の跡・放電・三日月)。原点 (0,0,0) が置く場所の中心。使い方: python3 build_thunder_fx.py 出力フォルダ"""
-import json, math, os, sys
-from movekit import *
-from bbgen import Model, euler, rnd, mix
-H = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)); DK, MN, LT = H('#122a66'), H('#4fa8ff'), H('#f2fdff')
+import sys
+from fxkit import *
+DK, MN, LT = H('#122a66'), H('#4fa8ff'), H('#f2fdff')
 RP = [DK, mix(DK, MN, .55), MN, mix(MN, LT, .5), LT]
 def ramp(v): v = max(0, min(3.999, v)); i = int(v); return mix(RP[i], RP[i + 1], v - i)
 nz = lambda q, k=0: rnd(q.i, q.j, q.n, k) - .5
 white = lambda q: ramp(3.75 + nz(q) * .9)
 blue = lambda q: ramp(2.5 + nz(q) * 1.3)
 glow = lambda q: ramp(1.75 + (rnd(q.i // 2, q.j, q.n) - .5) * 1.1)
-class Fx(Model):
-    def __init__(self, name): super().__init__(name, 64, 2); self.bone('root', None, (0, 0, 0))
-    def seg(self, name, p, q, w, paint, alpha=255, parent='root', ext=.3, h=None):
-        """p から q への稲妻の一節。専用のボーン (z 軸が進む向き) を作るので、拡大縮小で細くできる"""
-        p, q = np.array(p, float), np.array(q, float); L = np.linalg.norm(q - p) + ext * w * 2; c = (p + q) / 2; d = unit(q - p); y = unit(np.cross(d, [1, 0, 0]) if abs(d[0]) < .9 else np.cross(d, [0, 1, 0])); x = np.cross(y, d); R = np.stack([x, y, d], 1)
-        self.bone(name, parent, c, euler(R)); h = h or w; self.C(name, 'c_' + name, c - [w / 2, h / 2, L / 2], c + [w / 2, h / 2, L / 2], paint); self.cubes[-1]['alpha'] = alpha
-    def finish(self, folder, anim, length, fn):
-        os.makedirs(folder, exist_ok=True); rig = Rig(self); a, self.curves = bake(rig, anim, length, False, fn, self.uid, tol=(1, .08, .03)); n = self.name; self.save(folder, [a]); os.replace(f'{folder}/{n}_texture.png', f'{folder}/{n}.png'); f = f'{folder}/{n}.bbmodel'; d = json.load(open(f)); d['textures'][0]['name'] = n + '.png'; json.dump(d, open(f, 'w'), ensure_ascii=False)
-        P = np.array([[c['a'], c['z']] for c in self.cubes]); W = rig.world({}); X = [rig.boxes(W, [b]) for b in self.bones]; v = np.array([[x[1] - np.abs(x[2]).sum(0), x[1] + np.abs(x[2]).sum(0)] for k in X for x in k]); print(n, '部品', len(self.cubes), '範囲', v[:, 0].min(0).round(1), v[:, 1].max(0).round(1)); assert len(self.cubes) <= 40
-tr = lambda *k: (lambda f: lambda t: float(f(t)[0]))(track(*[(a, b, 'lin') for a, b in k]))
-thin = lambda s: (None, None, np.array([s, s, 1.]))
-
 def trail(out):
     M = Fx('thunder_trail'); A = {}
     P = [(0, 0, 0), (1.7, 1.2, -2.7), (-1.6, -.5, -5.4), (1.3, -1.5, -8.1), (-1.0, 1.7, -10.8), (1.5, .3, -13.4), (0, 0, -16)]

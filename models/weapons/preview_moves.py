@@ -1,18 +1,33 @@
-"""動きの確認用 GIF と一覧画像を作る。使い方: python3 preview_moves.py ひな形.bbmodel 武器.bbmodel 握りの高さ 作業フォルダ 出力フォルダ
+"""動きの確認用 GIF と一覧画像を作る。使い方: python3 preview_moves.py ひな形.bbmodel 武器.bbmodel 握りの高さ 作業フォルダ 出力フォルダ [設定.json]
+設定 (省略すると雷晶の剣): fov 引き具合 / combos {名前: [動き...]} / keys [[動き, [コマ...]]...] / hits [[動き, コマ]...] / fx 武器に重ねる演出モデル / fx_from {動き: 演出が出る秒} / fx_combos [演出を出し続ける連続技...]
+環境変数 BB_PORT2 があれば、演出つきの分をそちらの Blockbench で同時に撮る。
 ひな形は右腕が -X なので、Blockbench の画面では左右が逆に見える。画像はゲームでの見え方 (右手が右) に合わせて左右を反転してある。"""
 import json, os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from movekit import HERE; from sword_on_rig import sword_on_rig
-rig, wp, grip, W, OUT = sys.argv[1:]; sword_on_rig(rig, wp, W + '/vis.bbmodel', float(grip)); A = {a['name']: a for a in json.load(open(rig))['animations']}; Z = 300; FW = 533
-V = dict(f=dict(pos=[0, 20, -120], look=[0, 14, 0], fov=32, w=Z, h=Z), s=dict(pos=[-120, 20, -4], look=[0, 14, -6], fov=32, w=Z, h=Z), p=dict(pos=[0, 25.9, 0], look=[0, 25.9, -10], fov=70, w=FW, h=Z, only=['right_arm', 'left_arm'], bg='#9db4c8'))
-N = [n for n in A if not n.endswith('_fp')]; J = []; TS = {n: [round(k / (20 if A[n]['loop'] == 'loop' else 60), 4) for k in range(round(A[n]['length'] * (20 if A[n]['loop'] == 'loop' else 60)) + 1)] for n in N}
+rig, wp, grip, W, OUT = sys.argv[1:6]; CF = json.load(open(sys.argv[6])) if len(sys.argv) > 6 else dict(fov=32, combos=dict(dash_combo=['dash_out', 'dash_slash', 'dash_return']), keys=[['idle', [0]], ['slash', [0, 5, 8, 9, 13, 20]], ['dash_out', [4, 9]], ['dash_slash', [5, 6, 9]], ['dash_return', [4, 9]]], hits=[['slash', 9], ['dash_slash', 6]])
+FX, FROM, FC = CF.get('fx'), CF.get('fx_from', {}), CF.get('fx_combos', []); sword_on_rig(rig, wp, W + '/vis.bbmodel', float(grip), FX); A = {a['name']: a for a in json.load(open(rig))['animations']}; Z = 300; FW = 533; fov = CF['fov']
+V = dict(f=dict(pos=[0, 20, -120], look=[0, 14, 0], fov=fov, w=Z, h=Z), s=dict(pos=[-120, 20, CF.get('side', -4)], look=[0, 14, CF.get('side', -6)], fov=fov, w=Z, h=Z), p=dict(pos=[0, 25.9, 0], look=[0, 25.9, -10], fov=70, w=FW, h=Z, only=['right_arm', 'left_arm'], bg='#9db4c8'))
+N = [n for n in A if not n.endswith('_fp')]; J = []; TS = {n: [round(k / (20 if A[n]['loop'] == 'loop' else 60), 4) for k in range(round(A[n]['length'] * (20 if A[n]['loop'] == 'loop' else 60)) + 1)] for n in N}; JX = []
+def job(n, v, i, t, fx): return dict(V[v], out=f"m{'x' if fx else ''}_{n}_{v}_{i}.png", anim=n + ('_fp' if v == 'p' else ''), time=min(t, A[n]['length'] - 1e-4))
+BG = dict(f=dict(bg='#262b36', fov=CF.get('fx_fov', fov)), s=dict(bg='#262b36', fov=CF.get('fx_fov', fov)), p=dict(bg='#5b6f80'))                                                 # 演出つきは暗い背景で
 for n in N:
-    for v in V: J += [dict(V[v], out=f'm_{n}_{v}_{i}.png', anim=n + ('_fp' if v == 'p' else ''), time=min(t, A[n]['length'] - 1e-4)) for i, t in enumerate(TS[n])]
-json.dump(J, open(W + '/m.json', 'w')); subprocess.run(['node', HERE + '/../../tools/blockbench/cam_shots.cjs', W + '/vis.bbmodel', W, W + '/m.json'], check=True)
+    for v in V:
+        for i, t in enumerate(TS[n]):
+            if n in FROM: JX.append(dict(job(n, v, i, t, False), **BG[v], **({} if t >= FROM[n] - 1e-6 else dict(hide='fx_'))))
+            else: J.append(dict(job(n, v, i, t, False), hide='fx_'))
+for n in dict.fromkeys(m for c in FC for m in CF['combos'][c] if m not in FROM):
+    for v in V: JX += [dict(job(n, v, i, t, True), **BG[v]) for i, t in enumerate(TS[n]) if i % 3 == 0]
+R = []
+for k, (jobs, env) in enumerate(((J, {}), (JX, dict(UNLIT='1', **({'BB_PORT': os.environ['BB_PORT2']} if 'BB_PORT2' in os.environ else {}))))):
+    if not jobs or os.environ.get('SKIP_SHOTS'): continue
+    json.dump(jobs, open(f'{W}/m{k}.json', 'w')); R.append(subprocess.Popen(['node', HERE + '/../../tools/blockbench/cam_shots.cjs', W + '/vis.bbmodel', W, f'{W}/m{k}.json'], env=dict(os.environ, **env)))
+    if 'BB_PORT2' not in os.environ: R[-1].wait()
+for r in R: assert r.wait() == 0
 F = ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', 17)
-def frame(n, i, note=''):
+def frame(n, i, note='', x_=''):
     o = Image.new('RGB', (2 * Z + FW, Z + 28), (30, 33, 42)); x = 0
-    for v, l in (('f', '正面'), ('s', '横'), ('p', '一人称')): o.paste(ImageOps.mirror(Image.open(f'{W}/m_{n}_{v}_{i}.png').convert('RGB')), (x, 28)); x += V[v]['w']
+    for v, l in (('f', '正面'), ('s', '横'), ('p', '一人称')): o.paste(ImageOps.mirror(Image.open(f'{W}/m{x_}_{n}_{v}_{i}.png').convert('RGB')), (x, 28)); x += V[v]['w']
     d = ImageDraw.Draw(o); d.text((8, 4), f'{n}   {TS[n][i]:.2f} 秒   {note}', fill=(240, 236, 220), font=F); c = 2 * Z + FW // 2; y = 28 + Z // 2; d.line((c - 7, y, c + 7, y), fill=(20, 20, 20)); d.line((c, y - 7, c, y + 7), fill=(20, 20, 20)); return o
 def gif(path, fr):                                                                                # fr: [(画像, 1/100 秒)]
     p = Image.new('RGB', (fr[0][0].width, fr[0][0].height * 6)); [p.paste(fr[len(fr) * k // 6][0], (0, fr[0][0].height * k)) for k in range(6)]; p = p.quantize(200); q = [x.quantize(palette=p, dither=0) for x, _ in fr]; q[0].save(path, save_all=True, append_images=q[1:], duration=[t * 10 for _, t in fr], loop=0); print(os.path.basename(path), len(fr), os.path.getsize(path) // 1024, 'KB')
@@ -20,9 +35,10 @@ real = lambda n: [(frame(n, i, '実際の速さ'), 5) for i in range(0, len(TS[n
 slow = lambda n: [(frame(n, i, '1/5 の速さ'), 8) for i in range(len(TS[n]))]
 rest = lambda n, i, t: [(frame(n, i, ''), t)]
 gif(f'{OUT}/idle.gif', [(frame('idle', i), 5) for i in range(len(TS['idle']) - 1)])
-C = ['dash_out', 'dash_slash', 'dash_return']
 for n in N[1:]: gif(f'{OUT}/{n}.gif', (rest(n, 0, 40) + real(n) + rest(n, len(TS[n]) - 1, 40)) * 2 + slow(n) + rest(n, len(TS[n]) - 1, 60))
-gif(f'{OUT}/dash_combo.gif', (rest('idle', 0, 40) + sum((real(n)[:-1] for n in C), []) + rest('idle', 0, 50)) * 2 + sum((slow(n)[:-1] for n in C), []) + rest('idle', 0, 60))
-P = [(n, i) for n, ii in (('idle', (0,)), ('slash', (0, 5, 8, 9, 13, 20)), ('dash_out', (4, 9)), ('dash_slash', (5, 6, 9)), ('dash_return', (4, 9))) for i in ii]; w, h = 2 * Z + FW, Z + 28; o = Image.new('RGB', (w * 2, h * ((len(P) + 1) // 2)), (30, 33, 42))
-for k, (n, i) in enumerate(P): o.paste(frame(n, i, '← 当たる瞬間' if (n, i) in (('slash', 9), ('dash_slash', 6)) else ''), (w * (k % 2), h * (k // 2)))
+for c, L in CF['combos'].items():
+    fx = c in FC; xs = lambda n: 'x' if fx and n not in FROM else ''; fast = sum(([(frame(n, i, '実際の速さ', xs(n)), 5) for i in range(0, len(TS[n]), 3)][:-1] for n in L), []); end = [(fast[0][0] if fx else frame('idle', 0), 50)]
+    gif(f'{OUT}/{c}.gif', end + fast + end if fx else (end + fast) * 2 + sum((slow(n)[:-1] for n in L), []) + end)
+P = [(n, i) for n, ii in CF['keys'] for i in ii]; H = {tuple(h[:2]): (h[2:] or ['当たる瞬間'])[0] for h in CF['hits']}; w, h = 2 * Z + FW, Z + 28; o = Image.new('RGB', (w * 2, h * ((len(P) + 1) // 2)), (30, 33, 42))
+for k, (n, i) in enumerate(P): o.paste(frame(n, i, '← ' + H[n, i] if (n, i) in H else ''), (w * (k % 2), h * (k // 2)))
 o.save(f'{OUT}/keyframes.png')

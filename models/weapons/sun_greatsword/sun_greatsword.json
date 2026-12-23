@@ -3288,8 +3288,8 @@
 		},
 		{
 			"name": "pthorn_1_a_r",
-			"from": [5.3563, -12.4938, 7.45],
-			"to": [6.1562, -11.8063, 8.55],
+			"from": [5.3563, -12.4937, 7.45],
+			"to": [6.1562, -11.8062, 8.55],
 			"light_emission": 8,
 			"rotation": {"x": 0, "y": 0, "z": 90, "origin": [5.7562, -12.15, 8]},
 			"faces": {
@@ -3303,8 +3303,8 @@
 		},
 		{
 			"name": "pthorn_1_a_l",
-			"from": [9.8438, -12.4938, 7.45],
-			"to": [10.6438, -11.8063, 8.55],
+			"from": [9.8438, -12.4937, 7.45],
+			"to": [10.6438, -11.8062, 8.55],
 			"light_emission": 8,
 			"rotation": {"x": 0, "y": 0, "z": -90, "origin": [10.2438, -12.15, 8]},
 			"faces": {
@@ -3441,22 +3441,22 @@
 	"display": {
 		"thirdperson_righthand": {
 			"rotation": [0, -90, 10],
-			"translation": [0, 8.28, -0.29],
-			"scale": [0.7, 0.7, 0.7]
+			"translation": [0, 9.36, -0.48],
+			"scale": [0.88, 0.88, 0.88]
 		},
 		"thirdperson_lefthand": {
 			"rotation": [0, -90, 10],
-			"translation": [0, 8.28, -0.29],
-			"scale": [0.7, 0.7, 0.7]
+			"translation": [0, 9.36, -0.48],
+			"scale": [0.88, 0.88, 0.88]
 		},
 		"firstperson_righthand": {
 			"rotation": [0, -62, 18],
-			"translation": [-0.29, 5.22, -2.02],
+			"translation": [-0.19, 4.55, -1.83],
 			"scale": [0.44, 0.44, 0.44]
 		},
 		"firstperson_lefthand": {
 			"rotation": [0, -62, 18],
-			"translation": [-0.29, 5.22, -2.02],
+			"translation": [-0.19, 4.55, -1.83],
 			"scale": [0.44, 0.44, 0.44]
 		},
 		"ground": {

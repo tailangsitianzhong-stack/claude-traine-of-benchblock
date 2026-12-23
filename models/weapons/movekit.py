@@ -52,6 +52,51 @@ class Moves:
             v = {k: f(t) for k, f in T.items()}; A, W = hold(vec(*v['a']), vec(*v['b'])); L = turn(np.array([0, -1., 0]), vec(*v['l'])); p = lambda h, R, n: cam + h * [1, 1, -1] - R @ off[n] - B[n]['origin']
             return dict(right_arm=(A, p(v['h'], A, 'right_arm'), None), weapon=(A.T @ W, None, None), left_arm=(L, p(v['lh'], L, 'left_arm'), None))
         self._bake(name, length, loop, fn)
+    # ---- 両手持ち
+    REACH = 2.2                                                                                    # 腕を前へ伸ばす量 (部品は肩より 2 上まであるので、この位なら肩から離れて見えない)
+    SEP = 3.8                                                                                      # 右手から左手 (柄頭の側) までの長さ
+    @staticmethod
+    def aim(b, rho):
+        """刃の向き (az, el) と、斬る側の傾き rho (0=下, +90=左へ斬る, -90=右へ斬る) から武器の世界の回転"""
+        d, r = vec(*b), math.radians(rho); e = math.cos(r) * vec(b[0], b[1] - 90) + math.sin(r) * vec(b[0] + 90, 0); return d, np.stack([np.cross(-e, -d), -e, -d], 1)
+    @staticmethod
+    def arm(S, hand, sx, ex=np.array([1., 0, 0])):
+        """肩 S から手へ向く腕の回転と、腕の中心線に沿った距離"""
+        A = np.eye(3)
+        for _ in range(8): v = hand - S - A @ [sx, 0, 0]; Y = -unit(v); X = unit(ex - (ex @ Y) * Y); A = np.stack([X, Y, np.cross(X, Y)], 1)
+        return A, float(np.linalg.norm(v))
+    def grip(self, h, b):
+        """両腕が握りに届くよう、右手の位置 h (胴の座標) を少しだけ動かして解く。足りない分は肩のずれになる"""
+        Sr, Sl = np.array([-5., 22, 0]), np.array([5., 22, 0]); lim = lambda d: d - min(9.4 + self.REACH, max(7.6, d))
+        def res(x): return np.array([*(x - h) * .3, self.arm(Sr, x, -1)[1] - 9 - self.REACH, 1.3 * lim(self.arm(Sl, x - b * self.SEP, 1)[1])])
+        x = np.array(h, float)
+        for _ in range(12):
+            r = res(x); J = np.stack([(res(x + e) - r) / 1e-3 for e in np.eye(3) * 1e-3], 1); st = np.linalg.solve(J.T @ J + 1e-3 * np.eye(3), -J.T @ r); x = x + st
+            if np.abs(st).max() < 1e-5: break
+        A, _ = self.arm(Sr, x, -1); hl = x - b * self.SEP; L, dl = self.arm(Sl, hl, 1); c = min(9.4, max(7.4, dl)); p, q = x - Sr - A @ [-1, -9, 0], hl - Sl - L @ [1, -c, 0]; self.gap = max(self.gap, np.linalg.norm(p), np.linalg.norm(q)); return A, p, L, q
+    def two(self, name, length, keys, loop=False, lead=.03, legs=True):
+        """両手持ちの全身。姿勢: ry 全体の向き, yaw/lean/roll 胴 (世界), h 右手の位置 (胴の座標・目安), b 刃 (az,el), rho 斬る側, ほかは body() と同じ"""
+        T = self._tracks(keys, lead); self.gap = 0
+        def fn(t):
+            v = {k: f(t) for k, f in T.items()}; g = lambda k: float(v[k][0]); R0 = rot((0, -g('ry'), 0)); Rb = rot((0, -g('yaw'), 0)) @ rot((-g('lean'), 0, 0)) @ rot((0, 0, g('roll'))); d, W = self.aim(v['b'], g('rho')); A, p, L, q = self.grip(v['h'], Rb.T @ d)
+            o = dict(body=(R0.T @ Rb, v['pos'], None), head=(Rb.T @ rot((0, -g('hy'), 0)) @ rot((-g('hp'), 0, 0)), None, None), right_arm=(A, p, None), weapon=((Rb @ A).T @ W, None, None), left_arm=(L, q, None))
+            if legs: low = max(12 * math.cos(math.radians(q)) + 2 * abs(math.sin(math.radians(q))) for q in (g('lr'), g('ll'))); o['right_leg'] = (rot((g('lr'), 0, 0)), None, None); o['left_leg'] = (rot((g('ll'), 0, 0)), None, None); o['root'] = (R0, v['step'] + [0, low - 12, 0], None)
+            return o
+        self._bake(name, length, loop, fn); print(f'   腕を肩から伸ばした量 最大 {self.gap:.2f}')
+    def two_first(self, name, length, keys, loop=False):
+        """両手持ちの一人称。姿勢: h 右手 (カメラから x, y, 奥行き), b, rho, ra / la 右腕と左腕の向き (az,el)"""
+        T = self._tracks(keys, 0); cam = np.array([0, 25.9, 0])
+        def fn(t):
+            v = {k: f(t) for k, f in T.items()}; d, W = self.aim(v['b'], float(v['rho'][0])); h = cam + v['h'] * [1, 1, -1]; o = {}
+            for n, a, s, p in (('right_arm', 'ra', -1, h), ('left_arm', 'la', 1, h - d * self.SEP)): Y = -vec(*v[a]); X = unit(np.array([1., 0, 0]) - Y[0] * Y); A = np.stack([X, Y, np.cross(X, Y)], 1); o[n] = (A, p - A @ [s, -9, 0] - self.src.bones[n]['origin'], None)
+            o['weapon'] = (o['right_arm'][0].T @ W, None, None); return o
+        self._bake(name, length, loop, fn)
+    def holding(self, name, tip=31.5):
+        """左手と握りの離れ (焼き込んだキーで測る)、切っ先の最低点"""
+        gap = 0; low = (99, 0)
+        for k in range(round(self.len[name] * 120) + 1):
+            W = self.world(name, k / 120); R, o = W['weapon']; L, s = W['left_arm']; a, u = s + L @ [1, 0, 0], -L[:, 1]; p = o + R[:, 2] * self.SEP; v = p - a; c = min(9.6, max(7.2, v @ u)); gap = max(gap, np.linalg.norm(v - c * u)); low = min(low, (round(float((o - R[:, 2] * tip)[1]), 1), round(k / 120, 2)))
+        print(f'  {name}: 左手と握りの離れ 最大 {gap:.2f}  切っ先の最低点 {low}')
     def save(self, path): d = dict(self.src.doc, animations=self.out); json.dump(d, open(path, 'w'), ensure_ascii=False)
     # ---- 検査
     def world(self, name, t): return self.rig.world(pose_at(self.curves[name], t))
@@ -59,12 +104,12 @@ class Moves:
         """前の動きの終わりと次の動きの始まりの差 (部品の角の最大のずれ)"""
         for a, b in zip(names, names[1:]):
             P = [np.concatenate(self.rig.fast(W, [x for x in self.src.bones if not (a.endswith('_fp') and x in ('body', 'head', 'root') or 'leg' in x)])[:1]) for W in (self.world(a, self.len[a]), self.world(b, 0))]; print(f'  {a} → {b}: ずれ {np.abs(P[0] - P[1]).max():.3f}')
-    def clip(self, name):
+    def clip(self, name, two=False):
         """刃・腕と体のめり込み、足の最低点"""
         bad = {}; low = 9
         for k in range(round(self.len[name] * 60) + 1):
             t = k / 60; W = self.world(name, t); X = {b: self.rig.boxes(W, [b]) for b in self.src.bones}
-            for p, qs in (('weapon', ('body', 'head', 'left_arm', 'right_leg', 'left_leg')), ('right_arm', ('head', 'left_arm', 'body')), ('left_arm', ('head',))):
+            for p, qs in (('weapon', ('body', 'head', 'right_leg', 'left_leg') + (() if two else ('left_arm',))), ('right_arm', ('head', 'body') + (() if two else ('left_arm',))), ('left_arm', ('head',))):
                 for q in qs:
                     if not X[q]: continue
                     d = depth(*[(np.array([x[1] for x in X[n]]), np.array([x[2] for x in X[n]])) for n in (p, q)]).max()

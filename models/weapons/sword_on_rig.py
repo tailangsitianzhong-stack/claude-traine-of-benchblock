@@ -4,8 +4,8 @@ import numpy as np
 from PIL import Image
 from movekit import HERE
 from bbgen import rot, euler
-def sword_on_rig(rigf, wf, out, grip):
-    """grip: 武器モデルの中での握りの高さ (モデル座標)"""
+def sword_on_rig(rigf, wf, out, grip, fx=None):
+    """grip: 武器モデルの中での握りの高さ (モデル座標), fx: 武器に重ねる演出モデル (weapon と同じ座標)。静止した形を付ける"""
     m, w = json.load(open(rigf)), json.load(open(wf)); k = w['display']['thirdperson_righthand']['scale'][0]; o = np.array([-6, 13, 0.]); img = lambda t: Image.open(io.BytesIO(base64.b64decode(t['source'].split(',')[1]))).convert('RGBA')
     a, b = img(m['textures'][0]), img(w['textures'][0]); f = m['resolution']['width']; Z = a.width // f; big = Image.new('RGBA', (f * Z, f * Z)); big.paste(a, (0, 0)); big.paste(b.resize((b.width * Z, b.height * Z), 0), (0, 128 * Z)); s = io.BytesIO(); big.save(s, 'PNG')
     m['textures'][0].update(source='data:image/png;base64,' + base64.b64encode(s.getvalue()).decode(), width=f * Z, height=f * Z, uv_width=f, uv_height=f); hide = {e['uuid'] for e in m['elements'] if e['name'].startswith('weapon_')}; m['elements'] = [e for e in m['elements'] if e['uuid'] not in hide]
@@ -18,5 +18,22 @@ def sword_on_rig(rigf, wf, out, grip):
         if (n.get('name') or G[n['uuid']]['name']) == 'weapon': n['children'] = [node if not G else dict(uuid=node['uuid'], isOpen=False, children=ids)]; return
         [walk(c) for c in n['children']]
     [walk(n) for n in m['outliner']]
+    if fx:                                                                                        # 演出のテクスチャは武器の下の空いた所 (0,256) へ。解像度を倍にして収める
+        d = json.load(open(fx)); im = img(d['textures'][0]); u, v = d['resolution']['width'], d['resolution']['height']; old = img(m['textures'][0]); T = f * 2; k2 = max(Z, im.width // u); nw = Image.new('RGBA', (T * k2, T * k2)); nw.paste(old.resize((f * k2, f * k2), 0), (0, 0)); nw.paste(im.resize((u * k2, v * k2), 0), (0, f * k2)); s = io.BytesIO(); nw.save(s, 'PNG')
+        m['textures'][0].update(source='data:image/png;base64,' + base64.b64encode(s.getvalue()).decode(), width=T * k2, height=T * k2, uv_width=T, uv_height=T); m['resolution'] = dict(width=T, height=T); E = {e['uuid']: e for e in d['elements']}; GG = {g['uuid']: g for g in d.get('groups', [])}
+        def conv(n):
+            if not isinstance(n, dict):
+                e = E[n]; q = dict(e, uuid=str(uuid.uuid4()), box_uv=False, name='fx_' + e['name'], faces={a: dict(uv=[b0['uv'][0], b0['uv'][1] + f, b0['uv'][2], b0['uv'][3] + f], texture=0) for a, b0 in e['faces'].items()})
+                for a in ('from', 'to', 'origin'): q[a] = [round(p + r2, 4) for p, r2 in zip(e.get(a, [0, 0, 0]), o)]
+                m['elements'].append(q); return q['uuid']
+            h = dict(GG.get(n['uuid'], {}), **n); t = str(uuid.uuid4()); r = dict(name='fx_' + h['name'], uuid=t, origin=[p + r2 for p, r2 in zip(h['origin'], o)], rotation=h.get('rotation', [0, 0, 0]), export=True, visibility=True, isOpen=False, children=[conv(c) for c in n['children']])
+            if G: m['groups'].append({a: b1 for a, b1 in r.items() if a != 'children'}); return dict(uuid=t, isOpen=False, children=r['children'])
+            return r
+        extra = [conv(n) for n in d['outliner']]
+        def put(n):
+            if not isinstance(n, dict): return
+            if (n.get('name') or G.get(n['uuid'], {}).get('name')) == 'weapon': n['children'] += extra; return
+            [put(c) for c in n['children']]
+        [put(n) for n in m['outliner']]
     if G: m['groups'].append({k2: v for k2, v in node.items() if k2 != 'children'})
     m['meta'].update(model_format='bedrock', box_uv=False); json.dump(m, open(out, 'w'))                       # modded_entity は面ごとの UV を持てないので、回転順が同じ (ZYX) bedrock 形式で見る

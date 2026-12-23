@@ -88,5 +88,5 @@ M.group = 'pommel'; C = (0, 3.35)
 M.ring('pring', C, 2.1, 1.25, 8, 1.9, wheel, start=22.5, variants=2); M.ring('pmelt', C, 1.3, .95, 8, 1.6, lava, start=22.5, light=15)
 for k, (phi, r) in enumerate(((42, 3.05), (90, 3.15), (138, 3.05))): M.nib(f'pthorn_{k}', V(C, phi, 1.9), V(C, phi, r), .8, 1.1, ember, mirror=True, light=8)
 M.nib('pthorn_low', (0, 1.4), (0, 0), .9, 1.1, ember, light=8)
-M.displays(y=9.6, tp=.7, fp=.44, ground=.45, fixed=.6)
+M.displays(y=11.2, tp=.88, fp=.44, ground=.45, fixed=.6)                                           # 握りは右手の中心 (左手はその 4.3 下)。3人称の大きさは動きのひな形 (前へ 33、後ろへ 9) に合わせた
 if __name__ == '__main__': M.save(f'{HERE}/sun_greatsword')

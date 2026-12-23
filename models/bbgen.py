@@ -26,7 +26,7 @@ def euler(m):
 
 class Q:
     """塗り関数に渡す1ドット分の情報。x,y,z は回転前の座標、i,j は面の左上からのドット、n はキューブ番号。"""
-    __slots__ = 'face x y z i j w h n name'.split()
+    __slots__ = 'face x y z i j w h n name c'.split()                             # c: 塗り関数が自由に使う値
 
 class Model:
     def __init__(self, name, uv, density=1, shade=None, uvh=None):
