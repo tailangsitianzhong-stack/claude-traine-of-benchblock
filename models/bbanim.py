@@ -123,7 +123,7 @@ def bake(rig, name, length, loop, fn, uid, step=1 / 60, tol=(1.5, .2, .03)):
                 vals.append(np.asarray(v, float))
             vals = np.array(vals)
             if ch < 2 and np.abs(vals).max() < 1e-3: continue
-            top = max(1e-6, np.ptp(vals, axis=0).max()); lim = tol[ch] * (6 if b.startswith('fx_') and ch < 2 else 5 if b.startswith('fx_') else 2 if any(q in b for q in ('tasset', 'cape', 'tabard', 'pauldron', 'chain')) else 1) * (1.6 if b.startswith('chain_') else 1.4 if b == 'ball' else 4 if b.startswith('spark') and ch == 2 else 1)     # 演出は粗くてよい
+            top = max(1e-6, np.ptp(vals, axis=0).max()); lim = tol[ch] * (.6 if b == 'fx_chain' else 6 if b.startswith('fx_') and ch < 2 else 5 if b.startswith('fx_') else 2 if any(q in b for q in ('tasset', 'cape', 'tabard', 'pauldron', 'chain')) else 1) * (1.6 if b.startswith('chain_') else 1.4 if b == 'ball' else 4 if b.startswith('spark') and ch == 2 else 1)     # 演出は粗くてよい
             fast = np.concatenate([[0], np.abs(np.diff(vals, axis=0)).max(1)]) * (.12 if ch < 2 and not any(q in b for q in ('leg', 'shin', 'foot')) else 0)   # 速い瞬間は誤差が見えない
             def err(i, j):
                 worst, at = 0, i
