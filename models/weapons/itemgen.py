@@ -105,9 +105,9 @@ class Item:
     def fit(self, r, half=7.6):
         """持ち物欄の枠 (中心から half) いっぱいに収まる拡大率と移動量"""
         P = (self.corners().reshape(-1, 3) - 8) @ rot(*r).T; a, b = P.min(0)[:2], P.max(0)[:2]; s = round(2 * half / max(b - a) - .005, 2); return dict(rotation=list(r), translation=[round(float(v), 2) for v in -(a + b) / 2 * s] + [0], scale=[s] * 3)
-    def displays(self, y, tp, fp, ground=.4, fixed=.6, shelf=.45, gui=(12, -22, -45), fprot=(0, -62, 18), fphand=(.6, -.6, -.35)):
+    def displays(self, y, tp, fp, ground=.4, fixed=.6, shelf=.45, gui=(12, -22, -45), fprot=(0, -62, 18), fphand=(.6, -.6, -.35), tprot=(0, -90, 10)):
         """y: 握りの高さ, tp / fp: 3人称と1人称の拡大率。左手はゲームが左右を反転するので右手と同じ値"""
-        t, f = self.hold((0, -90, 10), tp, (0, -1.3, 1.4), y), self.hold(fprot, fp, fphand, y); n = dict(translation=[0, 0, 0])
+        t, f = self.hold(tprot, tp, (0, -1.3, 1.4), y), self.hold(fprot, fp, fphand, y); n = dict(translation=[0, 0, 0])
         self.display = dict(thirdperson_righthand=t, thirdperson_lefthand=t, firstperson_righthand=f, firstperson_lefthand=f, gui=self.fit(gui), ground=dict(rotation=[0, 0, -45], translation=[0, 3, 0], scale=[ground] * 3), fixed=dict(n, rotation=[0, 180, -45], scale=[fixed] * 3), on_shelf=dict(n, rotation=[0, 180, -45], scale=[shelf] * 3))
 
     def settle(self, step=.045, gap=.03):
