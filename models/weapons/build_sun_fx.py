@@ -45,7 +45,14 @@ def flame(out):
         for i in range(N): g = .35 if i < 3 else 1.3 + 1.0 * (i - 3); k = 1 + .05 * sin(2 * t - i * .23); o[f'seg_{i}'] = (rot((g * sin(t - i * .15), .7 * g * sin(t - i * .15 + .3), 0)), None, np.array([1, k, 1.]))
         for n, p, s in T: u = (t * 2 + p) % 1; k = min(1, u * 5) * (1 - u) ** .7; o[n] = (None, np.array([0, s * 1.2 * u, -9 * u]), np.ones(3) * (0 if u < .02 else k))
         return o
-    M.finish(out, 'burn', 1.0, fn, loop=True); return M
+    # grow: ignite と同時に流す。鍔から刃を登り (〜0.40)、解放で膨らんで切っ先の先へ伸び (〜0.66)、burn の始まりの形で終わる
+    a = tr((0, 0), (.08, 0), (.16, .16), (.28, .46), (.40, 1), (.46, 1.05), (.58, 1), (.801, 1)); b = tr((0, .26), (.40, .3), (.48, .52), (.58, .84), (.66, 1.07), (.73, .97), (.8, 1), (.801, 1))
+    wy = tr((0, .8), (.28, .84), (.39, .9), (.44, 1.28), (.56, 1.04), (.8, 1), (.801, 1)); wx = tr((0, .9), (.39, .96), (.44, 1.2), (.56, 1), (.801, 1)); ty = tr((0, .75), (.40, .75), (.62, 1), (.801, 1))
+    def grow(t):
+        o = fn(t - .8); k = 0 if a(t) <= 0 else 1
+        for n, s in (('seg_0', (wx(t) * k, wy(t) * k, a(t))), ('seg_3', (1, ty(t), b(t)))): R, p, q = o[n]; o[n] = (R, p, q * np.array(s))
+        return o
+    M.finish(out, 'burn', 1.0, fn, loop=True, more=[('grow', .8, grow, .01)]); return M
 
 def shock(out):
     M = Fx('sun_shockwave', 256, 128); R, N = 38., 12; W = R * math.tan(math.pi / N) + .1
