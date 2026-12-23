@@ -35,13 +35,13 @@ def soldier(M):
 def archer(M):
     B = M.bones; A = Actor(M, weapons=dict(bow=('left_arm', (0, 1, 0), (0, 0, 1))), hang=dict(quiver=('free', .25), cloak=('back', .8))); r, l, bw = A.rest('right_arm'), A.rest('left_arm'), A.rest('bow'); out = []
     SH = {n: np.array(B[f'{n}_arm']['origin'], float) for n in ('right', 'left')}; GR = np.array(B['bow']['origin'], float); HAND = dict(right=GR * [-1, 1, 1] - SH['right'], left=GR - SH['left']); tip = np.array(B['string_a']['origin'], float) - GR; mid = np.array([0, 0, tip[2]])
-    NO = np.array(B['arrow']['origin'], float); AR = rot(B['arrow']['rot']); L0 = max(c['z'][1] - c['a'][1] for c in M.cubes if c['bone'] == 'string_a')
+    NO = np.array(B['arrow']['origin'], float); AR = rot(B['arrow']['rot']); L0 = {q: max(c['z'][1] - c['a'][1] for c in M.cubes if c['bone'] == 'string_' + q) for q in 'ab'}
     def link(larm, bow, rarm, hold=lambda t: 1, arrow=None):
         """弦と矢を両手に合わせる。hold: 右手が弦を持っている度合い"""
         def f(t, o, v):
             W, k = bow(t), hold(t); g = SH['left'] + larm(t) @ HAND['left']; h = SH['right'] + rarm(t) @ HAND['right']; n = mid * (1 - k) + (W.T @ (h - g)) * k
             if arrow and arrow.get('twang'): n = n + np.array([0, 0, 1]) * (1 - k) * arrow['twang'](t)
-            for q, s in (('a', 1), ('b', -1)): d = n - tip * [1, s, 1]; o[f'string_{q}'] = (turn(np.array([0, -s, 0.]), unit(d)), None, np.array([1, np.linalg.norm(d) / L0, 1]))
+            for q, s in (('a', 1), ('b', -1)): d = n - tip * [1, s, 1]; o[f'string_{q}'] = (turn(np.array([0, -s, 0.]), unit(d)), None, np.array([1, np.linalg.norm(d) / L0[q], 1]))
             nk = g + W @ n; R = turn(np.array([0, -1., 0]), unit(g + W @ np.array([0, .5, 0]) - nk)); p, s = nk, 1.
             if arrow: p, R, s = arrow['at'](t, nk, R, h, W, g)
             o['arrow'] = (R, p - NO, np.ones(3) * s)
