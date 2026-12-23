@@ -30,4 +30,5 @@
 
 - `thunder_sword_moves/`: 雷晶の剣の動き10本と演出用モデル3つ。使い方は中の `README.md`
 - `sun_greatsword_moves/`: 陽鉄の大剣 (両手持ち) の動き10本と演出用モデル3つ。使い方は中の `README.md`。演出を作る共通の道具は `fxkit.py`
+- `umbral_scythe_moves/`: 冥晶の大鎌 (両手持ち) の動き6本と演出用モデル2つ。使い方は中の `README.md`
 - 動きの共通の道具は `movekit.py` (プレイヤー用ひな形は右腕が -X)。確認画像は `preview_moves.py` / `preview_fx.py`、撮影は `tools/blockbench/cam_shots.cjs`、仕上げの照合は `tools/blockbench/finish_modded.cjs`

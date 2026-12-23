@@ -91,11 +91,11 @@ class Moves:
             for n, a, s, p in (('right_arm', 'ra', -1, h), ('left_arm', 'la', 1, h - d * self.SEP)): Y = -vec(*v[a]); X = unit(np.array([1., 0, 0]) - Y[0] * Y); A = np.stack([X, Y, np.cross(X, Y)], 1); o[n] = (A, p - A @ [s, -9, 0] - self.src.bones[n]['origin'], None)
             o['weapon'] = (o['right_arm'][0].T @ W, None, None); return o
         self._bake(name, length, loop, fn)
-    def holding(self, name, tip=31.5):
-        """左手と握りの離れ (焼き込んだキーで測る)、切っ先の最低点"""
+    def holding(self, name, tip=31.5, drop=0):
+        """左手と握りの離れ (焼き込んだキーで測る)、切っ先の最低点。tip: 握りから前へ, drop: 斬る側へ"""
         gap = 0; low = (99, 0)
         for k in range(round(self.len[name] * 120) + 1):
-            W = self.world(name, k / 120); R, o = W['weapon']; L, s = W['left_arm']; a, u = s + L @ [1, 0, 0], -L[:, 1]; p = o + R[:, 2] * self.SEP; v = p - a; c = min(9.6, max(7.2, v @ u)); gap = max(gap, np.linalg.norm(v - c * u)); low = min(low, (round(float((o - R[:, 2] * tip)[1]), 1), round(k / 120, 2)))
+            W = self.world(name, k / 120); R, o = W['weapon']; L, s = W['left_arm']; a, u = s + L @ [1, 0, 0], -L[:, 1]; p = o + R[:, 2] * self.SEP; v = p - a; c = min(9.6, max(7.2, v @ u)); gap = max(gap, np.linalg.norm(v - c * u)); low = min(low, (round(float((o - R[:, 2] * tip - R[:, 1] * drop)[1]), 1), round(k / 120, 2)))
         print(f'  {name}: 左手と握りの離れ 最大 {gap:.2f}  切っ先の最低点 {low}')
     def save(self, path): d = dict(self.src.doc, animations=self.out); json.dump(d, open(path, 'w'), ensure_ascii=False)
     # ---- 検査

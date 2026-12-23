@@ -122,5 +122,5 @@ M.group = 'pommel'
 b_('knob', 5.4, 7.8, 2.6, 2.6, metal); M.box('knob_stud', (0, 6.6, 0), (.95, .95, 3.1), lite, rot=45); M.nib('knob_pin', (0, 5.6), (0, 3.7), .9, 1.9, lite)
 M.spike('knob_thorn', (-1.2, 6.8), (-3.2, 7.8), 1.4, 1.0, lite, tip=.3, mirror=True); f = cryst((0, 6), 0, 6)
 M.seg('foot_a', (-.1, 5.5), (-.1, 3.4), 2.3, 1.3, f, light=LT); M.nib('foot_chip_a', (-.9, 4.6), (-1.75, 3.6), 1.1, 1.1, f, light=LT); M.nib('foot_chip_b', (.8, 4.3), (1.5, 3.0), 1.1, 1.1, f, light=LT); M.spike('foot_tip', (0, 3.6), (0, 0), 1.9, 1.15, f, tip=.45, light=LT + 3)
-M.displays(y=15.5, tp=.8, fp=.4, ground=.42, fixed=.55, shelf=.42, tprot=(0, -90, -25))          # 握りは下の赤い布の中心。3人称は柄を斜め上へ向け、切っ先を地面から離す
+M.displays(y=15.5, tp=.9, fp=.4, ground=.42, fixed=.55, shelf=.42, tprot=(0, -90, 0))          # 握りは下の赤い布の中心。大きさは動きのひな形 (前へ 24、後ろへ 14) に、向きは weapon ボーン (柄が前、斬る側が下) に合わせた
 if __name__ == '__main__': M.save(f'{HERE}/umbral_scythe')
