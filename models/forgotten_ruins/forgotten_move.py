@@ -35,7 +35,7 @@ def legs(L, a, up, ph=0., st=.58, toe=14):
     return dict(fr=swing(ph, a, L, st), fl=swing(ph + .5, a, L, st), lr=lift(ph, up, L, st), ll=lift(ph + .5, up, L, st), tr=lambda t: toe * bump(st - .14, st, st + .06, st + .26, (t / L + ph) % 1), tl=lambda t: toe * bump(st - .14, st, st + .06, st + .26, (t / L + ph + .5) % 1))
 def pulse(L, b='core', a=.05, n=1): return lambda t, o, v: o.__setitem__(b, (I3, None, ONE * (1 + a + a * math.sin(2 * math.pi * n * t / L))))
 def glow1(b, f): return lambda t, o, v: o.__setitem__(b, (I3, None, ONE * num(f(t))))
-def done(K, M, out, hits, wb):
-    print('腕の足りない分', round(float(K.short), 2), getattr(K, 'at', '')); a = make(M, out, fine=(.5, .7))
+def done(K, M, out, hits, wb, tol=(1.5, .1, .03)):
+    print('腕の足りない分', round(float(K.short), 2), getattr(K, 'at', '')); a = make(M, out, tol, (.5, .7))
     for n, h in hits.items(): print('  ', n, '当たり', h, '武器の届く所 (マス)', [(round(h + d, 3), reach(K, n, wb, h + d)) for d in (-.05, 0, .05)])
     return a
