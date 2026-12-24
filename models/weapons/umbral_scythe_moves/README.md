@@ -1,6 +1,6 @@
 # 冥晶の大鎌: 動きと演出
 
-`rig_umbral_scythe.bbmodel` (動き6本)、`umbral_slash` / `umbral_arc` (`.bbmodel` と `.png`)、`preview/` (確認画像)。Blockbench 5.2.4 本体で保存し、開き直して部品と動きの位置を照合した (ずれは最大 0.0001)。ゲームの中では未確認。
+`rig_umbral_scythe.bbmodel` (動き22本)、`umbral_slash` / `umbral_arc` と、追加の技用の `umbral_whirl` / `umbral_gather` / `umbral_great` (`.bbmodel` と `.png`)、`preview/` (確認画像)。Blockbench 5.2.4 本体で保存し、開き直して部品と動きの位置を照合した (ずれは最大 0.0001)。ゲームの中では未確認。
 
 ## 先に: 大鎌のモデルも差し替えてください
 
@@ -22,6 +22,56 @@
 - **`reap` は大鎌が左にある姿勢で終わる**。`reap_back` を続けないときは、`idle` へ 0.2 秒ほどかけて混ぜること
 - `reap` と `reap_back` は `once`。終わりの時刻を過ぎると静止姿勢に戻る再生方式の場合は、間を空けずに次の動きへ移ること
 - 腕を前へ伸ばすため、位置キーで腕を肩から最大 2.6 ほど出している
+
+## 追加の技 (2つ)
+
+前からある動きには手を加えていない (キーの値まで同じことを照合済み)。確認画像は `preview/` の `boomerang_wide.gif`、`great_reap_wide.gif`、`keyframes_new.png`、`effects_new.gif`。
+
+### 1. 振り回してブーメランのように投げる
+
+| 名前 | 長さ | 時刻 | 内容 |
+|---|---|---|---|
+| `whirl_start` / `_fp` | 0.30秒 | - | 構えから回り始める |
+| `whirl` / `_fp` | 0.40秒 (loop) | 回っている間ずっと | 体ごと左へ1周。何周でもつながる |
+| `whirl_throw` / `_fp` | 0.80秒 | **0.36秒 手から離れる** | もう1周の勢いで前へ投げる |
+| `throw_wait` / `_fp` | 1.20秒 (loop) | - | 手を伸ばして待つ |
+| `catch` / `_fp` | 0.70秒 | **0.12秒 手に戻る** | 受け止めて `idle` へ |
+
+- 振り回すだけで止めるなら、`whirl` の終わりから `idle` へ 0.2 秒ほどかけて混ぜる。投げないで使ってもよい
+- **`whirl_throw` は体が1周 (360度) 回った形で終わる**。次の `throw_wait` へは混ぜずに切り替えること (混ぜると1周巻き戻る)。`whirl` の繰り返しも同じ
+- `whirl_throw` 0.36秒から `catch` 0.12秒までは、**手元の大鎌 (`weapon`) を描かない**。その間、飛ぶ大鎌をゲーム側で動かす
+- 飛ぶ大鎌は、柄を寝かせて左回りに回す。確認画像では 9.4 マス先まで、横へ最大 4 マスふくらんで 1.76 秒で戻り、7 周ほど回した。仮の値
+
+| 時刻 | 右手 | 回る中心 |
+|---|---|---|
+| `whirl_throw` 0.36秒 | (0.5, 13.0, -17.1) | (-1.7, 13.3, -25.8) |
+| `catch` 0.12秒 | (-2.9, 21.9, -14.2) | (-3.9, 26.9, -21.6) |
+
+| 演出 | 動き | 出す時 | 出す場所と向き |
+|---|---|---|---|
+| `umbral_whirl` 半径40 | `spin` 0.4秒 (loop) → `fade` 0.25秒 | `whirl` の始まりから、投げるまで | 足元から 13 上、原点は体の中心軸。**演出そのものが左へ回るので、体の回転には付けない** |
+| 〃 | 〃 | 飛んでいる間 | 飛ぶ大鎌の中心。0.62 倍。大鎌の回転には付けない |
+
+### 2. 溜めて放つ、分裂する巨大斬撃
+
+| 名前 | 長さ | 時刻 | 内容 |
+|---|---|---|---|
+| `charge` / `_fp` | 0.70秒 | - | 大鎌を引いて溜め始める |
+| `charge_loop` / `_fp` | 0.40秒 (loop) | - | 溜めている間 |
+| `great_reap` / `_fp` | 1.10秒 | 0.25秒 斬撃を放つ | 体ごと大きく薙ぐ |
+
+| 演出 | 動き | 出す時 | 出す場所と向き |
+|---|---|---|---|
+| `umbral_gather` 溜めの闇 | `gather` 0.4秒 (loop)。溜め切ったら `full` 0.4秒 (loop) | `charge` 0.30秒から `great_reap` 0.20秒まで | 刃のまんなか。向きは固定でよい。1コマごとの位置は `src/blade_track.json`。一人称では 0.4 倍 |
+| `umbral_arc` (前からある物) | `flash` | `great_reap` 0.22秒 | 体の中心軸、0.75 マス上。1.3 倍 |
+| `umbral_great` 幅約112 (7マス) | `fly` 0.4秒 (loop) | `great_reap` 0.25秒 | 1 マス上、前へ約 2.3 マス。-Z を進む向きに |
+| 〃 | `split` 0.4秒 | 分裂する所 (確認画像では 0.5 秒後、約 10 マス先) | その場で速さを落とす。ひびが入って5つに割れる |
+| `umbral_slash` (前からある物) ×5 | `fly` (loop) → `fade` | **`split` の 0.12秒** | 分裂した所から、**左右へ -56 / -28 / 0 / 28 / 56 度**の5方向へ。中心から 1.5 マス離れた所に出すと重ならない |
+
+- 斬撃の移動はゲーム側。確認画像では巨大斬撃が毎秒 20 マス、分裂後が毎秒 19 マス
+- 照合用: `great_reap` 0.25秒の右手 (5.0, 9.2, -17.3)、刃の付け根 (-2.4, 9.5, -37.7)
+- 部品の数: whirl 39、gather 33、great 40
+- 分かっている粗: `great_reap` の振り抜きで柄が胴に最大 4.0、脚に 3.6 触れる。`catch` の 0.35秒ごろ柄が胴に最大 5.2 重なる。一人称の `whirl` は、大鎌が後ろへ回る間は画面に映らない (輪の光だけ見える)
 
 ## 左右について (組み込みの担当者へ)
 
@@ -58,4 +108,4 @@
 
 ## 作り直し
 
-`models/weapons/` で `build_umbral_moves.py 出力.bbmodel`、`build_umbral_fx.py 出力フォルダ` のあと、`tools/blockbench/finish_modded.cjs` で本体に通す。確認画像は `preview_moves.py` と `preview_fx.py` (設定は `src/preview.json` と `src/preview_fx.json`)。
+`models/weapons/` で `build_umbral_moves.py 出力.bbmodel`、`build_umbral_fx.py 出力フォルダ` のあと、`tools/blockbench/finish_modded.cjs` で本体に通す。確認画像は `preview_moves.py` と `preview_fx.py` (設定は `src/preview.json` と `src/preview_fx.json`)。追加の技の分は `src/preview_new.json` と `src/preview_fx_new.json` (引いた画像は `preview_wide.py`)。

@@ -1,5 +1,5 @@
 """確認画像で、置くだけの演出や飛んでいる武器を重ねて撮るためのカメラの計算 (物を動かす代わりに、カメラを逆に動かす)。
-置き方: pos + vel (まっすぐ) / boomerang {F 飛んでいる秒, a 出る所, b 戻る所, D 奥行き, W 横のふくらみ, turns 回る回数} / track 位置の表 (json) を動きの名前で引く。until: 出してから消すまでの秒, fp: 一人称での拡大率"""
+置き方: pos + vel (まっすぐ) / boomerang {F 飛んでいる秒, a 出る所, b 戻る所, D 奥行き, W 横のふくらみ, turns 回る回数} / track 位置の表 (json) を動きの名前で引く。az / roll: 演出の向き (0=前, +=左) と前後の軸まわりの傾き, scale: 拡大率。until: 出してから消すまでの秒, since: この秒から写す, fp: 一人称での拡大率 (0 = 出さない)"""
 import json, math
 import numpy as np
 from bbgen import rot
@@ -14,9 +14,10 @@ def place(e, u, t, name):
 def jobs_for(e, a, c, t, name, near=45):
     """e 演出, a その動き {loop, length}, c カメラ, t 秒 -> cam_shots の指定 (写らない時は None)"""
     u = t - e['start']; vis = e['model'] == 'VIS'
-    if u < -1e-6 or u >= e.get('until', 1e9) - 1e-6 or a['loop'] != 'loop' and u >= a['length'] - 1e-6: return None
+    if u < -1e-6 or t < e.get('since', -9) - 1e-6 or u >= e.get('until', 1e9) - 1e-6 or a['loop'] != 'loop' and u >= a['length'] - 1e-6: return None
+    if name.endswith('_fp') and e.get('fp') == 0: return None
     at, ang = place(e, u, t, name); m = -1 if e.get('flip') else 1; R, o = np.eye(3), np.zeros(3)
     if vis: R, o = (rot((0, -ang, 0)) @ rot((0, 0, 90)), PIVOT) if ang is not None else (R, GRIP)
     if np.linalg.norm(np.array(c['pos']) - at) < near: return None
-    S = e.get('fp', 1) if name.endswith('_fp') else 1; g = lambda w: ((R.T @ (np.array(w, float) - at) * [m, 1, 1]) / S + o).tolist()
+    S = (e.get('fp', 1) if name.endswith('_fp') else 1) * e.get('scale', 1); R = R if vis else rot((0, -m * e.get('az', 0), 0)) @ rot((0, 0, m * e.get('roll', 0))); g = lambda w: ((R.T @ ((np.array(w, float) - at) * [m, 1, 1])) / S + o).tolist()
     return dict(pos=g(c['pos']), look=g(c['look']), up=(R.T @ [0, 1., 0]).tolist(), fov=c['fov'], w=c['w'], h=c['h'], bg='none', **(dict(only=['sword_vis']) if vis else dict(anim=e['anim'], time=max(0, u) % a['length'] if a['loop'] == 'loop' else min(max(0, u), a['length'] - 1e-4))))

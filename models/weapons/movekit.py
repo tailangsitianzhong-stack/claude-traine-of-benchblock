@@ -34,15 +34,15 @@ class Moves:
         n = len(keys); names = keys[0][1].keys()
         return {k: track(*[(max(0, x[0] - (lead if k in self.LEAD and 0 < i < n - 1 else 0)), x[1][k], *x[2:]) for i, x in enumerate(keys)]) for k in names}
     def _bake(self, name, length, loop, fn): a, c = bake(self.rig, name, length, loop, fn, self.src.uid, tol=(.6, .06, .01)); self.out.append(a); self.curves[name] = c; self.len[name] = length
-    def body(self, name, length, keys, loop=False, lead=.012, legs=True):
-        """全身。keys: [(時刻, 姿勢, 印)]。姿勢: pos 胴のずれ, yaw/lean/roll 胴, hy/hp 頭の向き, a 右腕 (az,el), b 刃 (az,el), s 右肩のずれ, l 左腕, lr/ll 脚 (+で前), step 全体のずれ (高さは足が地面に着くよう自動, 値は浮かせる量)"""
+    def body(self, name, length, keys, loop=False, lead=.012, legs=True, jump=None):
+        """全身。keys: [(時刻, 姿勢, 印)]。姿勢: pos 胴のずれ, yaw/lean/roll 胴, hy/hp 頭の向き, a 右腕 (az,el), b 刃 (az,el), s 右肩のずれ, l 左腕, lr/ll 脚 (+で前), step 全体のずれ (高さは足が地面に着くよう自動, 値は浮かせる量)。jump(t) -> (全体の位置, 向き): 瞬間移動 (途中の動きを滑らかにしない)"""
         T = self._tracks(keys, lead); B = self.src.bones
         def fn(t):
             v = {k: f(t) for k, f in T.items()}; g = lambda k: float(v[k][0])
             Rb = rot((0, -g('yaw'), 0)) @ rot((-g('lean'), 0, 0)) @ rot((0, 0, g('roll'))); A, W = hold(vec(*v['a']), vec(*v['b'])); L = turn(np.array([0, -1., 0]), Rb.T @ vec(*v['l']))
             o = dict(body=(Rb, v['pos'], None), head=(Rb.T @ rot((0, -g('hy'), 0)) @ rot((-g('hp'), 0, 0)), None, None), right_arm=(Rb.T @ A, v['s'], None), weapon=(A.T @ W, None, None), left_arm=(L, None, None))
             if legs:
-                low = max(12 * math.cos(math.radians(q)) + 2 * abs(math.sin(math.radians(q))) for q in (g('lr'), g('ll'))); o['right_leg'] = (rot((g('lr'), 0, 0)), None, None); o['left_leg'] = (rot((g('ll'), 0, 0)), None, None); o['root'] = (None, v['step'] + [0, low - 12, 0], None)
+                low = max(12 * math.cos(math.radians(q)) + 2 * abs(math.sin(math.radians(q))) for q in (g('lr'), g('ll'))); o['right_leg'] = (rot((g('lr'), 0, 0)), None, None); o['left_leg'] = (rot((g('ll'), 0, 0)), None, None); jp, jr = jump(t) if jump else (0, 0); jR = rot((0, -jr, 0)); o['root'] = (jR if jump else None, jR @ (v['step'] + [0, low - 12, 0]) + jp, None)
             return o
         self._bake(name, length, loop, fn)
     def first(self, name, length, keys, loop=False):

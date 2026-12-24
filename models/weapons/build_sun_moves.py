@@ -30,7 +30,27 @@ Su = P(R, h=(-7, .5, 15.5), b=(-4, 96), rho=0, ra=(18, 64), la=(-10, 66)); Sd = 
 M.two_first('slam_fp', 1.1, [(0, R), (.34, Su), (.46, P(Su, h=(-7, 1.6, 15), b=(-4, 108))), (.55, Sd, 'hit'), (.62, P(Sd, h=(-2, -9.5, 12.5), b=(1, -6.5))), (.70, Sd), (.90, P(R, h=(-5, -13, 13.5), b=(-14, 6), rho=20, ra=(20, 36), la=(-30, 32))), (1.1, R)])
 Ig = P(R, h=(-9, -13.5, 14), b=(-20, 48), rho=70); Iu = P(R, h=(-9.5, -6.5, 18), b=(-3, 84), rho=90, ra=(14, 52), la=(-26, 48))
 M.two_first('ignite_fp', .8, [(0, R), (.25, Ig), (.40, Iu, 'hit'), (.55, P(Iu, h=(-9.5, -6, 18), b=(-3, 86))), (.8, R)])
+# ================ 追加の技 1: 頭上へ掲げて溜め、斜めに振り下ろして超巨大な斬撃を飛ばす
+CH = P(I, pos=(0, -1.9, 0), ry=-10, yaw=-30, lean=-7, roll=-2, hy=-4, hp=-6, h=(-3.6, 27.6, -7.6), b=(-30, 97), rho=34, lr=-24, ll=26, step=(0, 0, 1.2))
+M.two('charge', .8, [(0, I), (.22, P(I, pos=(0, -2.6, 0), yaw=22, lean=26, hp=8, h=(-1.5, 16, -9), b=(-44, 6), lr=12, ll=-14)), (.55, P(CH, pos=(0, -.8, 0), lean=-11, h=(-3.4, 28.4, -7.6), b=(-30, 94))), (.8, CH)])
+M.two('charge_loop', .5, [(0, CH), (.06, P(CH, h=(-3.4, 27.8, -7.5), b=(-31.5, 97.8), yaw=-30.8)), (.12, P(CH, h=(-3.7, 27.5, -7.7), b=(-29, 96.4), roll=-2.6)), (.25, P(CH, pos=(0, -2.4, 0), h=(-3.5, 27.4, -7.6), b=(-31, 98.4), yaw=-31.5)), (.31, P(CH, pos=(0, -2.35, 0), h=(-3.7, 27.7, -7.5), b=(-29.4, 97.2))), (.38, P(CH, h=(-3.5, 27.7, -7.7), b=(-30.8, 96.4), roll=-1.4)), (.5, CH)], loop=True, lead=0)
+BW = P(CH, pos=(0, -1.2, 0), ry=-16, yaw=-46, lean=-17, hp=-2, h=(-4, 28, -6.2), b=(-30, 122), lr=-34, ll=40, step=(0, 1.2, 2)); BH = P(I, pos=(0, -2.4, 0), ry=6, yaw=22, lean=28, roll=3, hp=8, h=(-1, 19, -10), b=(-8, 8), rho=46, lr=44, ll=-46, step=(0, 0, -6))
+BT = P(BH, pos=(0, -3, 0), ry=16, yaw=52, lean=34, roll=8, hy=6, h=(.6, 17.6, -9.6), b=(70, -13), rho=56, lr=48, ll=-50, step=(0, 0, -7))
+M.two('sun_break', 1.3, [(0, CH), (.17, BW), (.21, P(BW, yaw=-49, b=(-30, 126))), (.30, BH, 'hit'), (.33, P(BH, yaw=25, b=(-2, 5))), (.42, BT, 'hit'), (.55, P(BT, yaw=55, lean=36, b=(76, -14))), (.80, P(BT, yaw=54, lean=35, b=(75, -14))), (1.05, P(I, yaw=30, lean=22, b=(10, -8), rho=20, lr=20, ll=-20, step=(0, 0, -3))), (1.3, I)])
+# ================ 追加の技 2: 高く跳び、剣を地面へ叩き込んで押し込む (地面から溶岩の亀裂が走る)
+JU = P(UP2, pos=(0, 0, 0), lean=-26, h=(-1.5, 28.4, -8.2), b=(-4, 124), lr=-40, ll=34, step=(0, 15, -2)); FS = P(SL, pos=(0, -3.6, 0), lean=47, hp=4, yaw=18, h=(-1, 18, -9.8), b=(0, -16), lr=54, ll=-56, step=(0, 0, -8)); FP = P(FS, pos=(0, -4.2, 0), lean=52, b=(0, -19), hp=0)
+M.two('fissure', 1.5, [(0, I), (.18, P(I, pos=(0, -3.6, 0), lean=28, hp=6, b=(-40, -4), lr=18, ll=-18)), (.36, P(UP, step=(0, 9, 0))), (.50, JU), (.62, FS, 'hit'), (.67, P(FS, pos=(0, -3.4, 0), lean=46, b=(0, -14.5))), (.78, FP, 'hit'), (.86, P(FP, b=(1.2, -18.6), yaw=19)), (.94, P(FP, b=(-1, -19.2), yaw=17)), (1.04, FP), (1.26, P(I, pos=(0, -2.2, 0), yaw=20, lean=28, hp=8, b=(-26, -13), lr=20, ll=-20, step=(0, 0, -2.6))), (1.5, I)])
+# ---- 一人称
+Cc = P(R, h=(-9.5, -11, 16), b=(12, 47), rho=30, ra=(20, 42), la=(-34, 38))
+M.two_first('charge_fp', .8, [(0, R), (.22, P(R, h=(-9, -14, 14), b=(-24, 26))), (.55, P(Cc, h=(-9.5, -10.2, 16), b=(12, 50))), (.8, Cc)])
+M.two_first('charge_loop_fp', .5, [(0, Cc), (.06, P(Cc, h=(-9.4, -10.9, 16), b=(11.4, 47.6))), (.12, P(Cc, h=(-9.6, -11.1, 16), b=(12.6, 46.6))), (.25, P(Cc, h=(-9.4, -11.3, 16), b=(11.2, 46.4))), (.31, P(Cc, h=(-9.6, -11.2, 16), b=(12.4, 47.4))), (.38, P(Cc, h=(-9.4, -10.9, 16), b=(11.6, 46.7))), (.5, Cc)], loop=True)
+Cw = P(R, h=(-9.5, 1.5, 14), b=(-40, 106), rho=40, ra=(14, 64), la=(-16, 62)); Cs = P(R, h=(-2.5, -8, 15), b=(-4, 12), rho=46, ra=(24, 38), la=(-30, 34)); Ct = P(R, h=(8, -12, 13), b=(60, -8), rho=56, ra=(54, 34), la=(-10, 38))
+M.two_first('sun_break_fp', 1.3, [(0, Cc), (.17, Cw), (.21, P(Cw, h=(-9.8, 1.9, 13.6), b=(-42, 110))), (.30, Cs, 'hit'), (.33, P(Cs, h=(-1.6, -8.4, 15), b=(2, 10))), (.42, Ct, 'hit'), (.55, P(Ct, h=(8.6, -12.6, 13), b=(64, -10))), (.80, P(Ct, h=(8.4, -12.5, 13), b=(63, -10))), (1.3, R)])
+Sj = P(Su, h=(-7, 1.2, 15), b=(-4, 114)); Sf = P(Sd, h=(-2, -10, 13), b=(1, -14)); Sp = P(Sf, h=(-2, -11.4, 13), b=(1, -17))
+M.two_first('fissure_fp', 1.5, [(0, R), (.18, P(R, h=(-8.6, -14, 14), b=(-22, 26))), (.36, Su), (.50, Sj), (.62, Sf, 'hit'), (.67, P(Sf, h=(-2, -9.4, 13), b=(1, -12.5))), (.78, Sp, 'hit'), (.86, P(Sp, h=(-1.8, -11.3, 13), b=(2, -16.6))), (.94, P(Sp, h=(-2.2, -11.5, 13), b=(0, -17.2))), (1.04, Sp), (1.26, P(R, h=(-5, -13.6, 13.5), b=(-14, 4), rho=20, ra=(20, 36), la=(-30, 32))), (1.5, R)])
+TIPS = 44.                                                                                        # 溜めの火の玉を置く所 (握りから刃の先へ)
 if __name__ == '__main__':
-    M.save(sys.argv[1]); print('つながり'); M.chain('idle', 'swing1', 'swing2', 'idle', 'slam', 'idle', 'ignite', 'idle'); M.chain('idle_fp', 'swing1_fp', 'swing2_fp', 'idle_fp', 'slam_fp', 'idle_fp', 'ignite_fp', 'idle_fp'); print('検査')
+    json.dump({n: [[round(float(v), 2) for v in o - R_[:, 2] * TIPS] for R_, o in (M.world(n, min(k / 60, M.len[n]))['weapon'] for k in range(round(M.len[n] * 60) + 1))] for n in M.len if 'charge' in n or 'sun_break' in n}, open(HERE + '/sun_greatsword_moves/src/tip_track.json', 'w'))
+    M.save(sys.argv[1]); print('つながり'); M.chain('idle', 'swing1', 'swing2', 'idle', 'slam', 'idle', 'ignite', 'idle', 'charge', 'charge_loop', 'charge_loop', 'sun_break', 'idle', 'fissure', 'idle'); M.chain('idle_fp', 'swing1_fp', 'swing2_fp', 'idle_fp', 'slam_fp', 'idle_fp', 'ignite_fp', 'idle_fp', 'charge_fp', 'charge_loop_fp', 'charge_loop_fp', 'sun_break_fp', 'idle_fp', 'fissure_fp', 'idle_fp'); print('検査')
     for n in M.len:
         M.holding(n); M.screen(n) if n.endswith('_fp') else M.clip(n, two=True)

@@ -40,9 +40,9 @@
 
 ## 武器の動きと演出
 
-- `thunder_sword_moves/`: 雷晶の剣の動き10本と演出用モデル3つ。使い方は中の `README.md`
-- `sun_greatsword_moves/`: 陽鉄の大剣 (両手持ち) の動き10本と演出用モデル3つ。使い方は中の `README.md`。演出を作る共通の道具は `fxkit.py`
-- `umbral_scythe_moves/`: 冥晶の大鎌 (両手持ち) の動き6本と演出用モデル2つ。使い方は中の `README.md`
+- `thunder_sword_moves/`: 雷晶の剣の動き18本 (15秒間連打できる瞬間移動突進・前方への連続瞬間移動斬りを追加) と演出用モデル6つ。使い方は中の `README.md`
+- `sun_greatsword_moves/`: 陽鉄の大剣 (両手持ち) の動き18本 (溜めて放つ超巨大斬撃・溶岩の亀裂を追加) と演出用モデル6つ。使い方は中の `README.md`。演出を作る共通の道具は `fxkit.py`
+- `umbral_scythe_moves/`: 冥晶の大鎌 (両手持ち) の動き22本 (振り回して投げるブーメラン・分裂する巨大斬撃を追加) と演出用モデル5つ。使い方は中の `README.md`
 - 動きの共通の道具は `movekit.py` (プレイヤー用ひな形は右腕が -X)。確認画像は `preview_moves.py` / `preview_fx.py`、撮影は `tools/blockbench/cam_shots.cjs`、仕上げの照合は `tools/blockbench/finish_modded.cjs`
 - `poseidon_trident_moves/`: ポセイドンの三叉槍の動き14本 (突き・投げ・受け止め・突進) と演出用モデル4つ。使い方は中の `README.md`
 - `prism_hammer_moves/`: 虹晶の大槌の動き18本 (横殴り・叩きつけ・ブーメラン・溜めてバット振り) と演出用モデル5つ。使い方は中の `README.md`。飛んでいく物まで写す引いた確認画像は `preview_wide.py`、重ねる演出の置き方は `overlay.py`

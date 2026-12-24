@@ -1,6 +1,6 @@
 # 陽鉄の大剣: 動きと演出
 
-`rig_sun_greatsword.bbmodel` (動き10本)、`sun_flame` / `sun_shockwave` / `sun_arc` (`.bbmodel` と `.png`)、`preview/` (確認画像)。すべて Blockbench 5.2.4 本体で保存し、開き直して位置が変わらないことを確かめたもの。
+`rig_sun_greatsword.bbmodel` (動き18本)、`sun_flame` / `sun_shockwave` / `sun_arc` と、追加の技用の `sun_gather` / `sun_giant` / `sun_fissure` (`.bbmodel` と `.png`)、`preview/` (確認画像)。すべて Blockbench 5.2.4 本体で保存し、開き直して位置が変わらないことを確かめたもの。ゲームの中では未確認。
 
 ## 先に: 大剣のモデルも差し替えてください
 
@@ -22,6 +22,53 @@
 - **`swing1` は剣が左にある姿勢で終わる**。`swing2` を続けないときは、`idle` へ 0.2 秒ほどかけて混ぜること
 - `idle` 以外は `once`。終わりの時刻を過ぎると静止姿勢 (腕を下ろした形) に戻る再生方式の場合は、間を空けずに次の動きへ移ること
 - 腕を前へ伸ばすため、位置キーで腕を肩から最大 2.5 ほど出している
+
+## 追加の技 (2つ)
+
+どちらも前からある動きには手を加えていない (キーの値まで同じことを照合済み)。確認画像は `preview/` の `sun_break_wide.gif`、`fissure_wide.gif`、`keyframes_new.png`、`effects_new.gif`。
+
+| 名前 | 長さ | 時刻 | 内容 |
+|---|---|---|---|
+| `charge` / `charge_fp` | 0.80秒 | - | 剣を頭上へ掲げ、力を溜め始める |
+| `charge_loop` / `charge_loop_fp` | 0.50秒 (loop) | - | 溜めている間。力んで細かく震える |
+| `sun_break` / `sun_break_fp` | 1.30秒 | 0.30秒 斬撃を放つ | もう一段振りかぶり、右上から左下へ振り下ろす |
+| `fissure` / `fissure_fp` | 1.50秒 | 0.62秒 叩きつけ、0.78秒 押し込む | 高く跳び、剣を地面へ叩き込む。1.04秒まで刺したまま |
+
+- `idle → charge → charge_loop (何回でも) → sun_break → idle`、`idle → fissure → idle` は姿勢が完全につながる
+- `fissure` の跳び上がり (約 1 マス) は動きの `root` に入っている
+
+### 1. 溜めて放つ超巨大斬撃の演出
+
+| モデル | 動き | 出す時 | 出す場所と向き |
+|---|---|---|---|
+| `sun_flame` (前からある物) | `grow` → `burn` | `charge` の 0秒から | 前と同じく `weapon` に付ける |
+| `sun_gather` 溜めの小さな太陽 | `grow` 0.5秒 → `gather` 0.5秒 (loop)。溜め切ったら `full` 0.5秒 (loop) | `charge` の 0.30秒から `sun_break` の 0.26秒まで | 剣の軸の上、握りから前へ 44。向きは固定でよい。1コマごとの位置は `src/tip_track.json`。一人称では 0.6 倍 |
+| `sun_giant` 幅約165 (10マス) | `fly` 0.4秒 (loop) → `fade` 0.35秒 | `sun_break` 0.30秒 | 足元から 2 マス上、前へ約 3 マス。膨らんだ側 (-Z) を進む向きに。**前後の軸まわりに 38 度傾け、右を上・左を下にする** (振り下ろしの向きと同じ) |
+
+- 斬撃の移動はゲーム側。確認画像では毎秒 22 マスで 0.6 秒 (約 13 マス) 飛ばした。仮の値
+
+### 2. 溶岩の亀裂の演出
+
+| モデル | 動き | 出す時 | 出す場所と向き |
+|---|---|---|---|
+| `sun_shockwave` (前からある物) | `burst` | 0.62秒 | 地面の上、前へ約 2.9 マス |
+| `sun_fissure` 長さ48 (3マス)、幅約27 | `erupt` 0.8秒 → `burn` 1.0秒 (loop) → `close` 0.6秒 | 0.64秒から | 地面の上。原点が手前の端、-Z が前。1つ目は足元から前へ 34 |
+
+- `sun_fissure` は**3マスぶんの区間**。前へ 48 ずつずらして並べ、次の区間ほど **0.16秒ずつ遅らせて** `erupt` を始めると、亀裂が走っていくように見える。確認画像は4つ (約12マス)
+- 1つおきに左右を反転すると、繰り返しに見えない
+- 地面に段差がある所では、区間ごとに高さを合わせる
+
+### 照合用の位置 (足元が原点)
+
+| 時刻 | 右手 (`weapon` の軸) | 切っ先 (前へ 31.5) |
+|---|---|---|
+| `charge_loop` 0.00秒 | (-5.0, 27.5, -3.4) | (-3.1, 58.7, -0.0) |
+| `sun_break` 0.30秒 | (3.9, 9.0, -17.6) | (-0.4, 13.4, -48.4) |
+| `fissure` 0.62秒 | (2.6, 3.5, -18.9) | (2.5, -2.3, -49.8) |
+| `fissure` 0.78秒 | (2.4, 0.5, -18.5) | (2.4, -9.6, -48.3) |
+
+- 部品の数: gather 37、giant 40、fissure 36
+- 分かっている粗: `fissure` では切っ先が地面へ最大 9.8 入る (刺さる演出)。振りかぶりで腕と剣が頭に最大 2.9 重なる。一人称の振りかぶりは刃が画面の上へ出る。`sun_giant` は薄いので、一人称で遠くへ飛ぶと線に見える
 
 ## 左右について (組み込みの担当者へ)
 
@@ -61,4 +108,4 @@
 
 ## 作り直し
 
-`models/weapons/` で `build_sun_moves.py 出力.bbmodel`、`build_sun_fx.py 出力フォルダ` のあと、`tools/blockbench/finish_modded.cjs` で本体に通す。確認画像は `preview_moves.py` と `preview_fx.py` (設定は `src/preview.json` と `src/preview_fx.json`)。
+`models/weapons/` で `build_sun_moves.py 出力.bbmodel`、`build_sun_fx.py 出力フォルダ` のあと、`tools/blockbench/finish_modded.cjs` で本体に通す。確認画像は `preview_moves.py` と `preview_fx.py` (設定は `src/preview.json` と `src/preview_fx.json`)。追加の技の分は `src/preview_new.json` と `src/preview_fx_new.json` (引いた画像は `preview_wide.py`)。
