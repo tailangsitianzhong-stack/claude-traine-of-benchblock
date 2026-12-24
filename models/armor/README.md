@@ -7,10 +7,10 @@
 
 | 部位 | ファイル名の頭 | 部品 | テクスチャ (画像) | 使うボーン |
 |---|---|---|---|---|
-| ヘルメット | `verdant_king_helmet` | 225 | 256×256 | head (halo, halo_gem, crown, crown_gem) |
-| チェスト | `verdant_king_chestplate` | 389 | 256×256 | body (core, float_low, float_back), right_arm, left_arm |
-| レギンス | `verdant_king_leggings` | 179 | 256×256 | body, right_leg (right_knee), left_leg (left_knee) |
-| ブーツ | `verdant_king_boots` | 154 | 256×256 | right_leg (right_halo, right_swirl), left_leg (left_halo, left_swirl) |
+| ヘルメット | `verdant_king_helmet` | 225 | 512×512 | head (halo, halo_gem, crown, crown_gem) |
+| チェスト | `verdant_king_chestplate` | 389 | 512×512 | body (core, float_low, float_back), right_arm, left_arm |
+| レギンス | `verdant_king_leggings` | 179 | 512×512 | body, right_leg (right_knee), left_leg (left_knee) |
+| ブーツ | `verdant_king_boots` | 154 | 512×512 | right_leg (right_halo, right_swirl), left_leg (left_halo, left_swirl) |
 
 英語名 `verdant_king` は仮。かっこの中は、浮いて動く部分の子ボーン。
 
@@ -30,7 +30,7 @@
 - 7つのボーン (head, hat, body, right_arm, left_arm, right_leg, left_leg) は空でも全部入れてある。`new HumanoidModel<>(root)` にそのまま渡し、着ている人の姿勢を写せば体についてくる
 - 毎フレーム、姿勢を写したあとに `animateFloat(root, ageInTicks / 20)` を呼ぶ。先に姿勢を初期値へ戻すこと (戻さないと動きがたまっていく)
 - **裏も描く設定 (NoCull) が必須**。金の輪は「大きな箱に輪の所だけを塗り、残りを透明にしたもの」なので、裏を描かないと輪の向こう側が消える。葉と足元の渦も薄い板
-- `createLayer()` の大きさは4点とも 128×128。画像は 256×256 (1ユニットに2ドット) で、そのまま使える
+- `createLayer()` の大きさは4点とも 128×128。画像は 512×512 (輪の縁をなめらかにするため、1ユニットに4ドット分の細かさ) で、そのまま使える
 - 部品は4点で 947 個 (はじめの 1361 個から約3割減らした)。着た人が画面に大勢並ぶ場面では重さを確かめる
 
 ## 知っておくこと
