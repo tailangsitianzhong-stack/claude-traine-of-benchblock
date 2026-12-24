@@ -8,6 +8,7 @@
 | 大海の海王 `sea_king` | 132・136・76・68 = 412 | [sea_king/README.md](sea_king/README.md) |
 | 紫電の雷晶 `thunder_crystal` | 101・96・74・54 = 325 | [thunder_crystal/README.md](thunder_crystal/README.md) |
 | 血冥の魂 `blood_soul` | 66・123・58・42 = 289 | [blood_soul/README.md](blood_soul/README.md) |
+| 砂王 `sand_king` | 38・64・50・38 = 190 | [sand_king/README.md](sand_king/README.md) |
 
 ![緑王](verdant_king/preview/set.png)
 ![陽鉄の熾火](sun_ember/preview/set.png)
@@ -15,10 +16,11 @@
 ![大海の海王](sea_king/preview/set.png)
 ![紫電の雷晶](thunder_crystal/preview/set.png)
 ![血冥の魂](blood_soul/preview/set.png)
+![砂王](sand_king/preview/set.png)
 
 ## 作り直し
 
-`S` はシリーズの名前 (`verdant_king` / `sun_ember` / `great_crystal` / `sea_king` / `thunder_crystal` / `blood_soul`)。
+`S` はシリーズの名前 (`verdant_king` / `sun_ember` / `great_crystal` / `sea_king` / `thunder_crystal` / `blood_soul` / `sand_king`)。
 
 ```
 python3 build_S.py [helmet chestplate leggings boots set]
