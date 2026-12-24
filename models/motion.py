@@ -156,7 +156,7 @@ class Lord:
         for s, n in ((1, 'right'), (-1, 'left')):
             q = A.two[n]; f0 = W[f'{n}_forearm'][0]; hand = q['el'] + f0 @ (np.array((tips or {}).get(n, H * [s, 1, 1]), float) - M.bones[f'{n}_forearm']['origin']); u = unit(hand - q['sh'])
             self.arm[n] = dict(q, hand=hand, L1=np.linalg.norm(q['el'] - q['sh']), L2=np.linalg.norm(hand - q['el']), a0=unit(q['el'] - q['sh']), f0=unit(hand - q['el']), pole=unit((q['el'] - q['sh']) - u * ((q['el'] - q['sh']) @ u)))
-            if f'{n}_leg' not in M.bones: continue                                        # 足のない (浮いている) 敵
+            if f'{n}_leg' not in M.bones or f'{n}_shin' not in M.bones: continue                                        # 足のない (浮いている) 敵
             hip, kn, an = W[f'{n}_leg'][1], W[f'{n}_shin'][1], W[f'{n}_foot'][1]
             self.leg[n] = dict(hip=hip, L1=np.linalg.norm(kn - hip), L2=np.linalg.norm(an - kn), an=an, S0=W[f'{n}_shin'][0], T0=W[f'{n}_leg'][0], F0=I3 if np.abs(W[f'{n}_foot'][0] - I3).max() < .02 else W[f'{n}_foot'][0], d0=unit(kn - hip), e0=unit(an - kn), s=s, D=np.linalg.norm(an - hip), pole=unit((kn - hip) - unit(an - hip) * ((kn - hip) @ unit(an - hip))))
         self.AX = A.rest(weapon)

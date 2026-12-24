@@ -4,10 +4,10 @@ import contextlib, importlib, io, os, sys
 theme = sys.argv.pop(1); sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), theme)]
 from motion import *
 import motion
-n = sys.argv[1]; lim = float(sys.argv[2]) if len(sys.argv) > 2 else (1.2 if n in ('seraph', 'beast', 'boss') else .6)
+n = sys.argv[1]; lim = float(sys.argv[2]) if len(sys.argv) > 2 else (1.2 if n in ('seraph', 'beast', 'boss', 'colossus') else .6)
 with contextlib.redirect_stdout(io.StringIO()):
-    M = importlib.import_module('build_' + n).M; pre = 'ember_' if 'ember' in theme else 'ocean_' if 'ocean' in theme else 'shiden_' if 'shiden' in theme else 'kessho_' if 'kessho' in theme else 'anim_'; mod = importlib.import_module(pre + ('big' if n in ('seraph', 'beast', 'boss') else 'small')); getattr(mod, n)(M)
-rig = Rig(M); skip = ('fx_', 'motes', 'string', 'arrow', 'halo', 'cloth', 'robe', 'staff_light', 'face_light', 'flame', 'flag', 'cape', 'cloak', 'bubbles', 'wisps', 'drop', 'splash', 'falls', 'ribbon', 'whisker', 'spark', 'gem_', 'stole', 'smoke', 'shards', 'veil')
+    M = importlib.import_module('build_' + n).M; pre = 'forgotten_' if 'forgotten' in theme else 'ember_' if 'ember' in theme else 'ocean_' if 'ocean' in theme else 'shiden_' if 'shiden' in theme else 'kessho_' if 'kessho' in theme else 'anim_'; mod = importlib.import_module(pre + ('big' if n in ('seraph', 'beast', 'boss', 'colossus') else 'small')); getattr(mod, n)(M)
+rig = Rig(M); skip = ('fx_', 'motes', 'string', 'arrow', 'halo', 'cloth', 'robe', 'staff_light', 'face_light', 'flame', 'flag', 'cape', 'cloak', 'bubbles', 'wisps', 'drop', 'splash', 'falls', 'ribbon', 'whisker', 'spark', 'gem_', 'stole', 'smoke', 'shards', 'veil', 'mist', 'wrap', 'scarf', 'sand_', 'orb')
 bones = [b for b in M.bones if rig.kids[b] and not b.startswith(skip)]; par = {b: M.bones[b]['parent'] for b in M.bones}; names = {b: [c['name'] for c in rig.kids[b]] for b in bones}
 pairs = [(a, b) for i, a in enumerate(bones) for b in bones[i + 1:] if par[a] != b and par[b] != a and not (a.startswith(('wing', 'pinion')) and b.startswith(('wing', 'pinion')))]
 W0 = rig.world({}); base = {p: depth(rig.fast(W0, [p[0]]), rig.fast(W0, [p[1]])) for p in pairs}
