@@ -147,7 +147,7 @@ def rise(M, b, K, at, on, off, t, over=.18, xz=None):
 # ================================================================ ボス: ひじ・ひざ・足首のある人型
 BD = dict(px=0, py=0, pz=0, bl=.3, fxr=0, fxl=0, tr=0, tl=0, sr=0, sl=0, wl=0, wf=0, hw=0, hip=.45, cr=1, ht=1, gx=0)
 class Lord:
-    """2関節の腕と脚を逆算で解く。手の位置は胸基準 (静止時の座標からのずれではなく絶対値)、hw=1 で世界基準。main: 武器を持つ腕 (rh がその手、lh が反対の手)。wl=1 で左手が斧の柄 (右手から LX + gx) を握る"""
+    """2関節の腕と脚を逆算で解く。手の位置は胸基準 (静止時の座標からのずれではなく絶対値)、hw=1 で世界基準 (反対の手は hl=1)。main: 武器を持つ腕 (rh がその手、lh が反対の手)。wl=1 で左手が斧の柄 (右手から LX + gx) を握る"""
     LX = -14; FOOT = (13, 10)                                                             # 足首からつま先 / かかとまでの長さ
     def __init__(self, M, weapon='axe', axes=((1, 0, 0), (0, -1, 0)), pulse=('crown', 'heart'), hang=None, main='right', tips=None):
         """tips: 腕ごとの手の位置 (回す前の座標)。なければ武器の原点とその左右対称"""
@@ -170,7 +170,7 @@ class Lord:
         B = ry(v['yaw'] * a) @ rx(-v['lean'] * a) @ rz(v['roll'] * a); Rc = ry(v['yaw']) @ rx(-v['lean']) @ rz(v['roll']); O = self.bp + pos; Oc = O + B @ (self.cp - self.bp); w = lambda p: Oc + Rc @ (np.asarray(p, float) - self.cp)
         out['body'] = (B, pos, None); out['chest'] = (B.T @ Rc, None, None); [out.__setitem__(b, (I3, None, np.ones(3) * v[k])) for b, k in zip(self.pulse, ('cr', 'ht'))]
         axe, rh, lh, rp, lp = [f(t) for f in c.hands]; X = Rc @ axe * (1 - v['wf']) + axe * v['wf']; u_, _, vt = np.linalg.svd(X); X = u_ @ vt; hands = {}
-        g = w(rh) * (1 - v['hw']) + np.asarray(rh) * v['hw']; hands[self.main] = g; free = w(lh); hands[self.off] = free * (1 - v['wl']) + (g + X @ (c.grip(t) if getattr(c, 'grip', None) else np.array(self.A.weapons[self.w][1], float) * (self.LX + v['gx']))) * v['wl']; self.dbg = dict(hand=g, X=X)
+        g = w(rh) * (1 - v['hw']) + np.asarray(rh) * v['hw']; hands[self.main] = g; hl = v.get('hl', 0); free = w(lh) * (1 - hl) + np.asarray(lh) * hl; hands[self.off] = free * (1 - v['wl']) + (g + X @ (c.grip(t) if getattr(c, 'grip', None) else np.array(self.A.weapons[self.w][1], float) * (self.LX + v['gx']))) * v['wl']; self.dbg = dict(hand=g, X=X)
         for n, q in self.arm.items():
             sh = w(q['sh']); P = Rc @ np.asarray(rp if n == self.main else lp, float); el, short = ik(sh, hands[n], q['L1'], q['L2'], P)
             if short > self.short: self.short = short; self.at = (c.name, round(t, 2), n)
