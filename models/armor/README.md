@@ -4,13 +4,15 @@
 |---|---|---|
 | 緑王 `verdant_king` | 225・389・179・154 = 947 | [verdant_king/README.md](verdant_king/README.md) |
 | 陽鉄の熾火 `sun_ember` | 60・83・56・32 = 231 | [sun_ember/README.md](sun_ember/README.md) |
+| 大晶の霊廟 `great_crystal` | 80・56・52・34 = 222 | [great_crystal/README.md](great_crystal/README.md) |
 
 ![緑王](verdant_king/preview/set.png)
 ![陽鉄の熾火](sun_ember/preview/set.png)
+![大晶の霊廟](great_crystal/preview/set.png)
 
 ## 作り直し
 
-`S` はシリーズの名前 (`verdant_king` / `sun_ember`)。
+`S` はシリーズの名前 (`verdant_king` / `sun_ember` / `great_crystal`)。
 
 ```
 python3 build_S.py [helmet chestplate leggings boots set]

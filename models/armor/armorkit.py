@@ -261,8 +261,8 @@ def player(M):
 class Series:
     """name: ファイル名の頭, fns: 部位を作る関数 (helmet, chestplate, leggings, boots), floating(t): 浮く部分の動き, L: その一巡の秒数, java: 同じ動きの Java の式 (export_java.py)。
     PIECES は、visible.py が見つけた見えない部品 (hidden.json) を外して作る関数"""
-    def __init__(self, name, title, fns, floating, L=6., java=None, uv=128, setuv=256, keep=()):
-        self.name, self.title, self.floating, self.L, self.java, self.uv, self.setuv, self.keep, self.player = name, title, floating, L, java or {}, uv, setuv, keep, player
+    def __init__(self, name, title, fns, floating, L=6., java=None, uv=128, setuv=256, keep=(), follow=None):
+        self.name, self.title, self.floating, self.L, self.java, self.uv, self.setuv, self.keep, self.player = name, title, floating, L, java or {}, uv, setuv, keep, player; self.follow = follow      # follow(右脚, 左脚の角度): 脚の振りに合わせて傾く布など {ボーン: x の角度}
         f = f'{HERE}/hidden.json'; self.HIDDEN = json.load(open(f)).get(name, {}) if os.path.exists(f) else {}; self.PIECES = {f.__name__: self.piece(f.__name__, f) for f in fns}; self.O = f'{HERE}/{name}'
     def piece(self, name, fn):
         def g(M):
@@ -277,7 +277,7 @@ class Series:
     def walk(self, M, T=.8):
         """着せた見本だけに入れる、歩く動き"""
         def f(t):
-            s = math.sin(2 * math.pi * t / T); R = lambda x: (rot((x, 0, 0)), None, None); return {**{k: v for k, v in self.floating(t).items() if k in M.bones and k in self.keep}, **dict(right_arm=R(-38 * s), left_arm=R(38 * s), right_leg=R(42 * s), left_leg=R(-42 * s), head=R(0))}
+            s = math.sin(2 * math.pi * t / T); R = lambda x: (rot((x, 0, 0)), None, None); return {**{k: v for k, v in self.floating(t).items() if k in M.bones and k in self.keep}, **dict(right_arm=R(-38 * s), left_arm=R(38 * s), right_leg=R(42 * s), left_leg=R(-42 * s), head=R(0)), **({k: R(a) for k, a in self.follow(42 * s, -42 * s).items()} if self.follow else {})}
         return [bake(Rig(M), 'walk', T, True, f, M.uid, tol=(1.5, .1, .02))[0]]
     def main(self):
         for n in sys.argv[1:] or [*self.PIECES, 'set']:
