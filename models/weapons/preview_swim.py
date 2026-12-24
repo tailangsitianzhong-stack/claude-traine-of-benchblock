@@ -6,11 +6,11 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from movekit import HERE; from sword_on_rig import sword_on_rig
 from swimkit import Q, OFF
 n, rig, W, OUT = sys.argv[1:5]; os.makedirs(W, exist_ok=True); os.makedirs(OUT, exist_ok=True); whip = sys.argv[5] if len(sys.argv) > 5 else None
-GRIP = dict(thunder_sword=-5.8, sun_greatsword=-4.3, umbral_scythe=0, poseidon_trident=-1.9, verdant_whip=5.6, prism_hammer=2.1, sand_king=-5.7)[n]; NAME = dict(thunder_sword='雷晶の剣', sun_greatsword='陽鉄の大剣', umbral_scythe='冥晶の大鎌', poseidon_trident='ポセイドンの三叉槍', verdant_whip='翠冠の茨鞭', prism_hammer='虹晶の大槌', sand_king='砂王の双剣')[n]
+GRIP = dict(thunder_sword=-5.8, sun_greatsword=-4.3, umbral_scythe=0, poseidon_trident=-1.9, verdant_whip=5.6, prism_hammer=2.1, sand_king=-5.7, mist_longbow=4.1)[n]; NAME = dict(thunder_sword='雷晶の剣', sun_greatsword='陽鉄の大剣', umbral_scythe='冥晶の大鎌', poseidon_trident='ポセイドンの三叉槍', verdant_whip='翠冠の茨鞭', prism_hammer='虹晶の大槌', sand_king='砂王の双剣', mist_longbow='霧の長弓')[n]
 GONE = dict(umbral_scythe=dict(whirl_throw=(.36, 9), throw_wait=(0, 9), catch=(0, .12)), prism_hammer=dict(throw=(.36, 9), throw_wait=(0, 9), catch=(0, .12)), poseidon_trident=dict(throw=(.40, 9), catch=(0, .15)), sand_king=dict(throw=(.30, 9), throw_wait=(0, 9), catch=(0, .10))).get(n, {})
 from build_swim_moves import LINK, HIT
 A = {a['name']: a for a in json.load(open(rig))['animations']}; swim = [a for a in A if a.startswith('swim_')]; V = W + '/vis.bbmodel'
-DUAL = n == 'sand_king'; sword_on_rig(rig, f'{HERE}/{n}_sun/{n}_sun.bbmodel' if DUAL else f'{HERE}/{n}/{n}.bbmodel', V, GRIP, whip, {a: [a, 0] for a in swim} if whip else None, DUAL or n in ('umbral_scythe', 'prism_hammer'), f'{HERE}/{n}_wind/{n}_wind.bbmodel' if DUAL else None)
+BOW = n == 'mist_longbow'; STG = json.load(open(f'{HERE}/{n}_moves/src/bow_stage.json')) if BOW else {}; DUAL = n == 'sand_king'; sword_on_rig(rig, f'{HERE}/{n}_sun/{n}_sun.bbmodel' if DUAL else f'{HERE}/{n}/{n}.bbmodel', V, GRIP, whip, {a: [a, 0] for a in swim} if whip else None, DUAL or BOW or n in ('umbral_scythe', 'prism_hammer'), f'{HERE}/{n}_wind/{n}_wind.bbmodel' if DUAL else None, [f'{HERE}/{n}/{n}_pull_{k}.bbmodel' for k in range(6)] if BOW else None)
 d = json.load(open(V)); G = {g['name']: g['uuid'] for g in d['groups']}; an = next(a for a in d['animations'] if a['name'] == 'swim_idle'); L = an['length']; N = 24
 for b, s in (('right_leg', 1), ('left_leg', -1)): an['animators'][G[b]] = dict(name=b, type='bone', keyframes=[dict(channel='rotation', data_points=[dict(x=str(s * 16 * math.sin(2 * math.pi * 3 * i / N)), y='0', z='0')], uuid=f'00000000-0000-4000-8000-{i:06d}{s + 1:06d}', time=L * i / N, color=-1, interpolation='linear') for i in range(N + 1)])
 d['animations'] = [a for a in d['animations'] if not a['name'].endswith('_fp')]; json.dump(d, open(V, 'w'))
@@ -21,7 +21,7 @@ def shoot(a, t):
     k = (a, round(t, 4))
     if k in FR: return k
     FR[k] = i = len(FR); g = GONE.get(a.removeprefix('swim_')); off = bool(whip) or g and g[0] - 1e-6 <= t < g[1] - 1e-6
-    for v, (p, l, z) in enumerate(cams(a)): J.append(dict(pos=f(p), look=f(l), up=up, fov=z, w=w, h=h, bg=BG, anim=a, time=min(t, A[a]['length'] - 1e-4), out=f'{i}_{v}.png', **(dict(hide='sw_') if off else {})))
+    for v, (p, l, z) in enumerate(cams(a)): J.append(dict(pos=f(p), look=f(l), up=up, fov=z, w=w, h=h, bg=BG, anim=a, time=min(t, A[a]['length'] - 1e-4), out=f'{i}_{v}.png', **(dict(hide='sw_') if off else {}), **(dict(pick=f"sw{(lambda L: L[min(len(L) - 1, round(t * 60))])(STG[a.removeprefix('swim_')])}_") if BOW else {})))
     return k
 seq = []                                                                                            # (動き, 秒, 書く言葉, 1/100 秒)
 def play(a, step, cs, note, rep=1):

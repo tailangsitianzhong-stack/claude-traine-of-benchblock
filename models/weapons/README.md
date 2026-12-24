@@ -13,13 +13,16 @@
 | `prism_hammer` 虹晶の大槌 (名前は仮。128×128) | 289 |
 | `sand_king_sun` 砂王の双剣・右手 (金の太陽の剣。128×128) | 158 |
 | `sand_king_wind` 砂王の双剣・左手 (石の翼の剣。128×128) | 162 |
+| `mist_longbow` 霧の長弓・矢なし (128×128) | 159 |
+| `mist_longbow_pull_0`〜`5` 同じ弓を引いた形・矢つき (テクスチャは `mist_longbow.png` を共用) | 各 177 |
+| `mist_longbow_aura` 弓に重ねる霧の輪 (64×64) | 33 |
 | `sun_greatsword_flame_1`〜`3` 大剣に重ねる伸びる炎の刃 | 各 8 |
 
 - 置き場所: `assets/delversrealm/models/item/<名前>.json` と `assets/delversrealm/textures/item/<名前>.png`。別に、このモデルを指すアイテム定義 `assets/delversrealm/items/<名前>.json` が要る
 - `.json` の中のテクスチャの参照先は `delversrealm:item/<名前>`。置き場所を変えるときはここも直す
 - 結晶の部品には `light_emission` を付けてある (暗い所でも明るく見える)。不要なら 0 にする
 - 作り直し: `python3 build_<名前>.py` のあと、必ず `node ../../tools/blockbench/finish_item.cjs <名前>/<名前>.bbmodel` (Blockbench 本体で保存と書き出しをし、開き直して部品のずれを照合する)
-- 確認画像と検査: `python3 preview.py <名前> <作業フォルダ>` (大鎌・大槌・双剣は最後に `wide` を付ける)
+- 確認画像と検査: `python3 preview.py <名前> <作業フォルダ>` (大鎌・大槌・双剣・長弓は最後に `wide` を付ける)
 - 持ち方の確認: `node ../../tools/blockbench/display_shots.cjs <bbmodel> <出力の頭>`
 - 部品は1つの軸だけで回す。回転の順序が違う環境でもずれない
 
@@ -40,6 +43,13 @@
 - 右手に1つ持つだけで両手に描くには、ゲーム側で左手の描画 (`display_context` を左手にして同じアイテムを描く) を足す
 - 作り直し: `python3 build_sand_king_swords.py [名前]` のあと2つとも `finish_item.cjs`
 
+## 霧の長弓 (`mist_longbow/`)
+
+- モデルは8つ、テクスチャは2枚 (`mist_longbow.png` と `mist_longbow_aura.png`)
+- 切り替えは `items/mist_longbow.json` (アイテム定義。`assets/delversrealm/items/` へ置く)。右クリックで引いている間は、使っている秒数で `pull_0`〜`5` に変わる。技で引く時は `custom_model_data` の floats の 1 つ目に 1〜6 を入れる。持ち物欄・地面・額縁・棚では霧の輪も重なる
+- 手に持っている時の霧の輪は、動く演出モデル `mist_longbow_moves/mist_aura` を使う (アイテム側では描かない)
+- 作り直し: `python3 build_mist_longbow.py` のあと8つとも `finish_item.cjs`
+
 ## 伸びる炎の刃 (`sun_greatsword_flame/`)
 
 - 大剣のモデルは変えず、炎だけのモデルを重ねて描く。持ち方の値を合わせてあるので、そのまま重ねれば位置が合う
@@ -58,3 +68,4 @@
 - `poseidon_trident_moves/`: ポセイドンの三叉槍の動き14本 (突き・投げ・受け止め・突進) と演出用モデル4つ。使い方は中の `README.md`
 - `prism_hammer_moves/`: 虹晶の大槌の動き18本 (横殴り・叩きつけ・ブーメラン・溜めてバット振り) と演出用モデル5つ。使い方は中の `README.md`。飛んでいく物まで写す引いた確認画像は `preview_wide.py`、重ねる演出の置き方は `overlay.py`
 - `sand_king_moves/`: 砂王の双剣の動き36本 (左右交互の斬り・背後への回り込み・乱れ斬り・砂煙・刃を投げて戻す) と演出用モデル7つ。使い方は中の `README.md`。**ひな形に左手用の `weapon_left` ボーンを足してある**。双剣用の道具は `dualkit.py`
+- `mist_longbow_moves/`: 霧の長弓の動き27本 (弓で払う・引き絞って撃つ・矢の雨・後ろ跳び撃ち・鈍足の霧の矢) と演出用モデル7つ。使い方は中の `README.md`。**ひな形に弦の位置を表す `bow_string` ボーンを足してある**。弓用の道具は `bowkit.py`

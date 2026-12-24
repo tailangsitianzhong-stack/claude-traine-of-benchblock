@@ -167,3 +167,20 @@ class SwimDual(Swim):
             A, _ = armR(S, x, sx); o += [A, x - S - A @ [sx, -9, 0]]
         return T, *o, HR
     def pose(self, s, legs=True): T, A, p, L, q, HR = self.solve(s); o = super().pose(s, legs); o['weapon_left'] = ((T @ L).T @ s['WL'], None, None); return o
+
+class SwimBow(Swim):
+    """弓。左手 (lh) は、弦をつまんでいる間 (g) は弦の位置に合わせる。弦の引き (pull) は立ち姿と同じ"""
+    def state(self, h, b, rho, **k): return dict(super().state(h, b, rho, **k), pull=0.)
+    def read(self, name, t): r = super().read(name, t); n, p = self.M.extra[name]; return dict(r, g=float(n(t)[0]), pull=float(p(t)[0]), sep=0.)
+    def across(self, name, t, o): return dict(super().across(name, t, o), pull=self.read(name, t)['pull'])
+    def solve(self, s):
+        from bowkit import REST
+        T = self.torso(s); HR = self.Rbody(s).T @ Rz(-s['hz'] - .5 * s['tz']) @ Rx(s['hx']); hc = np.array([0, 24., 0]) + HR @ [0, 4, 0]; lo, hi = self.reach; g = s['g']; d = T.T @ -s['W'][:, 2]; off = T.T @ s['W'] @ (REST + [0, s['pull'], 0]); r0 = self.M.PINCH
+        left = lambda x: g * (x + off) + (1 - g) * s['lh']
+        def res(x): q = armR(SR, x, -1, False); l = left(x); c = armR(SL, l, 1, False); return np.array([*(x - s['h']) * .25, 2 * (q - min(hi, max(lo, q))), 2 * g * (c - min(r0 + 2.2, max(r0 - 2.4, c))), .9 * max(0, 6.6 - headgap(SR, x, hc)), .9 * g * max(0, 5.4 - headgap(SL, l, hc)), .9 * max(0, self.clear - headgap(x - d * self.blade[0], x + d * self.blade[1], hc))])
+        x = np.array(s['h'], float)
+        for _ in range(16):
+            r = res(x); J = np.stack([(res(x + e) - r) / 1e-3 for e in np.eye(3) * 1e-3], 1); st = np.linalg.solve(J.T @ J + 2e-3 * np.eye(3), -J.T @ r); m = float(np.linalg.norm(st)); x = x + st * min(1, 2.5 / max(1e-6, m))
+            if m < 1e-3: break
+        A, _ = armR(SR, x, -1); l = left(x); L, c = armR(SL, l, 1); return T, A, x - SR - A @ [-1, -9, 0], L, -L[:, 1] * ((min(r0 + 2.4, max(r0 - 2.4, c)) - r0) * g), HR
+    def pose(self, s, legs=True): o = super().pose(s, legs); o['bow_string'] = (None, np.array([0, s['pull'], 0]), None); return o

@@ -4,7 +4,7 @@ import json, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from movekit import HERE; from overlay import jobs_for; from sword_on_rig import sword_on_rig; from bbgen import rot
-rig, wp, grip, W, OUT = sys.argv[1:6]; CF = json.load(open(sys.argv[6])); sword_on_rig(rig, wp, W + '/wide.bbmodel', float(grip), CF.get('fx'), CF.get('fx_anims'), CF.get('flip', False), CF.get('left')); A = {a['name']: a for a in json.load(open(rig))['animations']}; F = ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', 17); w, h = 640, 400; GONE = CF.get('gone', {}); FX = {}; by = {}; S = {}
+rig, wp, grip, W, OUT = sys.argv[1:6]; CF = json.load(open(sys.argv[6])); sword_on_rig(rig, wp, W + '/wide.bbmodel', float(grip), CF.get('fx'), CF.get('fx_anims'), CF.get('flip', False), CF.get('left'), CF.get('stages')); STG = json.load(open(CF['stage'])) if 'stage' in CF else {}; A = {a['name']: a for a in json.load(open(rig))['animations']}; F = ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', 17); w, h = 640, 400; GONE = CF.get('gone', {}); FX = {}; by = {}; S = {}
 back = lambda p, sh: (rot((0, -(sh[3] if len(sh) > 3 else 0), 0)).T @ (np.array(p, float) - sh[:3])).tolist()                # 体を動かす代わりにカメラを逆に動かす
 def grid(v):
     im = Image.new('RGB', (w, h), (38, 43, 54)); d = ImageDraw.Draw(im); p = np.array(v['pos'], float); f = np.array(v['look']) - p; f /= np.linalg.norm(f); r = np.cross(f, [0, 1, 0]); r /= np.linalg.norm(r); up = np.cross(r, f); k = h / 2 / np.tan(np.radians(v['fov'] / 2))
@@ -20,7 +20,7 @@ for g, c in CF['wide'].items():
     for si, (n, *ov) in enumerate(c['seq']):
         LN = ov[1] if len(ov) > 1 else A[n]['length']; ov = ov[0] if ov else CF.get('over', {}).get(n, []); N = round(LN * 60)
         for i in range(N):
-            t = i / 60; ta = t % A[n]['length']; b = f'w_{g}_{si}_{i}'; off = n in GONE and GONE[n][0] - 1e-6 <= t < GONE[n][1] - 1e-6; sh = next((q for s0, q in reversed(c.get('move', [])) if T0 + t >= s0 - 1e-6), [0, 0, 0]); by.setdefault('BODY', []).append(dict(v, pos=back(v['pos'], sh), look=back(v['look'], sh), anim=n, time=ta, bg='none', out=b + '.png', **(dict(hide='sw_') if off else dict(hide='fx_') if n not in CF.get('fx_anims', {}) else {}))); L = [b + '.png']
+            t = i / 60; ta = t % A[n]['length']; b = f'w_{g}_{si}_{i}'; off = n in GONE and GONE[n][0] - 1e-6 <= t < GONE[n][1] - 1e-6; sh = next((q for s0, q in reversed(c.get('move', [])) if T0 + t >= s0 - 1e-6), [0, 0, 0]); by.setdefault('BODY', []).append(dict(v, pos=back(v['pos'], sh), look=back(v['look'], sh), anim=n, time=ta, bg='none', out=b + '.png', **(dict(pick=f'sw{STG[n][round(ta * 60)]}_') if n in STG else {}), **(dict(hide='sw_') if off else dict(hide='fx_') if n not in CF.get('fx_anims', {}) else {}))); L = [b + '.png']
             for k, e in enumerate(ov + c.get('fx', [])):
                 a = dict(loop='once', length=99) if e['model'] == 'VIS' else FX.setdefault((e['model'], e['anim']), {x['name']: x for x in json.load(open(e['model']))['animations']}[e['anim']] if (e['model'], e['anim']) not in FX else None); j = jobs_for(e, a, v, t if k < len(ov) else T0 + t, n, 5)
                 if j: by.setdefault(e['model'], []).append(dict(j, out=f'{b}_{k}.png')); L.append((f'{b}_{k}.png', e.get('flip')))

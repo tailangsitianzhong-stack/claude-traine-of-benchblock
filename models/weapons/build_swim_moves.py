@@ -32,6 +32,12 @@ def sand():
     for n in ('slash1', 'slash2', 'slash3', 'slash4'): Z.move(n, .07, .12, dive=.2, legs=.4)
     Z.move('vanish', .09, dive=.2, bend=.35); Z.move('backstab', 0, .2, dive=.2, bend=.35); Z.move('flurry', .095, .3, dive=.2, bend=.35, legs=.4); Z.move('sandstorm', .16, .3, along=lambda t: ease(.08, .26, t) * (1 - ease(.46, .64, t)))
     Z.move('throw', .17, dive=.3); Z.move('throw_wait', kick=2); Z.move('catch', 0, .24); return Z
+def bow():
+    M = load('build_mist_moves').M; Z = SwimBow(M, dict(h=(-7.4, -4.6, -7.4), b=(-150, 8), rho=0, lh=(7, -2.5, 8.5), ty=-8), two=False, blade=(11, 16), clear=6)                  # 弓を体の横から後ろへ寝かせ、左手は体に添える
+    Z.idle(lambda p: dict(tx=2 * S(p), pitch=1.5 * S(p, 1, 1), spin=5 * S(p), h=np.array([0, .4 * S(p), 0]), lh=np.array([.5 * S(p, 1, 2), 0, .7 * S(p)])))
+    for n in ('swipe1', 'swipe2'): Z.move(n, .09, .16, dive=.2, legs=.4)
+    A = dict(dive=.15, bend=.2, legs=.35, twist=.7, rear=0, cap=180);          # 弓は立てて持つのが普通なので、上向きの補正は掛けない
+    Z.move('draw', .19, **A); Z.move('draw_hold', kick=2, **A); Z.move('shoot', 0, .3, **A); Z.move('rain', .19, .5, **A); Z.move('backstep', .13, .3, lunge=1, rise=0, **A); Z.move('mist_shot', .17, .35, **A); return Z
 def whip():
     B = load('build_whip_moves'); M = B.M; Z = Swim(M, dict(h=(-6.5, -7, -3), b=(-165, -6), rho=0, lh=(6, -2, -9), ty=-10), two=False, blade=(1, 5)); Z.rope = B; wave = lambda t: [(f, -172 + 24 * math.sin(2 * math.pi * (t / 2.4 - 1.1 * f)) * min(1, f * 3), -6 + 9 * math.sin(2 * math.pi * (t / 2.4 - 1.1 * f) + 1.2) * min(1, f * 3)) for f in np.linspace(0, 1, 11)]; LIE = wave(0)
     Z.idle(lambda p: dict(tx=2 * S(p), pitch=1.5 * S(p, 1, 1), spin=5 * S(p), h=np.array([0, .4 * S(p), 0]), lh=np.array([.5 * S(p, 1, 2), .4 * S(p), 0])))
@@ -48,12 +54,14 @@ def whip():
             p = p + d * l; pts.append(p); D.append(d); prev = d
         return X, np.array(pts), D
     B.Rope.points = points; return Z
-ALL = dict(verdant_whip=whip, thunder_sword=thunder, sun_greatsword=sun, umbral_scythe=umbral, poseidon_trident=trident, prism_hammer=hammer, sand_king=sand)
-LINK = dict(sand_king=['idle idle', 'idle slash1 slash2 slash3 slash4 idle', 'idle vanish backstab idle', 'idle flurry idle', 'idle sandstorm idle', 'idle throw throw_wait throw_wait catch idle'],
+ALL = dict(verdant_whip=whip, thunder_sword=thunder, sun_greatsword=sun, umbral_scythe=umbral, poseidon_trident=trident, prism_hammer=hammer, sand_king=sand, mist_longbow=bow)
+LINK = dict(mist_longbow=['idle idle', 'idle swipe1 idle', 'idle swipe2 idle', 'idle draw draw_hold draw_hold shoot idle', 'idle rain idle', 'idle backstep idle', 'idle mist_shot idle'],
+            sand_king=['idle idle', 'idle slash1 slash2 slash3 slash4 idle', 'idle vanish backstab idle', 'idle flurry idle', 'idle sandstorm idle', 'idle throw throw_wait throw_wait catch idle'],
             thunder_sword=['idle idle', 'idle slash idle', 'idle dash_out dash_slash dash_return idle', 'idle surge blink1 blink2 blink1 idle', 'idle flurry idle'], sun_greatsword=['idle idle', 'idle swing1 swing2 idle', 'idle slam idle', 'idle ignite idle', 'idle charge charge_loop charge_loop sun_break idle', 'idle fissure idle'],
     umbral_scythe=['idle idle', 'idle reap reap_back idle', 'idle whirl_start whirl whirl whirl_throw throw_wait throw_wait catch idle', 'idle charge charge_loop charge_loop great_reap idle'], poseidon_trident=['idle idle', 'idle thrust idle', 'idle throw idle', 'idle catch idle', 'idle dash_start dash_loop dash_loop dash_end idle'],
     prism_hammer=['idle idle', 'idle sweep idle', 'idle slam idle', 'idle throw throw_wait throw_wait catch idle', 'idle charge charge_loop charge_loop charge_swing idle'], verdant_whip=['idle idle', 'idle lash idle', 'idle sweep idle', 'idle flurry idle', 'idle slam idle'])
-HIT = dict(sand_king=dict(slash1=[.12], slash2=[.12], slash3=[.12], slash4=[.12], backstab=[.12], flurry=[.10, .22, .335, .55, 1.14], sandstorm=[.36], throw=[.30], catch=[.10]),
+HIT = dict(mist_longbow=dict(swipe1=[.16], swipe2=[.16], draw=[1.0], rain=[.65], backstep=[.43], mist_shot=[.71]),
+           sand_king=dict(slash1=[.12], slash2=[.12], slash3=[.12], slash4=[.12], backstab=[.12], flurry=[.10, .22, .335, .55, 1.14], sandstorm=[.36], throw=[.30], catch=[.10]),
            thunder_sword=dict(slash=[.15], dash_slash=[.10], surge=[.30], blink1=[.14], blink2=[.14], flurry=[.20, .32, .44, .56, .68, .98]), sun_greatsword=dict(swing1=[.40], swing2=[.40], slam=[.55], ignite=[.40], sun_break=[.30], fissure=[.62, .78]), umbral_scythe=dict(reap=[.25], reap_back=[.25], whirl_throw=[.36], catch=[.12], great_reap=[.25]),
     poseidon_trident=dict(thrust=[.20], throw=[.40], catch=[.15], dash_end=[.10]), prism_hammer=dict(sweep=[.40], slam=[.60], throw=[.36], catch=[.12], charge_swing=[.24]), verdant_whip=dict(lash=[.35], sweep=[.32], flurry=[.26, .42, .60, .75, 1.14], slam=[.50]))
 if __name__ == '__main__':
@@ -63,6 +71,7 @@ if __name__ == '__main__':
     else: Z.M.save(sys.argv[2])
     print('検査')
     for a in Z.names: Z.check(a)
+    if hasattr(Z.M, 'pinch'): print('弦と左手の離れ', *(f'{a} {Z.M.pinch(a)}' for a in Z.names))
     print('つながり (0 ならぴったり続く)'); D = lambda a, b: max(float(np.abs(Z.M.world('swim_' + a, Z.M.len[a])[k][i] - Z.M.world('swim_' + b, 0)[k][i]).max()) for k in Z.M.src.bones if not (k.endswith('_leg') and b in ('idle', 'throw_wait')) for i in (0, 1))
     for c in LINK[n]: q = c.split(); print('  ', c.replace(' ', ' → '), *(round(D(a, b), 3) for a, b in zip(q, q[1:])))
     if hasattr(Z, 'rope'):
