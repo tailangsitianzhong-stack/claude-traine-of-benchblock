@@ -33,9 +33,9 @@ def visible(M, views=VIEWS, poses=POSES):
         for y, p in views: n = idmap(X, holes, y, p)[0]; best = np.maximum(best, n); tot += n
     return {c['name']: (float(a), float(t) / len(views) / len(poses)) for c, a, t in zip(cs, best, tot)}
 if __name__ == '__main__':
-    """使い方: python3 visible.py  (hidden.json を作り直す。どの姿・どの角度でも、見える広さがテクスチャの1ドット (0.25) に満たない部品)"""
-    import sys, concurrent.futures as F; import build_verdant_king as K
+    """使い方: python3 visible.py <シリーズ>  (hidden.json を作り直す。どの姿・どの角度でも、見える広さがテクスチャの1ドット (0.25) に満たない部品)"""
+    import sys, concurrent.futures as F; K, ARGS = pick()
     def one(p):
         K.HIDDEN.clear(); M = Armor('t', 512, 512, 2); K.player(M); s = len(M.cubes); K.PIECES[p](M); v = visible(M); return p, len(M.cubes) - s, sorted(c['name'] for c in M.cubes[s:] if v[c['name']][0] < .25)
     with F.ProcessPoolExecutor(4) as E: R = list(E.map(one, K.PIECES))
-    json.dump({p: h for p, n, h in R}, open(f'{HERE}/hidden.json', 'w'), ensure_ascii=False, indent=0); [print(p, n, '→', n - len(h), h) for p, n, h in R]
+    f = f'{HERE}/hidden.json'; D = json.load(open(f)); D[K.name] = {p: h for p, n, h in R if h}; json.dump(D, open(f, 'w'), ensure_ascii=False, indent=0); [print(p, n, '→', n - len(h), h) for p, n, h in R]

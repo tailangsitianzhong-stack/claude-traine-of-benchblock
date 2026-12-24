@@ -1,7 +1,5 @@
 """緑王の防具4点と、全部着せた見本。使い方: python3 build_verdant_king.py [helmet chestplate leggings boots set ...]"""
 from armorkit import *
-sin = lambda d: math.sin(math.radians(d)); cos = lambda d: math.cos(math.radians(d)); V = lambda *a: np.array(a, float)
-polar = lambda a, r, y=0., rz=None: V(sin(a) * r, y, -cos(a) * (r if rz is None else rz))
 
 def helmet(M):
     H = 'head'; C = M.C; s = len(M.cubes)
@@ -136,40 +134,16 @@ def boots(M):
     swirl.holes = True
     for n, sx, y in (('right', 1, .06), ('left', -1, .14)): b = f'{n}_swirl'; M.bone(b, f'{n}_leg', (2.0 * sx, y, -1)); M.put(b, b, V(2.0 * sx - 6.5, y - .03, -7.5), V(2.0 * sx + 6.5, y + .03, 5.5), swirl)
 
-def player(M):
-    """着せて見せるための簡単な体"""
-    sk = [(150, 110, 88), (196, 150, 122), (226, 184, 154)]; cl = [(52, 56, 66), (74, 80, 92), (98, 104, 118)]; p = lambda cs: lambda q: ramp(cs, 1 + side(q) * .5 + (rnd(q.i // 2, q.j // 2, q.n) - .5) * .35)
-    def face(q):
-        if q.face == 'up' or q.face == 'south' or q.j < q.h * .25: return ramp([(44, 32, 28), (66, 48, 40), (88, 66, 52)], 1 + (rnd(q.i // 2, q.j, q.n) - .5))
-        x, y = int(q.i * 8 / q.w), int(q.j * 8 / q.h); return (245, 245, 240) if q.face == 'north' and y == 4 and x in (1, 6) else (46, 110, 84) if q.face == 'north' and y == 4 and x in (2, 5) else p(sk)(q)
-    M.C('head', 'pl_head', (-4, 24, -4), (4, 32, 4), face); M.C('body', 'pl_body', (-4, 12, -2), (4, 24, 2), p(cl))
-    for n, x in (('right', 4), ('left', -8)): M.C(n + '_arm', f'pl_{n}_arm', (x, 12, -2), (x + 4, 24, 2), p(sk))
-    for n, x in (('right', -.1), ('left', -3.9)): M.C(n + '_leg', f'pl_{n}_leg', (x, 0, -2), (x + 4, 12, 2), p(cl))
-HIDDEN = json.load(open(f'{HERE}/hidden.json')) if os.path.exists(f'{HERE}/hidden.json') else {}                       # visible.py が見つけた、どこからも見えない部品
-def piece(name, fn):
-    def g(M):
-        s, old, M.names = len(M.cubes), M.names, set(); fn(M); prune(M, s, HIDDEN.get(name, ()))
-        for c in M.cubes[s:]:
-            while c['name'] in old: c['name'] += '_'
-            old.add(c['name'])
-        M.names = old
-    return g
-PIECES = {f.__name__: piece(f.__name__, f) for f in (helmet, chestplate, leggings, boots)}; L = 6.
+L = 6.
 def floating(t):
     w = lambda k, ph=0: math.sin(2 * math.pi * (k * t / L + ph)); up = lambda v: np.array([0, v, 0.])
     return dict(halo=(rot((3 * w(1), 14 * w(1, .1), 3 * w(1, .25))), up(.35 * w(2)), None), halo_gem=(rot((0, 360 * t / L, 0)), up(.4 * w(2, .3)), None), crown=(rot((2 * w(1, .5), -12 * w(1), 2 * w(1, .75))), up(.55 * w(2, .15)), None), crown_gem=(rot((0, -360 * t / L, 0)), up(.7 * w(2, .45)), None),
         core=(None, None, np.ones(3) * (1 + .07 * w(4))), float_low=(rot((0, 360 * t / L, 0)), up(.45 * w(2)), None), float_back=(rot((0, 10 * w(1), 0)), up(.5 * w(2, .4)), None), right_knee=(None, np.array([0, .22 * w(2, .2), -.15 * w(1)]), None), left_knee=(None, np.array([0, .22 * w(2, .7), -.15 * w(1)]), None),
         right_halo=(rot((3 * w(1), 5 * w(1), 0)), up(.4 * w(2, .1)), None), left_halo=(rot((3 * w(1, .5), -5 * w(1), 0)), up(.4 * w(2, .6)), None), right_swirl=(rot((0, -720 * t / L, 0)), None, None), left_swirl=(rot((0, 720 * t / L, 0)), None, None))
-def anims(M):
-    f = lambda t: {k: v for k, v in floating(t).items() if k in M.bones}; return [bake(Rig(M), 'float', L, True, f, M.uid, tol=(1, .04, .01))[0]]
-def walk(M):
-    """着せた見本だけに入れる、歩く動き"""
-    T = .8
-    def f(t):
-        s = math.sin(2 * math.pi * t / T); R = lambda x, z=0: (rot((x, 0, z)), None, None); o = {k: v for k, v in floating(t).items() if k in M.bones and 'swirl' not in k and 'gem' not in k and 'float' not in k and 'knee' not in k and 'halo' not in k and 'crown' not in k}
-        return dict(right_arm=R(-38 * s, 0), left_arm=R(38 * s, 0), right_leg=R(42 * s), left_leg=R(-42 * s), head=(rot((0, 0, 0)), None, None))
-    return [bake(Rig(M), 'walk', T, True, f, M.uid, tol=(1.5, .1, .02))[0]]
-if __name__ == '__main__':
-    for n in sys.argv[1:] or [*PIECES, 'set']:
-        if n == 'set': M = Armor('verdant_king_set', 256, 256, 2); player(M); [f(M) for f in PIECES.values()] and None; M.finish(f'{HERE}/verdant_king/preview', anims(M) + walk(M))
-        else: M = Armor('verdant_king_' + n, 128, 128, 2); PIECES[n](M); M.finish(f'{HERE}/verdant_king/{n}', anims(M))
+# 同じ動きの Java の式
+JAVA = dict(helmet=[('halo', 'head', dict(xRot='-rad(3 * w(s, 1, 0))', yRot='-rad(14 * w(s, 1, .1F))', zRot='rad(3 * w(s, 1, .25F))', y='-.35F * w(s, 2, 0)')), ('halo_gem', 'head', dict(yRot='-rad(60 * s)', y='-.4F * w(s, 2, .3F)')), ('crown', 'head', dict(xRot='-rad(2 * w(s, 1, .5F))', yRot='rad(12 * w(s, 1, 0))', zRot='rad(2 * w(s, 1, .75F))', y='-.55F * w(s, 2, .15F)')), ('crown_gem', 'head', dict(yRot='rad(60 * s)', y='-.7F * w(s, 2, .45F)'))],
+    chestplate=[('core', 'body', dict(scale='1 + .07F * w(s, 4, 0)')), ('float_low', 'body', dict(yRot='-rad(60 * s)', y='-.45F * w(s, 2, 0)')), ('float_back', 'body', dict(yRot='-rad(10 * w(s, 1, 0))', y='-.5F * w(s, 2, .4F)'))],
+    leggings=[(f'{n}_knee', f'{n}_leg', dict(y=f'-.22F * w(s, 2, {p}F)', z='-.15F * w(s, 1, 0)')) for n, p in (('right', '.2'), ('left', '.7'))],
+    boots=[x for n, p, q, g in (('right', '0', '.1F', '-'), ('left', '.5F', '.6F', '')) for x in ((f'{n}_halo', f'{n}_leg', dict(xRot=f'-rad(3 * w(s, 1, {p}))', yRot=f'{g}rad(5 * w(s, 1, 0))', y=f'-.4F * w(s, 2, {q})')), (f'{n}_swirl', f'{n}_leg', dict(yRot=('' if g else '-') + 'rad(120 * s)')))])
+K = Series('verdant_king', '緑王シリーズ', (helmet, chestplate, leggings, boots), floating, L, JAVA, keep=('core',))
+if __name__ == '__main__': K.main()

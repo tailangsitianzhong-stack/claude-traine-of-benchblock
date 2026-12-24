@@ -1,7 +1,7 @@
 """防具の検査: 面のちらつき (同じ向き・同じ平面で重なる見える面)、体の中に隠れきった部品、頭・腕・脚の外側にはみ出していないか。
-使い方: python3 check_armor.py <部位 ...> (既定は4点と着用見本)。輪や葉の透明な所は、塗ったテクスチャを見て除く"""
+使い方: python3 check_armor.py <シリーズ> <部位 ...> (既定は4点と着用見本)。輪や葉の透明な所は、塗ったテクスチャを見て除く"""
 import sys, itertools, numpy as np
-from armorkit import *; import build_verdant_king as K
+from armorkit import *; K, ARGS = pick()
 class Skin:
     """面の上の点が塗られているか (透明でないか) を、塗ったテクスチャで調べる"""
     def __init__(self, M): M.pack(); self.M, self.A = M, np.array(M.paint())[..., 3] > 0
@@ -42,8 +42,8 @@ def flicker(X, skin, eps=.006, area=.12):
                 if o > area / 4: out.append((round(o, 2), X[a[0]][0]['name'], X[b[0]][0]['name']))
     return sorted(out, reverse=True)
 if __name__ == '__main__':
-    for n in sys.argv[1:] or [*K.PIECES, 'set']:
+    for n in ARGS or [*K.PIECES, 'set']:
         M = Armor('t', 256, 256, 2)
-        if n == 'set': K.player(M); [f(M) for f in K.PIECES.values()]
+        if n == 'set': K.all(M)
         else: K.PIECES[n](M)
         B = Rig(M); cs = [c for b in B.B for c in B.kids[b]]; X = [(c, np.array(x[1]), np.asarray(x[2])) for c, x in zip(cs, B.boxes(B.world({})))]; f = flicker(X, Skin(M)); print(n, '部品', len(X), 'ちらつき', len(f)); [print('   ', *x) for x in f[:40]]

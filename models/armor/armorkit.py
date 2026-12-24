@@ -117,7 +117,10 @@ class Armor(Model):
         super().__init__(name, uv, 2 * D, uvh=uvh); self.fine = 2 * D; self.base = D; self.bone('root', None, (0, 0, 0)); self.T = {}; self.names = set()
         for b, o in BONES.items(): self.bone(b, 'root', o)
         self.bone('hat', 'head', BONES['head'])
+    snap = False                                                      # True: 箱の大きさをドットの目 (0.5) にそろえる。端数があると、隣の面の色がドット1列ぶんはみ出す
     def C(self, b, name, *a, **k):
+        if self.snap:
+            p, q = np.array(a[0], float), np.array(a[1], float); m, d = (p + q) / 2, q - p; d = np.where(d < .4, d, np.maximum(.5, np.round(d * 2 + 1e-6) / 2)); a = ((m - d / 2).tolist(), (m + d / 2).tolist(), *a[2:])
         while name in self.names: name += '_'
         self.names.add(name)
         if 'inflate' not in k: k['inflate'] = round((len(self.cubes) % 4) * .02, 3)              # 隣どうしの面が同じ平面に来てちらつかないように、大きさをわずかに変える
@@ -243,3 +246,43 @@ class Armor(Model):
         lost = {c['bone'] for c in self.cubes} - set(self.bones); assert not lost, ('ボーンがない', lost)
         os.makedirs(folder, exist_ok=True); self.save(folder, anims); f = f'{folder}/{self.name}.bbmodel'; d = json.load(open(f)); d['outliner'] = d['outliner'][0]['children']; json.dump(d, open(f, 'w'), ensure_ascii=False)
         P = np.concatenate([[x[1] - np.abs(x[2]).sum(0), x[1] + np.abs(x[2]).sum(0)] for x in Rig(self).boxes(Rig(self).world({}))]); print(self.name, '部品', len(self.cubes), '範囲', P.min(0).round(1), P.max(0).round(1))
+# ---- 防具シリーズ (4点) に共通の仕組み
+sin = lambda d: math.sin(math.radians(d)); cos = lambda d: math.cos(math.radians(d)); V = lambda *a: np.array(a, float)
+polar = lambda a, r, y=0., rz=None: V(sin(a) * r, y, -cos(a) * (r if rz is None else rz))
+def player(M):
+    """着せて見せるための簡単な体"""
+    sk = [(150, 110, 88), (196, 150, 122), (226, 184, 154)]; cl = [(52, 56, 66), (74, 80, 92), (98, 104, 118)]; p = lambda cs: lambda q: ramp(cs, 1 + side(q) * .5 + (rnd(q.i // 2, q.j // 2, q.n) - .5) * .35)
+    def face(q):
+        if q.face == 'up' or q.face == 'south' or q.j < q.h * .25: return ramp([(44, 32, 28), (66, 48, 40), (88, 66, 52)], 1 + (rnd(q.i // 2, q.j, q.n) - .5))
+        x, y = int(q.i * 8 / q.w), int(q.j * 8 / q.h); return (245, 245, 240) if q.face == 'north' and y == 4 and x in (1, 6) else (46, 110, 84) if q.face == 'north' and y == 4 and x in (2, 5) else p(sk)(q)
+    M.C('head', 'pl_head', (-4, 24, -4), (4, 32, 4), face); M.C('body', 'pl_body', (-4, 12, -2), (4, 24, 2), p(cl))
+    for n, x in (('right', 4), ('left', -8)): M.C(n + '_arm', f'pl_{n}_arm', (x, 12, -2), (x + 4, 24, 2), p(sk))
+    for n, x in (('right', -.1), ('left', -3.9)): M.C(n + '_leg', f'pl_{n}_leg', (x, 0, -2), (x + 4, 12, 2), p(cl))
+class Series:
+    """name: ファイル名の頭, fns: 部位を作る関数 (helmet, chestplate, leggings, boots), floating(t): 浮く部分の動き, L: その一巡の秒数, java: 同じ動きの Java の式 (export_java.py)。
+    PIECES は、visible.py が見つけた見えない部品 (hidden.json) を外して作る関数"""
+    def __init__(self, name, title, fns, floating, L=6., java=None, uv=128, setuv=256, keep=()):
+        self.name, self.title, self.floating, self.L, self.java, self.uv, self.setuv, self.keep, self.player = name, title, floating, L, java or {}, uv, setuv, keep, player
+        f = f'{HERE}/hidden.json'; self.HIDDEN = json.load(open(f)).get(name, {}) if os.path.exists(f) else {}; self.PIECES = {f.__name__: self.piece(f.__name__, f) for f in fns}; self.O = f'{HERE}/{name}'
+    def piece(self, name, fn):
+        def g(M):
+            s, old, M.names = len(M.cubes), M.names, set(); fn(M); prune(M, s, self.HIDDEN.get(name, ()))
+            for c in M.cubes[s:]:
+                while c['name'] in old: c['name'] += '_'
+                old.add(c['name'])
+            M.names = old
+        return g
+    def all(self, M): player(M); [f(M) for f in self.PIECES.values()]
+    def anims(self, M): return [bake(Rig(M), 'float', self.L, True, lambda t: {k: v for k, v in self.floating(t).items() if k in M.bones}, M.uid, tol=(1, .04, .01))[0]]
+    def walk(self, M, T=.8):
+        """着せた見本だけに入れる、歩く動き"""
+        def f(t):
+            s = math.sin(2 * math.pi * t / T); R = lambda x: (rot((x, 0, 0)), None, None); return {**{k: v for k, v in self.floating(t).items() if k in M.bones and k in self.keep}, **dict(right_arm=R(-38 * s), left_arm=R(38 * s), right_leg=R(42 * s), left_leg=R(-42 * s), head=R(0))}
+        return [bake(Rig(M), 'walk', T, True, f, M.uid, tol=(1.5, .1, .02))[0]]
+    def main(self):
+        for n in sys.argv[1:] or [*self.PIECES, 'set']:
+            if n == 'set': M = Armor(self.name + '_set', self.setuv, self.setuv, 2); self.all(M); M.finish(f'{self.O}/preview', self.anims(M) + self.walk(M))
+            else: M = Armor(f'{self.name}_{n}', self.uv, self.uv, 2); self.PIECES[n](M); M.finish(f'{self.O}/{n}', self.anims(M))
+def pick():
+    """コマンドの最初の引数のシリーズ (build_<名前>.py) を読み、残りの引数を返す"""
+    import importlib; a = sys.argv[1:]; assert a and os.path.exists(f'{HERE}/build_{a[0]}.py'), 'シリーズの名前を最初に書く (例: verdant_king)'; return importlib.import_module('build_' + a[0]).K, a[1:]

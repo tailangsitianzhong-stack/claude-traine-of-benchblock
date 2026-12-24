@@ -1,5 +1,5 @@
 {
-"helmet": [],
+"verdant_king": {
 "chestplate": [
 "backth_0_t",
 "backth_4_t",
@@ -14,6 +14,7 @@
 "leggings": [
 "waistvine_3",
 "waistvine_3_l"
-],
-"boots": []
+]
+},
+"sun_ember": {}
 }
