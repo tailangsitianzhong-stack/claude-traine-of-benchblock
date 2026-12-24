@@ -4,7 +4,7 @@ import json, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from movekit import HERE; from overlay import jobs_for; from sword_on_rig import sword_on_rig; from bbgen import rot
-rig, wp, grip, W, OUT = sys.argv[1:6]; CF = json.load(open(sys.argv[6])); sword_on_rig(rig, wp, W + '/wide.bbmodel', float(grip), CF.get('fx'), CF.get('fx_anims'), CF.get('flip', False), CF.get('left'), CF.get('stages')); STG = json.load(open(CF['stage'])) if 'stage' in CF else {}; A = {a['name']: a for a in json.load(open(rig))['animations']}; F = ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', 17); w, h = 640, 400; GONE = CF.get('gone', {}); FX = {}; by = {}; S = {}
+rig, wp, grip, W, OUT = sys.argv[1:6]; CF = json.load(open(sys.argv[6])); sword_on_rig(rig, wp, W + '/wide.bbmodel', float(grip), CF.get('fx'), CF.get('fx_anims'), CF.get('flip', False), CF.get('left'), CF.get('stages'), CF.get('fx_bone', 'weapon')); STG = json.load(open(CF['stage'])) if 'stage' in CF else {}; A = {a['name']: a for a in json.load(open(rig))['animations']}; F = ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', 17); w, h = 640, 400; GONE = CF.get('gone', {}); FX = {}; by = {}; S = {}
 back = lambda p, sh: (rot((0, -(sh[3] if len(sh) > 3 else 0), 0)).T @ (np.array(p, float) - sh[:3])).tolist()                # 体を動かす代わりにカメラを逆に動かす
 def grid(v):
     im = Image.new('RGB', (w, h), (38, 43, 54)); d = ImageDraw.Draw(im); p = np.array(v['pos'], float); f = np.array(v['look']) - p; f /= np.linalg.norm(f); r = np.cross(f, [0, 1, 0]); r /= np.linalg.norm(r); up = np.cross(r, f); k = h / 2 / np.tan(np.radians(v['fov'] / 2))

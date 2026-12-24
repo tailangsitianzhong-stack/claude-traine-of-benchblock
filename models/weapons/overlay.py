@@ -1,5 +1,5 @@
 """確認画像で、置くだけの演出や飛んでいる武器を重ねて撮るためのカメラの計算 (物を動かす代わりに、カメラを逆に動かす)。
-置き方: pos + vel (まっすぐ) / boomerang {F 飛んでいる秒, a 出る所, b 戻る所, D 奥行き, W 横のふくらみ, H 途中で下がる高さ (省略可), turns 回る回数。tumble [出る時の仰角, 戻る時の仰角, 握りから回転の中心まで] を足すと縦回転 (上から前へ)} / track 位置の表 (json) を動きの名前で引く。az / el / roll: 演出の向き (0=前, +=左)、上下 (+=上)、前後の軸まわりの傾き, scale: 拡大率。until: 出してから消すまでの秒, since: この秒から写す, fp: 一人称での拡大率 (0 = 出さない), left: VIS で左手の武器 (weapon_left) を飛ばす"""
+置き方: pos + vel (まっすぐ) / boomerang {F 飛んでいる秒, a 出る所, b 戻る所, D 奥行き, W 横のふくらみ, H 途中で下がる高さ (省略可), turns 回る回数。tumble [出る時の仰角, 戻る時の仰角, 握りから回転の中心まで] を足すと縦回転 (上から前へ)} / track 位置の表 (json) を動きの名前で引く (4つ目の値があれば向き az)。az / el / roll: 演出の向き (0=前, +=左)、上下 (+=上)、前後の軸まわりの傾き, scale: 拡大率。until: 出してから消すまでの秒, since: この秒から写す, fp: 一人称での拡大率 (0 = 出さない), left: VIS で左手の武器 (weapon_left) を飛ばす"""
 import json, math
 import numpy as np
 from bbgen import rot
@@ -9,7 +9,7 @@ def fly(b, u):
     s = min(1, max(0, u / b['F'])); return np.array(b['a']) * (1 - s * s) + np.array(b['b']) * s * s + [-b['W'] * math.sin(2 * math.pi * s), -b.get('H', 0) * math.sin(math.pi * s), -b['D'] * math.sin(math.pi * s)], 360 * b['turns'] * s
 def place(e, u, t, name):
     if 'boomerang' in e: return fly(e['boomerang'], u)
-    if 'track' in e: T = TR.setdefault(e['track'], json.load(open(e['track']))) if e['track'] not in TR else TR[e['track']]; T = T[name]; return np.array(T[min(len(T) - 1, round(t * 60))]), None
+    if 'track' in e: T = TR.setdefault(e['track'], json.load(open(e['track']))) if e['track'] not in TR else TR[e['track']]; q = T[name]; q = q[min(len(q) - 1, round(t * 60))]; e.update(az=q[3]) if len(q) > 3 else 0; return np.array(q[:3]), None
     return np.array(e['pos'], float) + np.array(e.get('vel', [0, 0, 0])) * u, None
 def jobs_for(e, a, c, t, name, near=45):
     """e 演出, a その動き {loop, length}, c カメラ, t 秒 -> cam_shots の指定 (写らない時は None)"""

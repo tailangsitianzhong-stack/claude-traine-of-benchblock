@@ -18,13 +18,15 @@
 | `mist_longbow_aura` 弓に重ねる霧の輪 (64×64) | 33 |
 | `withered_king_axe` 枯王の大斧 (128×128) | 395 |
 | `withered_king_axe_aura` 大斧に重ねる浮く魂の火と粒 (32×32) | 19 |
+| `soulfire_staff` 魂火の杖 (128×128) | 208 |
+| `soulfire_staff_flame` 杖に重ねる炎・粒・泡・紫の渦 (64×64、8コマの動くテクスチャ) | 53 |
 | `sun_greatsword_flame_1`〜`3` 大剣に重ねる伸びる炎の刃 | 各 8 |
 
 - 置き場所: `assets/delversrealm/models/item/<名前>.json` と `assets/delversrealm/textures/item/<名前>.png`。別に、このモデルを指すアイテム定義 `assets/delversrealm/items/<名前>.json` が要る
 - `.json` の中のテクスチャの参照先は `delversrealm:item/<名前>`。置き場所を変えるときはここも直す
 - 結晶の部品には `light_emission` を付けてある (暗い所でも明るく見える)。不要なら 0 にする
 - 作り直し: `python3 build_<名前>.py` のあと、必ず `node ../../tools/blockbench/finish_item.cjs <名前>/<名前>.bbmodel` (Blockbench 本体で保存と書き出しをし、開き直して部品のずれを照合する)
-- 確認画像と検査: `python3 preview.py <名前> <作業フォルダ>` (大鎌・大槌・双剣・長弓・大斧は最後に `wide` を付ける)
+- 確認画像と検査: `python3 preview.py <名前> <作業フォルダ>` (大鎌・大槌・双剣・長弓・大斧・杖は最後に `wide` を付ける)
 - 持ち方の確認: `node ../../tools/blockbench/display_shots.cjs <bbmodel> <出力の頭>`
 - 部品は1つの軸だけで回す。回転の順序が違う環境でもずれない
 
@@ -58,6 +60,12 @@
 - `items/withered_king_axe.json` (アイテム定義。`assets/delversrealm/items/` へ置く) で、持ち物欄・地面・額縁・棚では浮く火と粒 `withered_king_axe_aura` も重なる。手に持っている時は、動く演出モデル `withered_king_axe_moves/king_aura` を使う (アイテム側では描かない)
 - 作り直し: `python3 build_withered_king_axe.py` のあと2つとも `finish_item.cjs`
 
+## 魂火の杖 (`soulfire_staff/`)
+
+- 手に持つ時は、頭を少し上へ向け、輪の口が上・灯籠が下になる (右手・左手とも)
+- `items/soulfire_staff.json` (アイテム定義。`assets/delversrealm/items/` へ置く) で、持ち物欄・地面・額縁・棚では長い炎と粒 `soulfire_staff_flame` も重なる。`.png.mcmeta` も必ず一緒に `textures/item/` へ置く。手に持っている時は、動く演出モデル `soulfire_staff_moves/soul_flame` を使う (アイテム側では描かない)
+- 作り直し: `python3 build_soulfire_staff.py` のあと2つとも `finish_item.cjs`
+
 ## 伸びる炎の刃 (`sun_greatsword_flame/`)
 
 - 大剣のモデルは変えず、炎だけのモデルを重ねて描く。持ち方の値を合わせてあるので、そのまま重ねれば位置が合う
@@ -78,3 +86,4 @@
 - `sand_king_moves/`: 砂王の双剣の動き36本 (左右交互の斬り・背後への回り込み・乱れ斬り・砂煙・刃を投げて戻す) と演出用モデル7つ。使い方は中の `README.md`。**ひな形に左手用の `weapon_left` ボーンを足してある**。双剣用の道具は `dualkit.py`
 - `mist_longbow_moves/`: 霧の長弓の動き27本 (弓で払う・引き絞って撃つ・矢の雨・後ろ跳び撃ち・鈍足の霧の矢) と演出用モデル7つ。使い方は中の `README.md`。**ひな形に弦の位置を表す `bow_string` ボーンを足してある**。弓用の道具は `bowkit.py`
 - `withered_king_axe_moves/`: 枯王の大斧 (両手持ち) の動き33本 (大振り・押している間の回転斬り・根で足止め・守り崩し・投げて戻す) と演出用モデル7つ。使い方は中の `README.md`
+- `soulfire_staff_moves/`: 魂火の杖の動き21本 (火の玉・火柱・回復・仲間の強化・大きな炎の輪) と演出用モデル8つ。使い方は中の `README.md`。**ひな形に、炎がいつも真上へ昇る `staff_flame` ボーンを足してある**。杖用の道具は `staffkit.py`
