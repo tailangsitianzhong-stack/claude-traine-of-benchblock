@@ -1,6 +1,6 @@
 // アニメーションを、決めた位置のカメラから連続で撮る。
 // 使い方: node cam_shots.cjs <model.bbmodel> <出力フォルダ> <指定.json>
-//   指定: [{ out, anim, time, w, h, fov, pos:[x,y,z], look:[x,y,z], only:[ボーン名...] (省略で全部), hide:'名前の頭' (その部品を隠す), pick:'sw3_' (sw0_, sw1_ … と番号の付いた部品のうち、これだけを写す), bg ('none' で透明), up:[x,y,z] カメラの上 (省略で真上) }]   環境変数 UNLIT=1 で陰影なし (光る演出用。半透明も正しく写る)
+//   指定: [{ out, anim, time, w, h, fov, pos:[x,y,z], look:[x,y,z], only:[ボーン名...] (省略で全部), hide:'名前の頭' (その部品を隠す。配列でもよい), pick:'sw3_' (sw0_, sw1_ … と番号の付いた部品のうち、これだけを写す), bg ('none' で透明), up:[x,y,z] カメラの上 (省略で真上) }]   環境変数 UNLIT=1 で陰影なし (光る演出用。半透明も正しく写る)
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'); const [model, dir, spec] = process.argv.slice(2);
 (async () => {
   const b = await chromium.connectOverCDP(`http://127.0.0.1:${process.env.BB_PORT || 9333}`), page = b.contexts()[0].pages()[0], jobs = JSON.parse(fs.readFileSync(spec));
@@ -11,7 +11,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       for (const j of jobs) {
         if (j.anim) { const a = Animation.all.find(a => a.name === j.anim); if (!a.selected) a.select(); Timeline.setTime(j.time); Animator.preview(); } else if (Animation.all.length) Animator.showDefaultPose();       // 動きの指定なし = 静止の形
         const under = c => { for (let p = c.parent; p && p.name; p = p.parent) if (j.only.includes(p.name)) return true; return false; }; const vis = new Map(); if (j.only) for (const c of Cube.all) { vis.set(c, c.mesh.visible); c.mesh.visible = under(c); }
-        if (j.hide) for (const c of Cube.all) if (c.name.startsWith(j.hide)) { if (!vis.has(c)) vis.set(c, c.mesh.visible); c.mesh.visible = false; }
+        if (j.hide) for (const c of Cube.all) if ([].concat(j.hide).some(h => c.name.startsWith(h))) { if (!vis.has(c)) vis.set(c, c.mesh.visible); c.mesh.visible = false; }
         if (j.pick) for (const c of Cube.all) if (/^sw\d+_/.test(c.name) && !c.name.startsWith(j.pick)) { if (!vis.has(c)) vis.set(c, c.mesh.visible); c.mesh.visible = false; }
         for (const c of Cube.all) c.mesh.renderOrder = c.name.startsWith('fx_') ? 5 : 0;       // 重ねた演出 (fx_) は、武器を描いた後に描く
         pv.resize(j.w, j.h); cam.fov = j.fov; cam.aspect = j.w / j.h; cam.near = .5; cam.updateProjectionMatrix(); pv.controls.target.set(...j.look); cam.position.set(...j.pos); cam.up.set(...(j.up || [0, 1, 0])); cam.lookAt(...j.look);

@@ -1,0 +1,919 @@
+{
+"fov": 48,
+"side": -14,
+"flip": true,
+"bg": {
+"f": "#2c3242",
+"s": "#2c3242",
+"p": "#6d7f98"
+},
+"fx": "withered_king_axe_moves/king_aura.bbmodel",
+"fx_all": true,
+"fx_anims": {
+"idle": [
+[
+0,
+"swirl",
+0,
+0.8
+]
+],
+"cleave1": [
+[
+0,
+"swirl",
+0,
+1
+]
+],
+"cleave2": [
+[
+0,
+"swirl",
+0,
+1
+]
+],
+"spin_start": [
+[
+0,
+"swirl",
+0,
+1
+]
+],
+"spin_loop": [
+[
+0,
+"swirl",
+0,
+1
+]
+],
+"spin_end": [
+[
+0,
+"swirl",
+0,
+1
+]
+],
+"throw": [
+[
+0,
+"swirl",
+0,
+1
+]
+],
+"throw_wait": [
+[
+0,
+"swirl",
+0,
+1
+]
+],
+"catch": [
+[
+0,
+"swirl",
+0,
+1
+]
+],
+"root_bind": [
+[
+0,
+"swirl",
+2.2,
+1
+],
+[
+0.2,
+"surge",
+0,
+1
+],
+[
+1.2,
+"swirl",
+0,
+1
+]
+],
+"guard_break": [
+[
+0,
+"swirl",
+2.1,
+1
+],
+[
+0.3,
+"surge",
+0,
+1
+],
+[
+1.3,
+"swirl",
+0,
+1
+]
+]
+},
+"combos": {
+"cleave_combo": [
+"cleave1",
+"cleave2"
+],
+"spin_attack": [
+"spin_start",
+"spin_loop",
+"spin_loop",
+"spin_end"
+],
+"throw_return": [
+"throw",
+"throw_wait",
+"catch"
+]
+},
+"gone": {
+"throw": [
+0.46,
+9
+],
+"throw_wait": [
+0,
+9
+],
+"catch": [
+0,
+0.14
+]
+},
+"over": {
+"cleave1": [
+{
+"model": "withered_king_axe_moves/king_cleave.bbmodel",
+"anim": "flash",
+"start": 0.46,
+"pos": [
+0,
+15,
+0
+],
+"roll": -20,
+"el": -10
+}
+],
+"cleave2": [
+{
+"model": "withered_king_axe_moves/king_cleave.bbmodel",
+"anim": "flash",
+"start": 0.42,
+"pos": [
+0,
+15,
+0
+],
+"flip": true,
+"roll": -3,
+"el": -5
+}
+],
+"spin_start": [
+{
+"model": "withered_king_axe_moves/king_spin.bbmodel",
+"anim": "start",
+"start": 0.24,
+"pos": [
+0,
+14,
+0
+]
+}
+],
+"spin_loop": [
+{
+"model": "withered_king_axe_moves/king_spin.bbmodel",
+"anim": "whirl",
+"start": 0,
+"pos": [
+0,
+14,
+0
+]
+}
+],
+"spin_end": [
+{
+"model": "withered_king_axe_moves/king_spin.bbmodel",
+"anim": "whirl",
+"start": 0,
+"pos": [
+0,
+14,
+0
+],
+"until": 0.16
+},
+{
+"model": "withered_king_axe_moves/king_spin.bbmodel",
+"anim": "fade",
+"start": 0.16,
+"pos": [
+0,
+14,
+0
+],
+"az": 90
+}
+],
+"root_bind": [
+{
+"model": "withered_king_axe_moves/root_run.bbmodel",
+"anim": "run",
+"start": 0.66,
+"pos": [
+0.8,
+0,
+-8
+]
+}
+],
+"guard_break": [
+{
+"model": "withered_king_axe_moves/guard_shatter.bbmodel",
+"anim": "burst",
+"start": 0.76,
+"pos": [
+-0.5,
+17,
+-37
+],
+"fp": 0.6
+}
+],
+"throw": [
+{
+"model": "withered_king_axe_moves/king_whirl.bbmodel",
+"anim": "fly",
+"start": 0.46,
+"until": 1.86,
+"boomerang": {
+"F": 1.88,
+"a": [
+0.9,
+28,
+-30.9
+],
+"b": [
+-3.3,
+35.7,
+-23.2
+],
+"D": 120,
+"W": 26,
+"H": 15,
+"turns": 6,
+"tumble": [
+39,
+53.5,
+15.4
+]
+}
+},
+{
+"model": "VIS",
+"start": 0.46,
+"until": 1.88,
+"boomerang": {
+"F": 1.88,
+"a": [
+0.9,
+28,
+-30.9
+],
+"b": [
+-3.3,
+35.7,
+-23.2
+],
+"D": 120,
+"W": 26,
+"H": 15,
+"turns": 6,
+"tumble": [
+39,
+53.5,
+15.4
+]
+}
+}
+],
+"throw_wait": [
+{
+"model": "withered_king_axe_moves/king_whirl.bbmodel",
+"anim": "fly",
+"start": -0.54,
+"until": 1.86,
+"boomerang": {
+"F": 1.88,
+"a": [
+0.9,
+28,
+-30.9
+],
+"b": [
+-3.3,
+35.7,
+-23.2
+],
+"D": 120,
+"W": 26,
+"H": 15,
+"turns": 6,
+"tumble": [
+39,
+53.5,
+15.4
+]
+}
+},
+{
+"model": "VIS",
+"start": -0.54,
+"until": 1.88,
+"boomerang": {
+"F": 1.88,
+"a": [
+0.9,
+28,
+-30.9
+],
+"b": [
+-3.3,
+35.7,
+-23.2
+],
+"D": 120,
+"W": 26,
+"H": 15,
+"turns": 6,
+"tumble": [
+39,
+53.5,
+15.4
+]
+}
+}
+],
+"catch": [
+{
+"model": "withered_king_axe_moves/king_whirl.bbmodel",
+"anim": "fly",
+"start": -1.74,
+"until": 1.86,
+"boomerang": {
+"F": 1.88,
+"a": [
+0.9,
+28,
+-30.9
+],
+"b": [
+-3.3,
+35.7,
+-23.2
+],
+"D": 120,
+"W": 26,
+"H": 15,
+"turns": 6,
+"tumble": [
+39,
+53.5,
+15.4
+]
+}
+},
+{
+"model": "VIS",
+"start": -1.74,
+"until": 1.88,
+"boomerang": {
+"F": 1.88,
+"a": [
+0.9,
+28,
+-30.9
+],
+"b": [
+-3.3,
+35.7,
+-23.2
+],
+"D": 120,
+"W": 26,
+"H": 15,
+"turns": 6,
+"tumble": [
+39,
+53.5,
+15.4
+]
+}
+},
+{
+"model": "withered_king_axe_moves/king_whirl.bbmodel",
+"anim": "fade",
+"start": 0.12,
+"pos": [
+-3.3,
+35.7,
+-23.2
+],
+"fp": 0
+}
+]
+},
+"keys": [
+[
+"idle",
+[
+0,
+26
+]
+],
+[
+"cleave1",
+[
+10,
+25,
+31,
+34,
+40
+]
+],
+[
+"cleave2",
+[
+20,
+29,
+33,
+37
+]
+],
+[
+"spin_start",
+[
+15,
+30
+]
+],
+[
+"spin_loop",
+[
+10,
+20,
+29
+]
+],
+[
+"spin_end",
+[
+21,
+36,
+44
+]
+],
+[
+"root_bind",
+[
+32,
+40,
+48
+]
+],
+[
+"guard_break",
+[
+28,
+37,
+46,
+50,
+56,
+62
+]
+],
+[
+"throw",
+[
+23,
+28,
+34
+]
+],
+[
+"throw_wait",
+[
+24
+]
+],
+[
+"catch",
+[
+5,
+9,
+18,
+26
+]
+]
+],
+"hits": [
+[
+"cleave1",
+31
+],
+[
+"cleave2",
+29
+],
+[
+"root_bind",
+40,
+"石突が床に着く瞬間"
+],
+[
+"guard_break",
+46,
+"守りに食い込む"
+],
+[
+"guard_break",
+56,
+"押し切る"
+],
+[
+"throw",
+28,
+"手から離れた直後"
+],
+[
+"catch",
+9,
+"手に戻った直後"
+]
+],
+"wide": {
+"cleave_wide": {
+"view": {
+"pos": [
+-105,
+135,
+-105
+],
+"look": [
+0,
+10,
+-18
+],
+"fov": 33
+},
+"seq": [
+[
+"cleave1"
+],
+[
+"cleave2"
+],
+[
+"idle",
+[],
+0.2
+]
+],
+"stills": [
+0.38,
+0.5,
+0.56,
+1.6,
+1.68,
+1.76
+],
+"fx": [
+{
+"model": "../abyss_kingdom/abyss_soldier/abyss_soldier.bbmodel",
+"anim": "idle",
+"start": 0,
+"pos": [
+-2,
+0,
+-44
+],
+"az": 180
+}
+]
+},
+"spin_wide": {
+"view": {
+"pos": [
+-110,
+110,
+-130
+],
+"look": [
+0,
+12,
+0
+],
+"fov": 36
+},
+"seq": [
+[
+"spin_start"
+],
+[
+"spin_loop"
+],
+[
+"spin_loop"
+],
+[
+"spin_end"
+],
+[
+"idle",
+[],
+0.2
+]
+],
+"stills": [
+0.35,
+0.5,
+0.75,
+1.0,
+1.9,
+2.3
+],
+"fx": [
+{
+"model": "../abyss_kingdom/abyss_soldier/abyss_soldier.bbmodel",
+"anim": "idle",
+"start": 0,
+"pos": [
+0,
+0,
+-46
+],
+"az": 180
+},
+{
+"model": "../abyss_kingdom/abyss_soldier/abyss_soldier.bbmodel",
+"anim": "idle",
+"start": 0,
+"pos": [
+45,
+0,
+14
+],
+"az": -72
+},
+{
+"model": "../abyss_kingdom/abyss_soldier/abyss_soldier.bbmodel",
+"anim": "idle",
+"start": 0,
+"pos": [
+-45,
+0,
+14
+],
+"az": 72
+}
+]
+},
+"root_wide": {
+"view": {
+"pos": [
+-150,
+80,
+40
+],
+"look": [
+0,
+12,
+-52
+],
+"fov": 36
+},
+"seq": [
+[
+"root_bind"
+],
+[
+"idle",
+[],
+1.8
+]
+],
+"stills": [
+0.5,
+0.7,
+0.8,
+0.98,
+1.6,
+2.95
+],
+"fx": [
+{
+"model": "../abyss_kingdom/abyss_soldier/abyss_soldier.bbmodel",
+"anim": "idle",
+"start": 0,
+"pos": [
+0.8,
+0,
+-88
+],
+"az": 180
+},
+{
+"model": "withered_king_axe_moves/king_roots.bbmodel",
+"anim": "grow",
+"start": 0.92,
+"pos": [
+0.8,
+0,
+-88
+]
+},
+{
+"model": "withered_king_axe_moves/king_roots.bbmodel",
+"anim": "hold",
+"start": 1.37,
+"pos": [
+0.8,
+0,
+-88
+],
+"until": 1.4
+},
+{
+"model": "withered_king_axe_moves/king_roots.bbmodel",
+"anim": "crumble",
+"start": 2.77,
+"pos": [
+0.8,
+0,
+-88
+]
+}
+]
+},
+"guard_wide": {
+"view": {
+"pos": [
+125,
+62,
+38
+],
+"look": [
+0,
+16,
+-30
+],
+"fov": 34
+},
+"seq": [
+[
+"guard_break",
+[
+{
+"model": "../abyss_kingdom/abyss_soldier/abyss_soldier.bbmodel",
+"anim": "idle",
+"start": 0,
+"pos": [
+-8,
+0,
+-50
+],
+"az": 180
+},
+{
+"model": "withered_king_axe_moves/guard_shatter.bbmodel",
+"anim": "burst",
+"start": 0.76,
+"pos": [
+-0.5,
+17,
+-37
+],
+"fp": 0.6
+}
+]
+],
+[
+"idle",
+[
+{
+"model": "../abyss_kingdom/abyss_soldier/abyss_soldier.bbmodel",
+"anim": "idle",
+"start": 0,
+"pos": [
+-8,
+0,
+-50
+],
+"az": 180
+}
+],
+0.2
+]
+],
+"stills": [
+0.6,
+0.77,
+0.88,
+0.95,
+1.05,
+1.2
+]
+},
+"throw_wide": {
+"view": {
+"pos": [
+-190,
+150,
+60
+],
+"look": [
+0,
+10,
+-72
+],
+"fov": 36
+},
+"seq": [
+[
+"throw"
+],
+[
+"throw_wait"
+],
+[
+"catch"
+],
+[
+"idle",
+[],
+0.2
+]
+],
+"stills": [
+0.4,
+0.6,
+0.95,
+1.4,
+1.95,
+2.6
+],
+"fx": [
+{
+"model": "../abyss_kingdom/abyss_soldier/abyss_soldier.bbmodel",
+"anim": "idle",
+"start": 0,
+"pos": [
+-25,
+0,
+-92
+],
+"az": 180
+},
+{
+"model": "../abyss_kingdom/abyss_soldier/abyss_soldier.bbmodel",
+"anim": "idle",
+"start": 0,
+"pos": [
+0,
+0,
+-150
+],
+"az": 180
+},
+{
+"model": "../abyss_kingdom/abyss_soldier/abyss_soldier.bbmodel",
+"anim": "idle",
+"start": 0,
+"pos": [
+25,
+0,
+-110
+],
+"az": 180
+}
+]
+}
+}
+}

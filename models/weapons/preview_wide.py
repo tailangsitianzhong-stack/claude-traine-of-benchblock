@@ -20,7 +20,7 @@ for g, c in CF['wide'].items():
     for si, (n, *ov) in enumerate(c['seq']):
         LN = ov[1] if len(ov) > 1 else A[n]['length']; ov = ov[0] if ov else CF.get('over', {}).get(n, []); N = round(LN * 60)
         for i in range(N):
-            t = i / 60; ta = t % A[n]['length']; b = f'w_{g}_{si}_{i}'; off = n in GONE and GONE[n][0] - 1e-6 <= t < GONE[n][1] - 1e-6; sh = next((q for s0, q in reversed(c.get('move', [])) if T0 + t >= s0 - 1e-6), [0, 0, 0]); by.setdefault('BODY', []).append(dict(v, pos=back(v['pos'], sh), look=back(v['look'], sh), anim=n, time=ta, bg='none', out=b + '.png', **(dict(pick=f'sw{STG[n][round(ta * 60)]}_') if n in STG else {}), **(dict(hide='sw_') if off else dict(hide='fx_') if n not in CF.get('fx_anims', {}) else {}))); L = [b + '.png']
+            t = i / 60; ta = t % A[n]['length']; b = f'w_{g}_{si}_{i}'; off = n in GONE and GONE[n][0] - 1e-6 <= t < GONE[n][1] - 1e-6; sh = next((q for s0, q in reversed(c.get('move', [])) if T0 + t >= s0 - 1e-6), [0, 0, 0]); by.setdefault('BODY', []).append(dict(v, pos=back(v['pos'], sh), look=back(v['look'], sh), anim=n, time=ta, bg='none', out=b + '.png', **(dict(pick=f'sw{STG[n][round(ta * 60)]}_') if n in STG else {}), **(dict(hide=['sw_', 'fx_'] if CF.get('fx_all') else 'sw_') if off else dict(hide='fx_') if n not in CF.get('fx_anims', {}) else {}))); L = [b + '.png']
             for k, e in enumerate(ov + c.get('fx', [])):
                 a = dict(loop='once', length=99) if e['model'] == 'VIS' else FX.setdefault((e['model'], e['anim']), {x['name']: x for x in json.load(open(e['model']))['animations']}[e['anim']] if (e['model'], e['anim']) not in FX else None); j = jobs_for(e, a, v, t if k < len(ov) else T0 + t, n, 5)
                 if j: by.setdefault(e['model'], []).append(dict(j, out=f'{b}_{k}.png')); L.append((f'{b}_{k}.png', e.get('flip')))
@@ -31,7 +31,7 @@ for f in os.listdir(W):
 def run(items, port):
     for k, (m, L) in enumerate(items): f = f'{W}/w{port}_{k}.json'; json.dump(sorted(L, key=lambda j: j.get('anim', '')), open(f, 'w')); subprocess.run(['node', HERE + '/../../tools/blockbench/cam_shots.cjs', W + '/wide.bbmodel' if m in ('BODY', 'VIS') else m, W, f], check=True, env=dict(os.environ, BB_PORT=port, UNLIT='' if m == 'BODY' else '1'))
 from concurrent.futures import ThreadPoolExecutor
-with ThreadPoolExecutor(2) as ex: [r.result() for r in [ex.submit(run, [x for x in by.items() if x[0] == 'BODY'], os.environ.get('BB_PORT', '9333')), ex.submit(run, [x for x in by.items() if x[0] != 'BODY'], os.environ.get('BB_PORT2', '9334'))]]
+with ThreadPoolExecutor(1 if os.environ.get('BB_PORT', '9333') == os.environ.get('BB_PORT2', '9334') else 2) as ex: [r.result() for r in [ex.submit(run, [x for x in by.items() if x[0] == 'BODY'], os.environ.get('BB_PORT', '9333')), ex.submit(run, [x for x in by.items() if x[0] != 'BODY'], os.environ.get('BB_PORT2', '9334'))]]
 for g, fr in S.items():
     base = grid(CF['wide'][g]['view'])
     def pic(x, note):

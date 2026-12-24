@@ -19,7 +19,7 @@ for n in N:
     for v in V:
         for i, t in enumerate(TS[n]):
             if n in FROM: JX.append(dict(job(n, v, i, t, False), **BG[v], **({} if t >= FROM[n] - 1e-6 else dict(hide='fx_'))))
-            else: J.append(dict(job(n, v, i, t, False), hide='sw_' if away(n, t) else '-' if CF.get('fx_all') else 'fx_', **(CF['bg'].get(v) and dict(bg=CF['bg'][v]) or {} if 'bg' in CF else {})))
+            else: J.append(dict(job(n, v, i, t, False), hide=(['sw_', 'fx_'] if CF.get('fx_all') else 'sw_') if away(n, t) else '-' if CF.get('fx_all') else 'fx_', **(CF['bg'].get(v) and dict(bg=CF['bg'][v]) or {} if 'bg' in CF else {})))
 for n in dict.fromkeys(m for c in FC for m in CF['combos'][c] if m not in FROM):
     for v in V: JX += [dict(job(n, v, i, t, True), **BG[v]) for i, t in enumerate(TS[n]) if i % 3 == 0]
 R = []; HALF = len(J) // 2 if not JX and 'BB_PORT2' in os.environ else 0                          # 演出つきが無ければ、2つの Blockbench で半分ずつ撮る

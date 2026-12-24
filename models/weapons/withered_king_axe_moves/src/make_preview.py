@@ -1,0 +1,22 @@
+"""確認画像の設定 (preview.json, preview_fx.json) を作る。models/weapons/ で python3 withered_king_axe_moves/src/make_preview.py"""
+import json, os
+H = os.path.dirname(os.path.abspath(__file__)); D = 'withered_king_axe_moves/'; fx = lambda m, a, t, p=(0, 0, 0), **k: dict(model=D + m + '.bbmodel', anim=a, start=round(t, 3), pos=list(p), **k)
+SP = (0, 14, 0); FLY = dict(F=1.88, a=[.9, 28, -30.9], b=[-3.3, 35.7, -23.2], D=120, W=26, H=15, turns=6, tumble=[39, 53.5, 15.4])
+air = lambda t: [dict(model=D + 'king_whirl.bbmodel', anim='fly', start=t, until=1.86, boomerang=FLY), dict(model='VIS', start=t, until=1.88, boomerang=FLY)]
+over = dict(cleave1=[fx('king_cleave', 'flash', .46, (0, 15, 0), roll=-20, el=-10)], cleave2=[fx('king_cleave', 'flash', .42, (0, 15, 0), flip=True, roll=-3, el=-5)],
+            spin_start=[fx('king_spin', 'start', .24, SP)], spin_loop=[fx('king_spin', 'whirl', 0, SP)], spin_end=[fx('king_spin', 'whirl', 0, SP, until=.16), fx('king_spin', 'fade', .16, SP, az=90)],
+            root_bind=[fx('root_run', 'run', .66, (.8, 0, -8))], guard_break=[fx('guard_shatter', 'burst', .76, (-.5, 17, -37), fp=.6)], throw=air(.46), throw_wait=air(-.54), catch=air(-1.74) + [fx('king_whirl', 'fade', .12, (-3.3, 35.7, -23.2), fp=0)])
+E1 = '../abyss_kingdom/abyss_soldier/abyss_soldier.bbmodel'; en = lambda m, x, z, az=180: fx('', 'idle', 0, (x, 0, z), az=az) | dict(model=m)
+w = lambda pos, look, fov, seq, st, **k: dict(view=dict(pos=pos, look=look, fov=fov), seq=seq, stills=st, **k); Z = (.8, 0, -88)
+C = dict(fov=48, side=-14, flip=True, bg=dict(f='#2c3242', s='#2c3242', p='#6d7f98'), fx=D + 'king_aura.bbmodel', fx_all=True,
+         fx_anims={n: [[0, 'swirl', 0, s]] for n, s in dict(idle=.8, cleave1=1, cleave2=1, spin_start=1, spin_loop=1, spin_end=1, throw=1, throw_wait=1, catch=1).items()} | dict(root_bind=[[0, 'swirl', 2.2, 1], [.2, 'surge', 0, 1], [1.2, 'swirl', 0, 1]], guard_break=[[0, 'swirl', 2.1, 1], [.3, 'surge', 0, 1], [1.3, 'swirl', 0, 1]]),
+         combos=dict(cleave_combo=['cleave1', 'cleave2'], spin_attack=['spin_start', 'spin_loop', 'spin_loop', 'spin_end'], throw_return=['throw', 'throw_wait', 'catch']), gone=dict(throw=[.46, 9], throw_wait=[0, 9], catch=[0, .14]), over=over,
+         keys=[['idle', [0, 26]], ['cleave1', [10, 25, 31, 34, 40]], ['cleave2', [20, 29, 33, 37]], ['spin_start', [15, 30]], ['spin_loop', [10, 20, 29]], ['spin_end', [21, 36, 44]], ['root_bind', [32, 40, 48]], ['guard_break', [28, 37, 46, 50, 56, 62]], ['throw', [23, 28, 34]], ['throw_wait', [24]], ['catch', [5, 9, 18, 26]]],
+         hits=[['cleave1', 31], ['cleave2', 29], ['root_bind', 40, '石突が床に着く瞬間'], ['guard_break', 46, '守りに食い込む'], ['guard_break', 56, '押し切る'], ['throw', 28, '手から離れた直後'], ['catch', 9, '手に戻った直後']],
+         wide=dict(cleave_wide=w([-105, 135, -105], [0, 10, -18], 33, [['cleave1'], ['cleave2'], ['idle', [], .2]], [.38, .5, .56, 1.6, 1.68, 1.76], fx=[en(E1, -2, -44)]),
+                   spin_wide=w([-110, 110, -130], [0, 12, 0], 36, [['spin_start'], ['spin_loop'], ['spin_loop'], ['spin_end'], ['idle', [], .2]], [.35, .5, .75, 1.0, 1.9, 2.3], fx=[en(E1, 0, -46), en(E1, 45, 14, -72), en(E1, -45, 14, 72)]),
+                   root_wide=w([-150, 80, 40], [0, 12, -52], 36, [['root_bind'], ['idle', [], 1.8]], [.5, .7, .8, .98, 1.6, 2.95], fx=[en(E1, .8, -88), fx('king_roots', 'grow', .92, Z), fx('king_roots', 'hold', 1.37, Z, until=1.4), fx('king_roots', 'crumble', 2.77, Z)]),
+                   guard_wide=w([125, 62, 38], [0, 16, -30], 34, [['guard_break', [en(E1, -8, -50)] + over['guard_break']], ['idle', [en(E1, -8, -50)], .2]], [.6, .77, .88, .95, 1.05, 1.2]),
+                   throw_wide=w([-190, 150, 60], [0, 10, -72], 36, [['throw'], ['throw_wait'], ['catch'], ['idle', [], .2]], [.4, .6, .95, 1.4, 1.95, 2.6], fx=[en(E1, -25, -92), en(E1, 0, -150), en(E1, 25, -110)])))
+json.dump(C, open(H + '/preview.json', 'w'), ensure_ascii=False, indent=0)
+json.dump({'king_aura': ('surge', 1.0, [46, 6, -14], [0, -2, -14], 34), 'king_cleave': ('flash', .44, [40, 70, -110], [0, 0, -14], 42), 'king_spin': ('whirl', .64, [50, 90, -90], [0, 0, 0], 46), 'root_run': ('run', .8, [80, 50, 20], [0, 4, -44], 50), 'king_roots': ('grow', .45, [40, 36, -60], [0, 9, 0], 40), 'king_roots:crumble': ('crumble', .7, [40, 36, -60], [0, 9, 0], 40), 'guard_shatter': ('burst', .62, [44, 22, 50], [0, 0, -8], 46), 'king_whirl': ('fly', .3, [70, 14, -20], [0, 0, 0], 42)}, open(H + '/preview_fx.json', 'w'))
