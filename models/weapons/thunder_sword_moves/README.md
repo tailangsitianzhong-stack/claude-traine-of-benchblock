@@ -1,6 +1,6 @@
 # 雷晶の剣: 動きと演出
 
-`rig_thunder_sword.bbmodel` (動き18本)、`thunder_trail` / `thunder_burst` / `thunder_arc` と、追加の技用の `thunder_aura` / `thunder_rush` / `thunder_flurry` (`.bbmodel` と `.png`)、`preview/` (確認画像)。すべて Blockbench 5.2.4 本体で保存したもの。ゲームの中では未確認。
+`rig_thunder_sword.bbmodel` (動き27本 (うち泳ぐ姿勢 9本))、`thunder_trail` / `thunder_burst` / `thunder_arc` と、追加の技用の `thunder_aura` / `thunder_rush` / `thunder_flurry` (`.bbmodel` と `.png`)、`preview/` (確認画像)。すべて Blockbench 5.2.4 本体で保存したもの。ゲームの中では未確認。
 
 ## 動き
 
@@ -99,6 +99,10 @@
 
 - 半透明は、先に描いた物が後ろに残るよう、明るい芯 → 光の順にボーンを並べてある。ボーンの順に描くこと
 - 部品の数: trail 25、burst 35、arc 39
+
+## 泳ぐ姿勢 (`swim_*`)
+
+全身の動き9本それぞれに、体が倒れた時用の動き `swim_<名前>` が入っている。長さと当たる瞬間は同じ。使い方・演出の位置・注意は [`../SWIM_MOVES.md`](../SWIM_MOVES.md)。確認画像は `preview/swim_all.gif` と `preview/swim_keyframes.png`。
 
 ## 作り直し
 

@@ -1,6 +1,6 @@
 # 虹晶の大槌: 動きと演出
 
-`rig_prism_hammer.bbmodel` (動き18本)、`hammer_sweep` / `hammer_quake` / `hammer_whirl` / `hammer_charge` / `hammer_shock` (`.bbmodel` と `.png`)、`preview/` (確認画像)。Blockbench 5.2.4 本体で保存し、開き直して部品と動きの位置を照合した (ずれ 0)。**ゲームの中では未確認**。依頼書は無いので、名前・長さ・当たる瞬間はこちらで決めた値。武器の名前も仮。
+`rig_prism_hammer.bbmodel` (動き27本 (うち泳ぐ姿勢 9本))、`hammer_sweep` / `hammer_quake` / `hammer_whirl` / `hammer_charge` / `hammer_shock` (`.bbmodel` と `.png`)、`preview/` (確認画像)。Blockbench 5.2.4 本体で保存し、開き直して部品と動きの位置を照合した (ずれ 0)。**ゲームの中では未確認**。依頼書は無いので、名前・長さ・当たる瞬間はこちらで決めた値。武器の名前も仮。
 
 ## 動き
 
@@ -74,6 +74,10 @@
 - 戻ってきた槌は水平、受け止めた瞬間の槌は柄が約 36 度起きている。切り替わりで少し跳ねる
 - 一人称の叩きつけでは、担ぎ上げで槌の頭が画面の上へ出る
 - 確認画像の演出は後から重ねたもの。体や武器の陰に入る所も手前に見えている
+
+## 泳ぐ姿勢 (`swim_*`)
+
+全身の動き9本それぞれに、体が倒れた時用の動き `swim_<名前>` が入っている。長さと当たる瞬間は同じ。使い方・演出の位置・注意は [`../SWIM_MOVES.md`](../SWIM_MOVES.md)。確認画像は `preview/swim_all.gif` と `preview/swim_keyframes.png`。
 
 ## 作り直し
 

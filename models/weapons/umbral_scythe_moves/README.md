@@ -1,6 +1,6 @@
 # 冥晶の大鎌: 動きと演出
 
-`rig_umbral_scythe.bbmodel` (動き22本)、`umbral_slash` / `umbral_arc` と、追加の技用の `umbral_whirl` / `umbral_gather` / `umbral_great` (`.bbmodel` と `.png`)、`preview/` (確認画像)。Blockbench 5.2.4 本体で保存し、開き直して部品と動きの位置を照合した (ずれは最大 0.0001)。ゲームの中では未確認。
+`rig_umbral_scythe.bbmodel` (動き33本 (うち泳ぐ姿勢 11本))、`umbral_slash` / `umbral_arc` と、追加の技用の `umbral_whirl` / `umbral_gather` / `umbral_great` (`.bbmodel` と `.png`)、`preview/` (確認画像)。Blockbench 5.2.4 本体で保存し、開き直して部品と動きの位置を照合した (ずれは最大 0.0001)。ゲームの中では未確認。
 
 ## 先に: 大鎌のモデルも差し替えてください
 
@@ -105,6 +105,10 @@
 - 一人称の引き (0.13〜0.2秒) は、大鎌がほとんど画面の外に出る。構え (`idle_fp`) では左手が画面の下に隠れて見えない
 - 斬撃は薄く水平なので、一人称で遠くへ飛ぶと細い線に見える
 - 確認画像の演出は後から重ねたもの。体や武器の陰に入る所も手前に見えている
+
+## 泳ぐ姿勢 (`swim_*`)
+
+全身の動き11本それぞれに、体が倒れた時用の動き `swim_<名前>` が入っている。長さと当たる瞬間は同じ。使い方・演出の位置・注意は [`../SWIM_MOVES.md`](../SWIM_MOVES.md)。確認画像は `preview/swim_all.gif` と `preview/swim_keyframes.png`。
 
 ## 作り直し
 

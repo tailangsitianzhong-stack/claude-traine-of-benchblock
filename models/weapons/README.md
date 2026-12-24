@@ -21,6 +21,8 @@
 - 持ち方の確認: `node ../../tools/blockbench/display_shots.cjs <bbmodel> <出力の頭>`
 - 部品は1つの軸だけで回す。回転の順序が違う環境でもずれない
 
+動きは `<名前>_moves/`。体が倒れて泳いでいる時用の動きは [`SWIM_MOVES.md`](SWIM_MOVES.md)。
+
 ## 翠冠の茨鞭 (`verdant_whip/`, `verdant_whip_hand/`)
 
 - 絵の S 字のまま手に持つと顔の前に大きく浮くので、手に持つときだけ別のモデルに切り替える。部品と塗りは同じで、節を並べる曲線だけが違う

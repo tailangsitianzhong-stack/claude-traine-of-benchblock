@@ -65,6 +65,10 @@ Blockbench 5.2.4 本体で保存し、開き直して部品と動きの位置を
 - 鞭の節・柄・王冠は体にめり込まない。柄の先の蔓と葉の飾りだけ、一瞬 (最大 2.6) 胴や脚に触れる
 - 構えている間、一人称で照準は隠れない。`sweep` と `flurry` では、鞭が照準の前を一瞬横切る
 
+## 泳ぐ姿勢 (`swim_*`)
+
+全身の動き5本それぞれに、体が倒れた時用の動き `swim_<名前>` が入っている。長さと当たる瞬間は同じ。使い方・演出の位置・注意は [`../SWIM_MOVES.md`](../SWIM_MOVES.md)。確認画像は `preview/swim_all.gif` と `preview/swim_keyframes.png`。
+
 ## 作り直し
 
 `models/weapons/` で `build_whip_moves.py 出力フォルダ` と `build_whip_fx.py 出力フォルダ` のあと、`tools/blockbench/finish_modded.cjs` で本体に通す。姿勢と鞭の形は `src/poses.py`。確認画像は `preview_moves.py` (握りの高さ 5.6、設定 `src/preview.json`) と `preview_fx.py` (`src/preview_fx.json`)。

@@ -36,7 +36,7 @@ CUR = {}
 def make(folder, tol=2.2):
     A = []
     for n in M.len:
-        a, CUR[n] = bake(RB, n, M.len[n], n.startswith('idle'), Rope(n).pose, B.uid, tol=(tol, .1, .03)); A.append(a)
+        a, CUR[n] = bake(RB, n, M.len[n], n.removeprefix('swim_').startswith('idle'), Rope(n).pose, B.uid, tol=(tol, .1, .03)); A.append(a)
     B.save(folder, A); os.replace(f'{folder}/verdant_whip_body_texture.png', f'{folder}/verdant_whip_body.png'); os.replace(f'{folder}/verdant_whip_body_glow.png', f'{folder}/verdant_whip_body_glow.png'); f = f'{folder}/verdant_whip_body.bbmodel'; d = json.load(open(f)); d['textures'][0]['name'] = 'verdant_whip_body.png'; json.dump(d, open(f, 'w'), ensure_ascii=False); M.save(folder + '/rig_verdant_whip.bbmodel')
 def baked(name, t):
     """焼き込んだキーから鞭の全部品の位置 (世界)"""

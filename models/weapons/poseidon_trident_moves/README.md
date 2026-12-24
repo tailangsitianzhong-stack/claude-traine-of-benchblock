@@ -1,6 +1,6 @@
 # ポセイドンの三叉槍: 動きと演出
 
-`rig_poseidon_trident.bbmodel` (動き14本)、`trident_pierce` / `trident_flight` / `trident_rush` / `trident_burst` (`.bbmodel` と `.png`)、`preview/` (確認画像)。Blockbench 5.2.4 本体で保存し、開き直して部品と動きの位置を照合した (ずれ 0)。**ゲームの中では未確認**。依頼書は無いので、名前・長さ・当たる瞬間はこちらで決めた値。
+`rig_poseidon_trident.bbmodel` (動き21本 (うち泳ぐ姿勢 7本))、`trident_pierce` / `trident_flight` / `trident_rush` / `trident_burst` (`.bbmodel` と `.png`)、`preview/` (確認画像)。Blockbench 5.2.4 本体で保存し、開き直して部品と動きの位置を照合した (ずれ 0)。**ゲームの中では未確認**。依頼書は無いので、名前・長さ・当たる瞬間はこちらで決めた値。
 
 ## 動き
 
@@ -58,6 +58,10 @@
 - 突きの伸び切りと突進の最後で、柄の後ろの端が胴に最大 4 ほど重なる。投げの担ぎ上げでは槍が頭に最大 2.6 触れる
 - 突きと受け止めの途中の一瞬、腕が肩から 3〜4 ずれる (腕に関節が無いため)
 - 確認画像の演出は後から重ねたもの。体や武器の陰に入る所も手前に見えている
+
+## 泳ぐ姿勢 (`swim_*`)
+
+全身の動き7本それぞれに、体が倒れた時用の動き `swim_<名前>` が入っている。長さと当たる瞬間は同じ。使い方・演出の位置・注意は [`../SWIM_MOVES.md`](../SWIM_MOVES.md)。確認画像は `preview/swim_all.gif` と `preview/swim_keyframes.png`。
 
 ## 作り直し
 

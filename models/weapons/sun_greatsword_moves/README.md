@@ -1,6 +1,6 @@
 # 陽鉄の大剣: 動きと演出
 
-`rig_sun_greatsword.bbmodel` (動き18本)、`sun_flame` / `sun_shockwave` / `sun_arc` と、追加の技用の `sun_gather` / `sun_giant` / `sun_fissure` (`.bbmodel` と `.png`)、`preview/` (確認画像)。すべて Blockbench 5.2.4 本体で保存し、開き直して位置が変わらないことを確かめたもの。ゲームの中では未確認。
+`rig_sun_greatsword.bbmodel` (動き27本 (うち泳ぐ姿勢 9本))、`sun_flame` / `sun_shockwave` / `sun_arc` と、追加の技用の `sun_gather` / `sun_giant` / `sun_fissure` (`.bbmodel` と `.png`)、`preview/` (確認画像)。すべて Blockbench 5.2.4 本体で保存し、開き直して位置が変わらないことを確かめたもの。ゲームの中では未確認。
 
 ## 先に: 大剣のモデルも差し替えてください
 
@@ -105,6 +105,10 @@
 - 振りかぶり (`slam` 0.47秒) と掲げ (`ignite` 0.52秒) で、腕と頭が最大 2.7 ほど重なる。横薙ぎでは柄頭が胴に最大 2.4 触れる
 - `slam` の着弾で切っ先が地面へ 1〜2 入る。炎の先は約 8 入る (衝撃波で隠れる)。`idle` でも炎の先端が 4〜6 地面に入る
 - 一人称の横薙ぎの引き (0.26〜0.33秒) は、剣がほとんど画面の外に出る
+
+## 泳ぐ姿勢 (`swim_*`)
+
+全身の動き9本それぞれに、体が倒れた時用の動き `swim_<名前>` が入っている。長さと当たる瞬間は同じ。使い方・演出の位置・注意は [`../SWIM_MOVES.md`](../SWIM_MOVES.md)。確認画像は `preview/swim_all.gif` と `preview/swim_keyframes.png`。
 
 ## 作り直し
 

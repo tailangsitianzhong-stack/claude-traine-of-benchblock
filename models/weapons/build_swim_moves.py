@@ -1,0 +1,69 @@
+"""全武器の、泳ぐ姿勢の動き (swim_*) を作る。使い方: python3 build_swim_moves.py 武器名 出力.bbmodel
+立ち姿の動きは各 build_*_moves.py のまま。長さと当たる瞬間は立ち姿と同じ。"""
+import contextlib, importlib, io, sys
+from swimkit import *
+S = lambda p, k=1, ph=0: math.sin(2 * math.pi * (k * p) + ph) - math.sin(ph)                       # 0 で始まり 0 で終わる揺れ
+def load(mod):
+    with contextlib.redirect_stdout(io.StringIO()): return importlib.import_module(mod)
+def thunder():
+    M = load('build_thunder_moves').M; Z = Swim(M, dict(h=(-6.5, -5.5, -8), b=(-170, -2), rho=0, lh=(7, -2.5, 8.5), ty=-8), two=False)
+    Z.idle(lambda p: dict(tx=2 * S(p), pitch=1.5 * S(p, 1, 1), spin=5 * S(p), h=np.array([0, .4 * S(p), 0]), lh=np.array([.5 * S(p, 1, 2), 0, .7 * S(p)])))
+    Z.move('slash', .085, .13); D = dict(lunge=1.6, dive=.12, bend=.3, legs=.35); Z.move('dash_out', .06, **D); Z.move('dash_slash', **D); Z.move('dash_return', 0, .07, **D); Z.move('surge', .17, .08); Z.move('blink1', .06, .1, dive=.2, bend=.35); Z.move('blink2', .06, .1, dive=.2, bend=.35); Z.move('flurry', .16, .2, rise=1, lunge=1); return Z
+def sun():
+    M = load('build_sun_moves').M; Z = Swim(M, dict(h=(-2.5, -8.5, -3.5), b=(-152, -10), rho=0, g=1, sep=-M.SEP, ty=-10), clear=9)
+    Z.idle(lambda p: dict(tx=2 * S(p), pitch=1.5 * S(p, 1, 1), spin=4 * S(p), h=np.array([0, 0, .5 * S(p)])))
+    Z.move('swing1', .26); Z.move('swing2', 0, .25); Z.move('slam', .32, .3); Z.move('ignite', .25, .22); Z.move('charge', .4, cap=46); Z.move('charge_loop', kick=1, cap=46); Z.move('sun_break', 0, .4, cap=46); Z.move('fissure', .3, .4); return Z
+def umbral():
+    M = load('build_umbral_moves').M; Z = Swim(M, dict(h=(-4, -8, -2), b=(-148, -8), rho=60, g=1, sep=-M.SEP, ty=-10))
+    Z.idle(lambda p: dict(tx=2 * S(p), pitch=1.5 * S(p, 1, 1), spin=4 * S(p), h=np.array([0, 0, .5 * S(p)])))
+    Z.move('reap', .14); Z.move('reap_back', 0, .22); Z.move('whirl_start', .2, along=lambda t: ease(.05, .3, t)); Z.move('whirl', along=lambda t: 1); Z.move('whirl_throw', along=lambda t: 1 - ease(.2, .34, t)); Z.move('throw_wait', kick=2); Z.move('catch', 0, .34); Z.move('charge', .4); Z.move('charge_loop', kick=1); Z.move('great_reap', 0, .4); return Z
+def trident():
+    M = load('build_trident_moves').M; Z = Swim(M, dict(h=(-5, -7.5, .5), b=(8, 2), rho=20, g=1, sep=7.4, ty=-12))
+    Z.idle(lambda p: dict(tx=2 * S(p), pitch=1.5 * S(p, 1, 1), spin=5 * S(p), h=np.array([0, .4 * S(p), 0])))
+    Z.move('thrust', .11, .16); Z.move('throw', .2, .24); Z.move('catch', .12, .16); D = dict(dive=.08, bend=.25, legs=.2); Z.move('dash_start', .12, **D); Z.move('dash_loop', kick=1, **D); Z.move('dash_end', 0, .24, **D); return Z
+def hammer():
+    M = load('build_hammer_moves').M; Z = Swim(M, dict(h=(-3, -8.5, -3), b=(-142, -22), rho=0, g=1, sep=-M.SEP, ty=-10))
+    Z.idle(lambda p: dict(tx=2 * S(p), pitch=1.5 * S(p, 1, 1), spin=4 * S(p), h=np.array([0, 0, .5 * S(p)])))
+    for n, a, b in (('sweep', .25, .3), ('slam', .3, .35), ('throw', .2, 0), ('catch', 0, .35), ('charge', .3, 0), ('charge_swing', 0, .35)): Z.move(n, a, b)
+    Z.move('throw_wait', kick=2); Z.move('charge_loop', kick=1); return Z
+def whip():
+    B = load('build_whip_moves'); M = B.M; Z = Swim(M, dict(h=(-6.5, -7, -3), b=(-165, -6), rho=0, lh=(6, -2, -9), ty=-10), two=False, blade=(1, 5)); Z.rope = B; wave = lambda t: [(f, -172 + 24 * math.sin(2 * math.pi * (t / 2.4 - 1.1 * f)) * min(1, f * 3), -6 + 9 * math.sin(2 * math.pi * (t / 2.4 - 1.1 * f) + 1.2) * min(1, f * 3)) for f in np.linspace(0, 1, 11)]; LIE = wave(0)
+    Z.idle(lambda p: dict(tx=2 * S(p), pitch=1.5 * S(p, 1, 1), spin=5 * S(p), h=np.array([0, .4 * S(p), 0]), lh=np.array([.5 * S(p, 1, 2), .4 * S(p), 0])))
+    for n, a, b in (('lash', .14, .24), ('sweep', .14, .25), ('flurry', .14, .33), ('slam', .14, .28)): Z.move(n, a, b)
+    old = B.LIE; same = lambda sh: LIE if sh is old else [(f, a, max(e, -20)) for f, a, e in sh]                       # 水中なので、床へ垂れる形は浅くする
+    for n in ('lash', 'sweep', 'flurry', 'slam'): B.ROPE['swim_' + n] = tuple((t, lag, same(sh), *m) for t, lag, sh, *m in B.ROPE[n])
+    B.ROPE['swim_idle'] = tuple((t, 0, wave(t), 'lin') for t in np.linspace(0, 2.4, 25)); class_points = B.Rope.points
+    def points(self, t):
+        if not self.name.startswith('swim_'): return class_points(self, t)
+        W, o = M.world(self.name, t)['weapon']; X = W @ B.BASE; p = o + X[:, 1] * B.PIV[0]; prev = X[:, 1]; pts, D = [p], []
+        for f, l in zip(self.tr, B.LEN):
+            d = Q @ vec(*f(t)); c = float(prev @ d)
+            if c < math.cos(math.radians(B.BEND)): n = np.cross(prev, d); n = unit(n) if np.linalg.norm(n) > 1e-3 else unit(np.cross(prev, [1, .01, 0])); d = around(n, math.radians(B.BEND)) @ prev
+            p = p + d * l; pts.append(p); D.append(d); prev = d
+        return X, np.array(pts), D
+    B.Rope.points = points; return Z
+ALL = dict(verdant_whip=whip, thunder_sword=thunder, sun_greatsword=sun, umbral_scythe=umbral, poseidon_trident=trident, prism_hammer=hammer)
+LINK = dict(thunder_sword=['idle idle', 'idle slash idle', 'idle dash_out dash_slash dash_return idle', 'idle surge blink1 blink2 blink1 idle', 'idle flurry idle'], sun_greatsword=['idle idle', 'idle swing1 swing2 idle', 'idle slam idle', 'idle ignite idle', 'idle charge charge_loop charge_loop sun_break idle', 'idle fissure idle'],
+    umbral_scythe=['idle idle', 'idle reap reap_back idle', 'idle whirl_start whirl whirl whirl_throw throw_wait throw_wait catch idle', 'idle charge charge_loop charge_loop great_reap idle'], poseidon_trident=['idle idle', 'idle thrust idle', 'idle throw idle', 'idle catch idle', 'idle dash_start dash_loop dash_loop dash_end idle'],
+    prism_hammer=['idle idle', 'idle sweep idle', 'idle slam idle', 'idle throw throw_wait throw_wait catch idle', 'idle charge charge_loop charge_loop charge_swing idle'], verdant_whip=['idle idle', 'idle lash idle', 'idle sweep idle', 'idle flurry idle', 'idle slam idle'])
+HIT = dict(thunder_sword=dict(slash=[.15], dash_slash=[.10], surge=[.30], blink1=[.14], blink2=[.14], flurry=[.20, .32, .44, .56, .68, .98]), sun_greatsword=dict(swing1=[.40], swing2=[.40], slam=[.55], ignite=[.40], sun_break=[.30], fissure=[.62, .78]), umbral_scythe=dict(reap=[.25], reap_back=[.25], whirl_throw=[.36], catch=[.12], great_reap=[.25]),
+    poseidon_trident=dict(thrust=[.20], throw=[.40], catch=[.15], dash_end=[.10]), prism_hammer=dict(sweep=[.40], slam=[.60], throw=[.36], catch=[.12], charge_swing=[.24]), verdant_whip=dict(lash=[.35], sweep=[.32], flurry=[.26, .42, .60, .75, 1.14], slam=[.50]))
+if __name__ == '__main__':
+    n = sys.argv[1]; Z = ALL[n]()
+    if hasattr(Z, 'rope'):                                                                         # 鞭: 節ごとの本体にも同じ名前の動きを付ける
+        import os; f = sys.argv[2] + '_parts'; os.makedirs(f, exist_ok=True); Z.rope.make(f); os.replace(f + '/rig_verdant_whip.bbmodel', sys.argv[2])
+    else: Z.M.save(sys.argv[2])
+    print('検査')
+    for a in Z.names: Z.check(a)
+    print('つながり (0 ならぴったり続く)'); D = lambda a, b: max(float(np.abs(Z.M.world('swim_' + a, Z.M.len[a])[k][i] - Z.M.world('swim_' + b, 0)[k][i]).max()) for k in Z.M.src.bones if not (k.endswith('_leg') and b in ('idle', 'throw_wait')) for i in (0, 1))
+    for c in LINK[n]: q = c.split(); print('  ', c.replace(' ', ' → '), *(round(D(a, b), 3) for a, b in zip(q, q[1:])))
+    if hasattr(Z, 'rope'):
+        B = Z.rope; print('鞭と体の重なり')
+        for a in Z.names:
+            bad = {}
+            for k in range(round(Z.M.len[a] * 60) + 1):
+                w = B.RB.fast(B.baked(a, k / 60), B.NAMES[1:]); X = Z.M.world(a, k / 60)
+                for b in ('body', 'head', 'right_leg', 'left_leg', 'left_arm', 'right_arm'):
+                    d = float(depth(Z.M.rig.fast(X, [b]), w).max())
+                    if d > bad.get(b, (.4,))[0]: bad[b] = (round(d, 1), round(k / 60, 2))
+            print('  ', a, bad or 'なし')
