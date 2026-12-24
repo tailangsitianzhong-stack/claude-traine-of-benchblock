@@ -28,6 +28,7 @@ def hold(d, b):
     Y = -d; Z = unit(b - (b @ Y) * Y); A = np.stack([np.cross(Y, Z), Y, Z], 1); w = -b; y = -unit(d - (d @ b) * b); return A, np.stack([np.cross(y, w), y, w], 1)
 
 class Moves:
+    SHOWN = ('right_arm', 'weapon', 'left_arm')                                                    # 一人称で写る物
     LEAD = ('yaw', 'lean', 'roll', 'hy', 'hp')                                                     # 胴は腕より先に動く
     def __init__(self, src): self.src, self.rig, self.out, self.curves, self.len = src, Rig(src), [], {}, {}
     def _tracks(self, keys, lead):
@@ -122,7 +123,7 @@ class Moves:
         ty = math.tan(math.radians(35)); tx = ty * 16 / 9; near = (9, 0); seen = 0
         for k in range(round(self.len[name] * 60) + 1):
             W = self.world(name, k / 60)
-            for b in ('right_arm', 'weapon', 'left_arm'):
+            for b in self.SHOWN:
                 for n, c, h in self.rig.boxes(W, [b]):
                     g = np.array([[i, j, m] for i in np.linspace(-1, 1, 5) for j in np.linspace(-1, 1, 13) for m in np.linspace(-1, 1, 5)]); p = c + g @ h - [0, 25.9, 0]; f = p[:, 2] < -.8; q = np.stack([p[:, 0] / -p[:, 2] / tx, p[:, 1] / -p[:, 2] / ty], 1)
                     if f.any(): r = np.hypot(q[f, 0] * 16 / 9, q[f, 1]).min(); near = min(near, (round(float(r), 2), round(k / 60, 3)))

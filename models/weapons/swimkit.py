@@ -35,10 +35,12 @@ def mix(a, b, u):
     """2つの姿勢の間 (u=0 で a)。向きは回転として、ほかはそのまま混ぜる"""
     if u <= 0: return a
     if u >= 1: return b
-    return {k: slerp(a[k], b[k], u) if k == 'W' else a[k] * (1 - u) + b[k] * u for k in a}
+    return {k: slerp(a[k], b[k], u) if k[0] == 'W' else a[k] * (1 - u) + b[k] * u for k in a}
 def aimW(az, el, rho): return Moves.aim((az, el), rho)[1]                                             # 世界での刃の向き → 武器の回転 (世界)
 
 class Swim:
+    HANDS = {'W': 'weapon'}                                                                         # 姿勢の中の武器の向き → ボーン
+    PAIRS = (('weapon', ('body', 'head', 'right_leg', 'left_leg')), ('right_arm', ('head', 'body')), ('left_arm', ('head', 'right_arm', 'body')))      # 重なりを調べる組
     def __init__(self, M, idle, prefix='swim_', K=.62, two=True, reach=(8.3, 11.4), blade=(3, 26), clear=7):
         """idle: 泳ぎながら構える姿勢。h 右手 (肩のまんなかから。世界: x, 上, 前が -), b/rho 武器の向き (世界), g/sep/lh 左手 (世界)"""
         self.M, self.pre, self.K, self.reach, self.two, self.blade, self.clear = M, prefix, K, reach, two, blade, clear; self.names = []; self.S0 = self.state(**idle); self.gap = {}; self.opt = {}
@@ -95,7 +97,7 @@ class Swim:
         L = self.M.len['idle']; 
         def fn(t):
             s = dict(self.S0); e = sway(t / L)
-            for k, v in e.items(): s[k] = s[k] + v if k != 'W' else v @ s[k]
+            for k, v in e.items(): s[k] = s[k] + v if k[0] != 'W' else v @ s[k]
             return s
         self.bake('idle', L, True, fn, legs=False)
     def move(self, name, tin=0, tout=0, along=None, extra=None, kick=0, hold=0, **o):
@@ -107,25 +109,27 @@ class Swim:
             if kick: a = 14 * math.sin(2 * math.pi * kick * t / L); s = dict(s, lr=s['lr'] + a, ll=s['ll'] - a)
             if extra: s = dict(s); extra(t, s)
             return s
-        way = {}                                                                                   # 構えから技への武器の回し方。時刻ごとに最短の道を選ぶと途中で裏返るので、技の側から順にたどって同じ向きに回す
-        for a, b in ((tin, 0),) * bool(tin) + ((L - tout, L),) * bool(tout):
-            prev = None
-            for k in range(121):
-                t = a + (b - a) * k / 120; ax, an = axis_angle(self.S0['W'].T @ raw(t)['W']); v = np.asarray(ax, float) * an
-                if prev is not None: c = [v] + [np.asarray(ax, float) * (an + 2 * math.pi * j) for j in (-1, 1)]; v = min(c, key=lambda q: np.linalg.norm(q - prev))
-                way.setdefault(b, []).append((t, v)); prev = v
+        ways = {w: {} for w in self.HANDS}                                                                                   # 構えから技への武器の回し方。時刻ごとに最短の道を選ぶと途中で裏返るので、技の側から順にたどって同じ向きに回す
+        for W, way in ways.items():
+            for a, b in ((tin, 0),) * bool(tin) + ((L - tout, L),) * bool(tout):
+                prev = None
+                for k in range(121):
+                    t = a + (b - a) * k / 120; ax, an = axis_angle(self.S0[W].T @ raw(t)[W]); v = np.asarray(ax, float) * an
+                    if prev is not None: c = [v] + [np.asarray(ax, float) * (an + 2 * math.pi * j) for j in (-1, 1)]; v = min(c, key=lambda q: np.linalg.norm(q - prev))
+                    way.setdefault(b, []).append((t, v)); prev = v
         def fn(t):
             s = raw(t); w = (ease(hold, tin, t) if tin else 1) * (1 - ease(L - tout, L, t) if tout else 1)
             if w >= 1: return s
-            K = way[0 if tin and t <= tin else L]; ts = [q[0] for q in K]; v = np.array([q[1] for q in K]); i = np.argsort(ts); v = np.array([np.interp(t, np.array(ts)[i], v[i, c]) for c in range(3)]) * w; n = np.linalg.norm(v)
-            return dict(mix(dict(self.S0, spin=self.S0['spin'] + 360 * round(s['spin'] / 360)), s, w), W=self.S0['W'] @ (around(v / n, n) if n > 1e-6 else np.eye(3)))
+            o = mix(dict(self.S0, spin=self.S0['spin'] + 360 * round(s['spin'] / 360)), s, w)
+            for W, way in ways.items(): K = way[0 if tin and t <= tin else L]; ts = [q[0] for q in K]; v = np.array([q[1] for q in K]); i = np.argsort(ts); v = np.array([np.interp(t, np.array(ts)[i], v[i, c]) for c in range(3)]) * w; n = np.linalg.norm(v); o = dict(o, **{W: self.S0[W] @ (around(v / n, n) if n > 1e-6 else np.eye(3))})
+            return o
         self.bake(name, L, loop, fn)
     # ---- 検査
     def overlaps(self, n):
         bad = {}; M = self.M
         for k in range(round(M.len[n] * 60) + 1):
-            t = k / 60; W = M.world(n, t); X = {b: M.rig.fast(W, [b]) for b in ('weapon', 'body', 'head', 'right_leg', 'left_leg', 'right_arm', 'left_arm')}
-            for p, qs in (('weapon', ('body', 'head', 'right_leg', 'left_leg')), ('right_arm', ('head', 'body')), ('left_arm', ('head', 'right_arm', 'body'))):
+            t = k / 60; W = M.world(n, t); X = {b: M.rig.fast(W, [b]) for b in dict.fromkeys(q for p, qs in self.PAIRS for q in (p, *qs))}
+            for p, qs in self.PAIRS:
                 for q in qs:
                     d = float(depth(X[p], X[q]).max())
                     if d > bad.get((p, q), (-1,))[0]: bad[p, q] = (round(d, 1), round(t, 2))
@@ -135,5 +139,31 @@ class Swim:
         a, b = self.overlaps(n), self.overlaps(n[len(self.pre):]); print(f'  {n}: 腕を肩から出した量 {self.gap[n]}  立ち姿より深い重なり', ' '.join(f'{p}/{q}:{v[0]}@{v[1]}(立ち{b.get((p, q), ('-',))[0]})' for (p, q), v in a.items() if v[0] > max(1.2, b.get((p, q), (0,))[0] + 1)) or 'なし'); self.compare(n)
     def compare(self, n):
         """倒した後の世界での武器の向きを、立ち姿と比べる。1コマで回る角度の最大 (裏返りがないか) と、時刻ごとの向きの差"""
-        b = n[len(self.pre):]; N = round(self.M.len[n] * 60); D = [[m @ -self.M.world(x, k / 60)['weapon'][0][:, 2] for k in range(N + 1)] for x, m in ((b, np.eye(3)), (n, Q.T))]; g = lambda p, q: math.degrees(math.acos(max(-1, min(1, float(p @ q)))))
-        if b != 'idle': print('      1コマで回る角度 立ち %.0f 泳ぎ %.0f' % tuple(max(map(g, P, P[1:])) for P in D), ' 立ち姿との向きの差', ' '.join(f'{g(p, q):.0f}' for p, q in list(zip(*D))[::max(1, N // 14)]))
+        for bone in self.HANDS.values(): self._compare(n, bone)
+    def _compare(self, n, bone):
+        b = n[len(self.pre):]; N = round(self.M.len[n] * 60); D = [[m @ -self.M.world(x, k / 60)[bone][0][:, 2] for k in range(N + 1)] for x, m in ((b, np.eye(3)), (n, Q.T))]; g = lambda p, q: math.degrees(math.acos(max(-1, min(1, float(p @ q)))))
+        if b != 'idle': print('      ' + '左手 ' * (bone != 'weapon') + '1コマで回る角度 立ち %.0f 泳ぎ %.0f' % tuple(max(map(g, P, P[1:])) for P in D), ' 立ち姿との向きの差', ' '.join(f'{g(p, q):.0f}' for p, q in list(zip(*D))[::max(1, N // 14)]))
+
+class SwimDual(Swim):
+    """双剣。左手の武器 (weapon_left) も同じように、倒した後の世界での向きを保つ。姿勢に WL (左の刃の向き) を足す。lh は左手の位置"""
+    HANDS = {'W': 'weapon', 'WL': 'weapon_left'}
+    PAIRS = (('weapon', ('body', 'head', 'right_leg', 'left_leg', 'left_arm')), ('weapon_left', ('body', 'head', 'right_leg', 'left_leg', 'right_arm')), ('right_arm', ('head', 'body', 'left_arm')), ('left_arm', ('head', 'body')))
+    def state(self, h, b, rho, lh, lb, lrho, **k): return dict(super().state(h, b, rho, lh=lh, **k), WL=Q @ aimW(*lb, lrho))
+    def read(self, name, t): W = self.M.world(name, t); R, o = W['weapon_left']; r = super().read(name, t); return dict(r, RL=R, dl=-R[:, 2], vl=o - r['S'], g=0.)
+    def across(self, name, t, o):
+        r = self.read(name, t); s = super().across(name, t, dict(o, rear=0)); psi = r['psi']; over = max(ease(.45, .9, d[1]) for d in (r['d'], r['dl'])) * o.get('rear', 1); s['pitch'] += 20 * over; s['hx'] -= 14 * over; T = self.torso(s); V = Q @ Ry((1 - self.K) * psi); c = np.array([0, 22., 0])
+        for h, W, v, d, R in (('h', 'W', r['v'], r['d'], r['Rw']), ('lh', 'WL', r['vl'], r['dl'], r['RL'])):
+            v = T.T @ V @ v; f = ease(2, 7, v[1]); v[2] = v[2] * (1 - f) + min(v[2], -4.2) * f; ex = math.degrees(math.atan2(d[1], -d[2])); up = ease(.55, .9, d[1]) * max(0, (ex if ex > -90 else ex + 360) - o.get('cap', 62)) * .7; s[h] = c + v; s[W] = Q @ Rx(-up) @ R
+        return s
+    def along(self, name, t): return dict(super().along(name, t), WL=self.read(name, t)['RL'])
+    def solve(self, s):
+        T = self.torso(s); HR = self.Rbody(s).T @ Rz(-s['hz'] - .5 * s['tz']) @ Rx(s['hx']); hc = np.array([0, 24., 0]) + HR @ [0, 4, 0]; lo, hi = self.reach; o = []
+        for S, sx, k, W in ((SR, -1, 'h', 'W'), (SL, 1, 'lh', 'WL')):
+            d = T.T @ -s[W][:, 2]; x = np.array(s[k], float)
+            def res(x): q = armR(S, x, sx, False); return np.array([*(x - s[k]) * .25, 2 * (q - min(hi, max(lo, q))), .9 * max(0, 6.6 - headgap(S, x, hc)), 1.2 * max(0, self.clear - headgap(x + d * self.blade[0], x + d * self.blade[1], hc))])
+            for _ in range(16):
+                r = res(x); J = np.stack([(res(x + e) - r) / 1e-3 for e in np.eye(3) * 1e-3], 1); st = np.linalg.solve(J.T @ J + 2e-3 * np.eye(3), -J.T @ r); m = float(np.linalg.norm(st)); x = x + st * min(1, 2.5 / max(1e-6, m))
+                if m < 1e-3: break
+            A, _ = armR(S, x, sx); o += [A, x - S - A @ [sx, -9, 0]]
+        return T, *o, HR
+    def pose(self, s, legs=True): T, A, p, L, q, HR = self.solve(s); o = super().pose(s, legs); o['weapon_left'] = ((T @ L).T @ s['WL'], None, None); return o

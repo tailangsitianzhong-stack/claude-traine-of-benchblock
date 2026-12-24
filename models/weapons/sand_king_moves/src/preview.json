@@ -1,0 +1,928 @@
+{
+ "fov": 40,
+ "side": -14,
+ "flip": true,
+ "left": "sand_king_wind/sand_king_wind.bbmodel",
+ "bg": {
+  "f": "#2c3242",
+  "s": "#2c3242",
+  "p": "#6d7f98"
+ },
+ "combos": {
+  "slash_combo": [
+   "slash1",
+   "slash2",
+   "slash3",
+   "slash4"
+  ],
+  "shadow_step": [
+   "vanish",
+   "backstab"
+  ],
+  "blade_throw": [
+   "throw",
+   "throw_wait",
+   "catch"
+  ]
+ },
+ "gone": {
+  "throw": [
+   0.3,
+   9
+  ],
+  "throw_wait": [
+   0,
+   9
+  ],
+  "catch": [
+   0,
+   0.1
+  ]
+ },
+ "keys": [
+  [
+   "idle",
+   [
+    0
+   ]
+  ],
+  [
+   "slash1",
+   [
+    4,
+    7,
+    11
+   ]
+  ],
+  [
+   "slash2",
+   [
+    4,
+    7,
+    11
+   ]
+  ],
+  [
+   "slash3",
+   [
+    4,
+    7,
+    11
+   ]
+  ],
+  [
+   "slash4",
+   [
+    4,
+    7,
+    11
+   ]
+  ],
+  [
+   "vanish",
+   [
+    5,
+    10
+   ]
+  ],
+  [
+   "backstab",
+   [
+    3,
+    7,
+    12,
+    20
+   ]
+  ],
+  [
+   "flurry",
+   [
+    6,
+    13,
+    20,
+    27,
+    33,
+    63,
+    69,
+    76
+   ]
+  ],
+  [
+   "sandstorm",
+   [
+    10,
+    17,
+    22,
+    27,
+    36
+   ]
+  ],
+  [
+   "throw",
+   [
+    11,
+    18,
+    24
+   ]
+  ],
+  [
+   "throw_wait",
+   [
+    20
+   ]
+  ],
+  [
+   "catch",
+   [
+    5,
+    6,
+    12
+   ]
+  ]
+ ],
+ "hits": [
+  [
+   "slash1",
+   7
+  ],
+  [
+   "slash2",
+   7
+  ],
+  [
+   "slash3",
+   7
+  ],
+  [
+   "slash4",
+   7
+  ],
+  [
+   "backstab",
+   7
+  ],
+  [
+   "flurry",
+   69,
+   "とどめ"
+  ],
+  [
+   "sandstorm",
+   22,
+   "砂煙が出る"
+  ],
+  [
+   "throw",
+   18,
+   "手から離れた直後"
+  ],
+  [
+   "catch",
+   6,
+   "手に戻った直後"
+  ]
+ ],
+ "over": {
+  "slash1": [
+   {
+    "model": "sand_king_moves/sand_slash_sun.bbmodel",
+    "anim": "flash",
+    "start": 0.09,
+    "pos": [
+     0,
+     11.5,
+     -2
+    ]
+   }
+  ],
+  "slash2": [
+   {
+    "model": "sand_king_moves/sand_slash_wind.bbmodel",
+    "anim": "flash",
+    "start": 0.09,
+    "pos": [
+     0,
+     11.5,
+     -2
+    ]
+   }
+  ],
+  "slash3": [
+   {
+    "model": "sand_king_moves/sand_slash_sun.bbmodel",
+    "anim": "flash",
+    "start": 0.09,
+    "pos": [
+     0,
+     14,
+     -2
+    ],
+    "roll": -42
+   }
+  ],
+  "slash4": [
+   {
+    "model": "sand_king_moves/sand_slash_wind.bbmodel",
+    "anim": "flash",
+    "start": 0.09,
+    "pos": [
+     0,
+     14,
+     -2
+    ],
+    "roll": 42
+   }
+  ],
+  "vanish": [
+   {
+    "model": "sand_king_moves/sand_veil.bbmodel",
+    "anim": "vanish",
+    "start": 0.06,
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "fp": 0
+   }
+  ],
+  "backstab": [
+   {
+    "model": "sand_king_moves/sand_veil.bbmodel",
+    "anim": "appear",
+    "start": 0,
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "fp": 0
+   },
+   {
+    "model": "sand_king_moves/sand_cross.bbmodel",
+    "anim": "flash",
+    "start": 0.1,
+    "pos": [
+     0,
+     12,
+     -31
+    ]
+   }
+  ],
+  "flurry": [
+   {
+    "model": "sand_king_moves/sand_slash_sun.bbmodel",
+    "anim": "flash",
+    "start": 0.07,
+    "pos": [
+     0,
+     11.5,
+     -2
+    ]
+   },
+   {
+    "model": "sand_king_moves/sand_slash_wind.bbmodel",
+    "anim": "flash",
+    "start": 0.19,
+    "pos": [
+     0,
+     11.5,
+     -2
+    ]
+   },
+   {
+    "model": "sand_king_moves/sand_slash_sun.bbmodel",
+    "anim": "flash",
+    "start": 0.305,
+    "pos": [
+     0,
+     13,
+     -2
+    ],
+    "roll": -40
+   },
+   {
+    "model": "sand_king_moves/sand_slash_wind.bbmodel",
+    "anim": "flash",
+    "start": 0.415,
+    "pos": [
+     0,
+     13,
+     -2
+    ],
+    "roll": 40
+   },
+   {
+    "model": "sand_king_moves/sand_slash_sun.bbmodel",
+    "anim": "flash",
+    "start": 0.52,
+    "pos": [
+     0,
+     13,
+     -2
+    ],
+    "roll": 40
+   },
+   {
+    "model": "sand_king_moves/sand_slash_wind.bbmodel",
+    "anim": "flash",
+    "start": 0.62,
+    "pos": [
+     0,
+     13,
+     -2
+    ],
+    "roll": -40
+   },
+   {
+    "model": "sand_king_moves/sand_slash_sun.bbmodel",
+    "anim": "flash",
+    "start": 0.715,
+    "pos": [
+     0,
+     11.5,
+     -2
+    ]
+   },
+   {
+    "model": "sand_king_moves/sand_slash_wind.bbmodel",
+    "anim": "flash",
+    "start": 0.805,
+    "pos": [
+     0,
+     11.5,
+     -2
+    ]
+   },
+   {
+    "model": "sand_king_moves/sand_cross.bbmodel",
+    "anim": "flash",
+    "start": 1.12,
+    "pos": [
+     0,
+     13,
+     -36
+    ],
+    "scale": 1.3
+   }
+  ],
+  "sandstorm": [
+   {
+    "model": "sand_king_moves/sand_storm.bbmodel",
+    "anim": "burst",
+    "start": 0.32,
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "fp": 0
+   }
+  ],
+  "throw": [
+   {
+    "model": "sand_king_moves/sand_whirl_sun.bbmodel",
+    "anim": "fly",
+    "start": 0.3,
+    "until": 1.18,
+    "boomerang": {
+     "F": 1.2,
+     "a": [
+      -6.6,
+      12.2,
+      -26.6
+     ],
+     "b": [
+      -14.1,
+      20.7,
+      -17.9
+     ],
+     "D": 125,
+     "W": 40,
+     "turns": 6
+    }
+   },
+   {
+    "model": "VIS",
+    "start": 0.3,
+    "until": 1.2,
+    "boomerang": {
+     "F": 1.2,
+     "a": [
+      -6.6,
+      12.2,
+      -26.6
+     ],
+     "b": [
+      -14.1,
+      20.7,
+      -17.9
+     ],
+     "D": 125,
+     "W": 40,
+     "turns": 6
+    }
+   },
+   {
+    "model": "sand_king_moves/sand_whirl_wind.bbmodel",
+    "anim": "fly",
+    "start": 0.3,
+    "until": 1.18,
+    "boomerang": {
+     "F": 1.2,
+     "a": [
+      6.6,
+      10.9,
+      -26
+     ],
+     "b": [
+      14.1,
+      20.8,
+      -17.9
+     ],
+     "D": 125,
+     "W": -40,
+     "turns": -6
+    }
+   },
+   {
+    "model": "VIS",
+    "start": 0.3,
+    "until": 1.2,
+    "boomerang": {
+     "F": 1.2,
+     "a": [
+      6.6,
+      10.9,
+      -26
+     ],
+     "b": [
+      14.1,
+      20.8,
+      -17.9
+     ],
+     "D": 125,
+     "W": -40,
+     "turns": -6
+    },
+    "left": true
+   }
+  ],
+  "throw_wait": [
+   {
+    "model": "sand_king_moves/sand_whirl_sun.bbmodel",
+    "anim": "fly",
+    "start": -0.3,
+    "until": 1.18,
+    "boomerang": {
+     "F": 1.2,
+     "a": [
+      -6.6,
+      12.2,
+      -26.6
+     ],
+     "b": [
+      -14.1,
+      20.7,
+      -17.9
+     ],
+     "D": 125,
+     "W": 40,
+     "turns": 6
+    }
+   },
+   {
+    "model": "VIS",
+    "start": -0.3,
+    "until": 1.2,
+    "boomerang": {
+     "F": 1.2,
+     "a": [
+      -6.6,
+      12.2,
+      -26.6
+     ],
+     "b": [
+      -14.1,
+      20.7,
+      -17.9
+     ],
+     "D": 125,
+     "W": 40,
+     "turns": 6
+    }
+   },
+   {
+    "model": "sand_king_moves/sand_whirl_wind.bbmodel",
+    "anim": "fly",
+    "start": -0.3,
+    "until": 1.18,
+    "boomerang": {
+     "F": 1.2,
+     "a": [
+      6.6,
+      10.9,
+      -26
+     ],
+     "b": [
+      14.1,
+      20.8,
+      -17.9
+     ],
+     "D": 125,
+     "W": -40,
+     "turns": -6
+    }
+   },
+   {
+    "model": "VIS",
+    "start": -0.3,
+    "until": 1.2,
+    "boomerang": {
+     "F": 1.2,
+     "a": [
+      6.6,
+      10.9,
+      -26
+     ],
+     "b": [
+      14.1,
+      20.8,
+      -17.9
+     ],
+     "D": 125,
+     "W": -40,
+     "turns": -6
+    },
+    "left": true
+   }
+  ],
+  "catch": [
+   {
+    "model": "sand_king_moves/sand_whirl_sun.bbmodel",
+    "anim": "fly",
+    "start": -1.1,
+    "until": 1.18,
+    "boomerang": {
+     "F": 1.2,
+     "a": [
+      -6.6,
+      12.2,
+      -26.6
+     ],
+     "b": [
+      -14.1,
+      20.7,
+      -17.9
+     ],
+     "D": 125,
+     "W": 40,
+     "turns": 6
+    }
+   },
+   {
+    "model": "VIS",
+    "start": -1.1,
+    "until": 1.2,
+    "boomerang": {
+     "F": 1.2,
+     "a": [
+      -6.6,
+      12.2,
+      -26.6
+     ],
+     "b": [
+      -14.1,
+      20.7,
+      -17.9
+     ],
+     "D": 125,
+     "W": 40,
+     "turns": 6
+    }
+   },
+   {
+    "model": "sand_king_moves/sand_whirl_wind.bbmodel",
+    "anim": "fly",
+    "start": -1.1,
+    "until": 1.18,
+    "boomerang": {
+     "F": 1.2,
+     "a": [
+      6.6,
+      10.9,
+      -26
+     ],
+     "b": [
+      14.1,
+      20.8,
+      -17.9
+     ],
+     "D": 125,
+     "W": -40,
+     "turns": -6
+    }
+   },
+   {
+    "model": "VIS",
+    "start": -1.1,
+    "until": 1.2,
+    "boomerang": {
+     "F": 1.2,
+     "a": [
+      6.6,
+      10.9,
+      -26
+     ],
+     "b": [
+      14.1,
+      20.8,
+      -17.9
+     ],
+     "D": 125,
+     "W": -40,
+     "turns": -6
+    },
+    "left": true
+   }
+  ]
+ },
+ "wide": {
+  "shadow_step_wide": {
+   "view": {
+    "pos": [
+     -150,
+     75,
+     20
+    ],
+    "look": [
+     0,
+     14,
+     -46
+    ],
+    "fov": 36
+   },
+   "seq": [
+    [
+     "idle",
+     [],
+     0.3
+    ],
+    [
+     "vanish",
+     []
+    ],
+    [
+     "backstab",
+     []
+    ],
+    [
+     "idle",
+     [],
+     0.4
+    ]
+   ],
+   "move": [
+    [
+     0.48,
+     [
+      0,
+      0,
+      -90,
+      180
+     ]
+    ]
+   ],
+   "stills": [
+    0.2,
+    0.42,
+    0.5,
+    0.6,
+    0.68,
+    0.9
+   ],
+   "fx": [
+    {
+     "model": "../forgotten_ruins/tomb_warrior/tomb_warrior.bbmodel",
+     "anim": "idle",
+     "start": 0,
+     "pos": [
+      0,
+      0,
+      -54
+     ],
+     "az": 180
+    },
+    {
+     "model": "sand_king_moves/sand_veil.bbmodel",
+     "anim": "vanish",
+     "start": 0.36,
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "model": "sand_king_moves/sand_veil.bbmodel",
+     "anim": "appear",
+     "start": 0.48,
+     "pos": [
+      0,
+      0,
+      -90
+     ]
+    },
+    {
+     "model": "sand_king_moves/sand_cross.bbmodel",
+     "anim": "flash",
+     "start": 0.58,
+     "pos": [
+      0,
+      12,
+      -59
+     ],
+     "az": 180
+    }
+   ]
+  },
+  "flurry_wide": {
+   "view": {
+    "pos": [
+     -105,
+     60,
+     50
+    ],
+    "look": [
+     0,
+     15,
+     -24
+    ],
+    "fov": 36
+   },
+   "seq": [
+    [
+     "flurry"
+    ]
+   ],
+   "stills": [
+    0.13,
+    0.25,
+    0.36,
+    0.67,
+    1.05,
+    1.17
+   ],
+   "fx": [
+    {
+     "model": "../forgotten_ruins/tomb_warrior/tomb_warrior.bbmodel",
+     "anim": "idle",
+     "start": 0,
+     "pos": [
+      0,
+      0,
+      -46
+     ],
+     "az": 180
+    }
+   ]
+  },
+  "sandstorm_wide": {
+   "view": {
+    "pos": [
+     -170,
+     95,
+     90
+    ],
+    "look": [
+     0,
+     12,
+     -40
+    ],
+    "fov": 36
+   },
+   "seq": [
+    [
+     "sandstorm",
+     []
+    ],
+    [
+     "idle",
+     [],
+     3.4
+    ]
+   ],
+   "stills": [
+    0.2,
+    0.4,
+    0.6,
+    1.4,
+    3.3,
+    3.55
+   ],
+   "slow": false,
+   "fx": [
+    {
+     "model": "../forgotten_ruins/tomb_warrior/tomb_warrior.bbmodel",
+     "anim": "idle",
+     "start": 0,
+     "pos": [
+      -14,
+      0,
+      -118
+     ],
+     "az": 180
+    },
+    {
+     "model": "../forgotten_ruins/sand_archer/sand_archer.bbmodel",
+     "anim": "idle",
+     "start": 0,
+     "pos": [
+      30,
+      0,
+      -108
+     ],
+     "az": 180
+    },
+    {
+     "model": "sand_king_moves/sand_storm.bbmodel",
+     "anim": "burst",
+     "start": 0.32,
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "model": "sand_king_moves/sand_storm.bbmodel",
+     "anim": "drift",
+     "start": 0.82,
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "until": 2.4
+    },
+    {
+     "model": "sand_king_moves/sand_storm.bbmodel",
+     "anim": "fade",
+     "start": 3.22,
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "blade_throw_wide": {
+   "view": {
+    "pos": [
+     -150,
+     110,
+     100
+    ],
+    "look": [
+     0,
+     12,
+     -62
+    ],
+    "fov": 36
+   },
+   "seq": [
+    [
+     "throw"
+    ],
+    [
+     "throw_wait"
+    ],
+    [
+     "catch"
+    ]
+   ],
+   "stills": [
+    0.25,
+    0.35,
+    0.6,
+    0.9,
+    1.2,
+    1.5
+   ],
+   "fx": [
+    {
+     "model": "../forgotten_ruins/tomb_warrior/tomb_warrior.bbmodel",
+     "anim": "idle",
+     "start": 0,
+     "pos": [
+      0,
+      0,
+      -120
+     ],
+     "az": 180
+    }
+   ]
+  }
+ }
+}
