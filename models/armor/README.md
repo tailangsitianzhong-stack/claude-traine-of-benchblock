@@ -8,8 +8,8 @@
 | 大海の海王 `sea_king` | 132・136・76・68 = 412 | [sea_king/README.md](sea_king/README.md) |
 | 紫電の雷晶 `thunder_crystal` | 101・96・74・54 = 325 | [thunder_crystal/README.md](thunder_crystal/README.md) |
 | 血冥の魂 `blood_soul` | 66・123・58・42 = 289 | [blood_soul/README.md](blood_soul/README.md) |
-| 砂王 `sand_king` | 38・64・50・38 = 190 | [sand_king/README.md](sand_king/README.md) |
-| 霧 `mist` | 50・86・44・42 = 222 | [mist/README.md](mist/README.md) |
+| 砂王の装束 `sand_king` | 38・64・50・38 = 190 | [sand_king/README.md](sand_king/README.md) |
+| 霧の狩装束 `mist` | 50・86・44・42 = 222 | [mist/README.md](mist/README.md) |
 | 枯王 `withered_king` | 48・82・52・42 = 224 | [withered_king/README.md](withered_king/README.md) |
 | 魂火 `soulfire` | 45・76・37・34 = 192 | [soulfire/README.md](soulfire/README.md) |
 

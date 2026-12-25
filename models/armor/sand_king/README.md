@@ -1,4 +1,4 @@
-# 砂王シリーズ (防具4点)
+# 砂王の装束 (防具4点)
 
 ![着た姿](preview/set.png)
 ![4点とアイコン](preview/pieces.png)
@@ -12,7 +12,7 @@
 | レギンス | 砂王の脚衣 | `sand_king_leggings` | 50 | body (apron, apron_b, sash), right_leg (right_drape), left_leg (left_drape) |
 | ブーツ | 砂王の長靴 | `sand_king_boots` | 38 | right_leg (right_wing), left_leg (left_wing) |
 
-絵に名前がなかったので、シリーズ名・部位の名前・ID の `sand_king` は仮 (砂王の双剣に合わせた)。かっこの中は、動く部分の子ボーン。`createLayer()` の大きさは4点とも 128×128、画像は 512×512。
+忘却の遺跡界の装束で、武器は砂王の双剣。シリーズ名と部位の名前は確定。ID の `sand_king` は仮。かっこの中は、動く部分の子ボーン。`createLayer()` の大きさは4点とも 128×128、画像は 512×512。
 
 ## 部位ごとのフォルダ
 

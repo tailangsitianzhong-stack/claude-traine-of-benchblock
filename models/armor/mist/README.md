@@ -1,4 +1,4 @@
-# 霧シリーズ (防具4点)
+# 霧の狩装束 (防具4点)
 
 ![着た姿](preview/set.png)
 ![4点とアイコン](preview/pieces.png)
@@ -12,7 +12,7 @@
 | レギンス | 霧の脚衣 | `mist_leggings` | 44 | body (sash), right_leg (right_drape), left_leg (left_drape) |
 | ブーツ | 霧の長靴 | `mist_boots` | 42 | right_leg (right_wing), left_leg (left_wing) |
 
-絵に名前がなかったので、シリーズ名・部位の名前・ID の `mist` は仮 (霧の長弓に合わせた)。合計 222 部品。かっこの中は、動く部分の子ボーン。`createLayer()` の大きさは4点とも 128×128、画像は 512×512。
+忘却の遺跡界の装束で、武器は霧の長弓。シリーズ名と部位の名前は確定。ID の `mist` は仮。合計 222 部品。かっこの中は、動く部分の子ボーン。`createLayer()` の大きさは4点とも 128×128、画像は 512×512。
 
 ## 部位ごとのフォルダ
 
