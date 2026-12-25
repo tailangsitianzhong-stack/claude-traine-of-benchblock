@@ -1,6 +1,7 @@
 """動きの途中で、骨の組 A の部品と骨の組 B の部品がぶつかる時刻を探す。使い方: python3 hitcheck.py モデル.bbmodel 'A の骨,..' 'B の骨,..' [動き,..]   (名前の終わりの * は前方一致。大きさ 0 の部品は見ない)"""
-import json, sys
+import json, os, sys
 import numpy as np
+TOP = int(os.environ.get("TOP", 7))                                                                   # いくつまで書き出すか
 m, A, B = sys.argv[1:4]; only = sys.argv[4].split(',') if len(sys.argv) > 4 else None; d = json.load(open(m)); E = {e['uuid']: e for e in d['elements']}; G = {g['uuid']: g for g in d.get('groups', [])}
 def R(r): x, y, z = np.radians(r); c, s = np.cos, np.sin; return np.array([[c(z), -s(z), 0], [s(z), c(z), 0], [0, 0, 1]]) @ np.array([[c(y), 0, s(y)], [0, 1, 0], [-s(y), 0, c(y)]]) @ np.array([[1, 0, 0], [0, c(x), -s(x)], [0, s(x), c(x)]])
 SR, SP = ([1, 1, 1], [1, 1, 1]) if float(d['meta']['format_version']) >= 5 else ([-1, -1, 1], [-1, 1, 1])        # 本体で保存し直すと符号の書き方が変わる
@@ -32,4 +33,4 @@ if __name__ == '__main__':
                 for q in Q:
                     v = depth(p, q)
                     if v > .25: best.setdefault((p[0], q[0]), []).append((round(float(v), 1), round(float(t), 2)))
-        top = sorted(((max(v), len(v), *k) for k, v in best.items()), reverse=True)[:7]; print(an['name'], len(best), top)
+        top = sorted(((max(v), len(v), *k) for k, v in best.items()), reverse=True)[:TOP]; print(an['name'], len(best), top)
