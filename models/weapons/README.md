@@ -16,6 +16,11 @@
 | `mist_longbow` 霧の長弓・矢なし (128×128) | 159 |
 | `mist_longbow_pull_0`〜`5` 同じ弓を引いた形・矢つき (テクスチャは `mist_longbow.png` を共用) | 各 177 |
 | `mist_longbow_aura` 弓に重ねる霧の輪 (64×64) | 33 |
+| `sunlit_sand_king_sun` 陽光の砂王の双剣・右手 (元 158。128×128) | 205 |
+| `sunlit_sand_king_wind` 陽光の砂王の双剣・左手 (元 162。128×128) | 226 |
+| `sunlit_mist_longbow` 陽光の霧の長弓・矢なし (元 159。128×128) | 235 |
+| `sunlit_mist_longbow_pull_0`〜`5` 同じ弓を引いた形・矢つき (テクスチャは `sunlit_mist_longbow.png` を共用) | 各 253 |
+| `sunlit_mist_longbow_aura` 弓に重ねる霧の輪 (元 33。64×64) | 41 |
 | `withered_king_axe` 枯王の大斧 (128×128) | 395 |
 | `withered_king_axe_aura` 大斧に重ねる浮く魂の火と粒 (32×32) | 19 |
 | `soulfire_staff` 魂火の杖 (128×128) | 208 |
@@ -53,6 +58,12 @@
 - 切り替えは `items/mist_longbow.json` (アイテム定義。`assets/delversrealm/items/` へ置く)。右クリックで引いている間は、使っている秒数で `pull_0`〜`5` に変わる。技で引く時は `custom_model_data` の floats の 1 つ目に 1〜6 を入れる。持ち物欄・地面・額縁・棚では霧の輪も重なる
 - 手に持っている時の霧の輪は、動く演出モデル `mist_longbow_moves/mist_aura` を使う (アイテム側では描かない)
 - 作り直し: `python3 build_mist_longbow.py` のあと8つとも `finish_item.cjs`
+
+## 陽光の双剣と長弓 (`sunlit_sand_king_sun/`, `sunlit_sand_king_wind/`, `sunlit_mist_longbow/`)
+
+- 砂王の双剣と霧の長弓に、陽光の飾り (金の光条・太陽の紋・光る核) を足した別版。**元の部品と、手に持つ位置・大きさは同じ**なので、`sand_king_moves/` と `mist_longbow_moves/` の動きと演出がそのまま使える。名前と ID は仮
+- アイテム定義は `sunlit_sand_king_sun/items/sunlit_sand_king_twinblades.json` と `sunlit_mist_longbow/items/sunlit_mist_longbow.json`。中身の作りは元と同じ
+- 作り直し: `python3 build_sunlit_weapons.py [sun wind bow]` のあと、できた 10 モデルとも `finish_item.cjs`
 
 ## 枯王の大斧 (`withered_king_axe/`)
 

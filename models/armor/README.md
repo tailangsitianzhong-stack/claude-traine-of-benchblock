@@ -10,6 +10,8 @@
 | 血冥の魂 `blood_soul` | 66・123・58・42 = 289 | [blood_soul/README.md](blood_soul/README.md) |
 | 砂王の装束 `sand_king` | 38・64・50・38 = 190 | [sand_king/README.md](sand_king/README.md) |
 | 霧の狩装束 `mist` | 50・86・44・42 = 222 | [mist/README.md](mist/README.md) |
+| 陽光の砂王の装束 `sunlit_sand_king` (砂王の装束に飾りを足した版) | 63・94・58・54 = 269 | [sunlit_sand_king/README.md](sunlit_sand_king/README.md) |
+| 陽光の霧の狩装束 `sunlit_mist` (霧の狩装束に飾りを足した版) | 77・111・54・58 = 300 | [sunlit_mist/README.md](sunlit_mist/README.md) |
 | 枯王 `withered_king` | 48・82・52・42 = 224 | [withered_king/README.md](withered_king/README.md) |
 | 魂火 `soulfire` | 45・76・37・34 = 192 | [soulfire/README.md](soulfire/README.md) |
 
@@ -21,12 +23,14 @@
 ![血冥の魂](blood_soul/preview/set.png)
 ![砂王](sand_king/preview/set.png)
 ![霧](mist/preview/set.png)
+![陽光の砂王](sunlit_sand_king/preview/set.png)
+![陽光の霧](sunlit_mist/preview/set.png)
 ![枯王](withered_king/preview/set.png)
 ![魂火](soulfire/preview/set.png)
 
 ## 作り直し
 
-`S` はシリーズの名前 (`verdant_king` / `sun_ember` / `great_crystal` / `sea_king` / `thunder_crystal` / `blood_soul` / `sand_king` / `mist` / `withered_king` / `soulfire`)。
+`S` はシリーズの名前 (`verdant_king` / `sun_ember` / `great_crystal` / `sea_king` / `thunder_crystal` / `blood_soul` / `sand_king` / `mist` / `withered_king` / `soulfire` / `sunlit_sand_king` / `sunlit_mist`)。
 
 ```
 python3 build_S.py [helmet chestplate leggings boots set]
@@ -38,5 +42,6 @@ bash shoot.sh S <画像の置き場所>            # 見本画像・GIF・アイ
 
 - `armorkit.py` … 防具用の道具 (塗り・結晶・輪・つる・左右の写し) と、シリーズに共通の仕組み (`Series`)。次の防具は `build_<名前>.py` を足すだけで、下の道具がそのまま使える
 - `clothkit.py` … 布・革・うろこ・鎖・羽・切り抜きの枝・炎・灯籠・文字と、頭巾・襟巻き・肩当て・長靴の形。霧・枯王・魂火が使う。色の並びを渡せば別のシリーズにも使える
+- `sunkit.py` … 陽光の飾り (太陽の紋・光条・光る核) と、元のシリーズに飾りだけを足す `extend`。見えない部品の一覧は元のシリーズから写す
 - `visible.py S` … どの姿・どの角度からもほとんど見えない部品を探し、`hidden.json` に書く (作るときに外される)
 - `make_preview.py`, `icon_pose.py` … `shoot.sh` から呼ばれる。見本画像とアイコン

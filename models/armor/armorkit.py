@@ -117,13 +117,14 @@ class Armor(Model):
         super().__init__(name, uv, 2 * D, uvh=uvh); self.fine = 2 * D; self.base = D; self.bone('root', None, (0, 0, 0)); self.T = {}; self.names = set()
         for b, o in BONES.items(): self.bone(b, 'root', o)
         self.bone('hat', 'head', BONES['head'])
+    extra = 0                                                          # あとから足した飾りの数。元の部品の大きさの変え方を、飾りがない時と同じにする (sunkit.py)
     snap = False                                                      # True: 箱の大きさをドットの目 (0.5) にそろえる。端数があると、隣の面の色がドット1列ぶんはみ出す
     def C(self, b, name, *a, **k):
         if self.snap:
             p, q = np.array(a[0], float), np.array(a[1], float); m, d = (p + q) / 2, q - p; d = np.where(d < .4, d, np.maximum(.5, np.round(d * 2 + 1e-6) / 2)); a = ((m - d / 2).tolist(), (m + d / 2).tolist(), *a[2:])
         while name in self.names: name += '_'
         self.names.add(name)
-        if 'inflate' not in k: k['inflate'] = round((len(self.cubes) % 4) * .02, 3)              # 隣どうしの面が同じ平面に来てちらつかないように、大きさをわずかに変える
+        if 'inflate' not in k: k['inflate'] = round(((len(self.cubes) - self.extra) % 4) * .02, 3)              # 隣どうしの面が同じ平面に来てちらつかないように、大きさをわずかに変える
         k.setdefault('dens', self.base); super().C(b, name, *a, **k)
     def free(self, n):
         while n in self.names: n += '_'
