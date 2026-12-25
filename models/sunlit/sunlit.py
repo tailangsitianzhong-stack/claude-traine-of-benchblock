@@ -58,9 +58,9 @@ def patch(name, v):
 def repal(cs, new):
     """色の並びの中身を入れ替える (他のファイルが持っている同じ並びにも効く)"""
     cs[:] = new
-def prepare(theme, pal={}, UVH={}, prefix='sunlit_'):
+def prepare(theme, pal={}, UVH={}, prefix='sunlit_', also=()):
     """迷宮の共通部品 (clock など) を読み、陽光の色にする。pal: {名前: 新しい色の並び}"""
-    sys.path.insert(0, f'{TOP}/{theme[0]}'); T = importlib.import_module(theme[1]); MODS.append(T)
+    sys.path.insert(0, f'{TOP}/{theme[0]}'); T = importlib.import_module(theme[1]); MODS.extend([*(importlib.import_module(m) for m in also), T])
     repal(forgotten.LV, SUNLV); repal(forgotten.SG, STONE); repal(forgotten.RU, [(112, 66, 28), (150, 94, 40), (190, 128, 62)])
     for k in dir(T):
         if k.startswith('SUN') and isinstance(getattr(T, k), list): a = getattr(T, k); n = len(a); a[:] = FULL.get(n) or disc(n, n * .29)
@@ -126,6 +126,12 @@ def orb(M, b, name, c, w, put=None, r=(0, 0, 45)):
     """小さな太陽: 斜めの立方体を2つ重ねる"""
     c = [float(v) for v in c]; g = 1 / M.D; s = max(g, round(w * .72 / g) * g); f = lambda q: glowc(5 - .8 * (min(edge(q)) == 0) + (rnd(q.i, q.j, q.n) - .5) * .4)
     for n, (v, a) in enumerate(((w, 0), (s, 45)) if False else ((s, 0), (s, 45))): (put or M.C)(b, f'{name}_{"ab"[n]}', np.array(c) - s / 2 - .02 * n, np.array(c) + s / 2 + .02 * n, f, (0, 0, a) if n else (0, 0, 0), c)
+def hotedge(q):
+    """曲刀の刃: +X の縁が白く灼け、背は黄金"""
+    if q.face == 'east': return glowc(4.8)
+    if q.face not in ('north', 'south'): return glowc(3.6)
+    r = q.i if q.face == 'north' else q.w - 1 - q.i; u = r / max(1, q.w - 1); n = (rnd(q.i, q.j // 2, q.n) - .5) * .4
+    return glowc(5 + n) if r == 0 else glowc(3.5 + n) if u < .45 else ramp(GOLD, 2.6 - 1. * (r == q.w - 1) + n)
 def goldp(l=0.): return PAINT['met'](GOLD, l + .1)
 def platp(l=0.): return PAINT['met'](PLAT, l + .1)
 PAINT = {}
