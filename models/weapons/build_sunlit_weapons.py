@@ -16,21 +16,38 @@ def ray(M, n, p, d, L, w=.8, t=1.2, mirror=False):
 def core(M, n, c, s, t): M.box(n + '_a', (*c, 0), (s, s, t), light, rot=45, light=15)
 def motes(M, P, s=.45):
     for k, (x, y, z) in enumerate(P): M.box(f'su_mote_{k}', (x, y, z), (s * (1, .7)[k % 2],) * 3, light, light=15, rot=45 * (k % 2))
+HOT = [(255, 190, 70), (255, 222, 124), (255, 242, 186), (255, 252, 230), (255, 255, 250)]                 # 白く光る金 (元の金の上でも見分けがつく)
+def hot(v=2.6): return lambda q: ramp(HOT, v + dict(up=.5, down=-1.2, west=-.7, east=-.7).get(q.face, 0) - (.9 if min(q.w, q.h) > 1 and (q.j == q.h - 1 or q.i == q.w - 1) else 0) + nz(q) * .5)
+def hray(M, n, p, d, L, w=.9, t=1.0):
+    """白く光る光条: 3段で細くなる"""
+    p, d = V(*p), V(*d) / np.linalg.norm(d); [M.seg(f'{n}_{j}', p + d * L * a, p + d * L * b, w * k, t * (1 - .12 * j), hot(2.0 + .7 * j), light=15) for j, (a, b, k) in enumerate(((0, .45, 1), (.4, .75, .68), (.7, 1, .4)))]
+def halo(M, n, c, r, a0, a1, step, L, w=.7, t=1.0, gap=()):
+    """光輪の弧と、その外へ伸びる光条。角度は上から右回り, L: 光条の長さ (くり返す), gap: 光条を抜く角度"""
+    c = V(*c); k = 0
+    for a in np.arange(a0 + step / 2, a1, step): M.box(f'{n}_{k}', (*(c + d2(a) * r), 0), (2 * r * math.tan(math.radians(step / 2)) + .12, w, t + .06 * (k % 2)), hot(2.2 + .5 * (k % 2)), rot=(-a + 180) % 360 - 180, light=15); k += 1
+    for j, a in enumerate(np.arange(a0, a1 + .1, step)):
+        if a not in gap: hray(M, f'{n}_r{j}', c + d2(a) * (r + w * .4), d2(a), L[j % len(L)], .85, t * .9)
+def orbsun(M, n, c, R):
+    """浮かぶ小さな太陽: 金の円盤、光る芯、8本の光条"""
+    [M.box(f'{n}_d{j}', (*c, 0), (R * 1.0, R * 1.0, 1.3 + .1 * j), gold(3.0 + .3 * j), rot=45 * j) for j in (0, 1)]; M.box(n + '_c', (*c, 0), (R * .62, R * .62, 1.9), hot(3.6), rot=45, light=15)
+    [hray(M, f'{n}_r{j}', V(*c) + d2(45 * j) * R * .55, d2(45 * j), R * (.75 if j % 2 else 1.05), R * .36, .9) for j in range(8)]
 def back(M):
     """刃の背の光条と、まわりの光の粒"""
-    for k, (x, y, L) in enumerate(((2.3, 20.2, 1.9), (2.3, 22.4, 2.4), (.6, 27.2, 2.2), (.6, 29.8, 2.6), (1.3, 33.0, 2.2))): ray(M, f'su_back_{k}', (x, y), (.85, .75), L, .75, 1.0)
-    motes(M, ((4.6, 26.0, .9), (3.4, 31.4, -1.1), (-5.9, 24.0, 1.2), (-5.6, 34.6, -1.0), (6.0, 37.2, .8), (-6.0, 29.6, -1.3)))
+    for k, (x, y, L) in enumerate(((2.3, 20.2, 1.9), (2.3, 22.4, 2.2), (1.6, 33.6, 2.2))): ray(M, f'su_back_{k}', (x, y), (.85, .75), L, .75, 1.0)
+    motes(M, ((5.6, 24.6, .9), (6.9, 32.6, -1.1), (-5.9, 24.0, 1.2), (-5.6, 34.6, -1.0), (6.0, 37.2, .8), (-6.0, 29.6, -1.3)))
 def sun():
     M = SK.sun(); M.name = 'sunlit_sand_king_sun'; M.group = 'sunlight'; C = V(0, 13.6)
     for a, L in ((24, 2.6), (70, 3.4), (110, 3.4), (156, 2.0)): ray(M, f'su_ray_{a}', C + d2(a) * 2.8, d2(a), L, .85, 1.25, True)
-    M.ring('su_rim', C, 1.95, 1.6, 12, 3.45, gold(3.6), start=15); core(M, 'su_core', C, 1.35, 3.95); core(M, 'su_pom', (0, 1.25), 1.0, 3.0); M.box('su_pom_f', (0, 1.25, 0), (1.45, 1.45, 2.75), gold(3.2), rot=45); back(M); return M
+    M.ring('su_rim', C, 1.95, 1.6, 12, 3.45, gold(3.6), start=15); core(M, 'su_core', C, 1.35, 3.95); core(M, 'su_pom', (0, 1.25), 1.0, 3.0); M.box('su_pom_f', (0, 1.25, 0), (1.45, 1.45, 2.75), gold(3.2), rot=45); back(M)
+    halo(M, 'su_halo', C, 5.6, -120, 120, 15, (1.5, 2.5), gap=(-90, 0, 90)); orbsun(M, 'su_orb', (4.3, 29.0), 1.9); return M
 def wind():
     M = SK.wind(); M.name = 'sunlit_sand_king_wind'; M.group = 'sunlight'; C = V(0, 13.1)
     TP = [(1.9, 11.75), (2.8, 11.65), (3.7, 11.75), (4.7, 12.2), (5.75, 12.95), (6.5, 13.8), (7.0, 14.75), (7.2, 16.5)]; BS = [(1.8, 13.1), (2.45, 13.1), (3.1, 13.2), (3.65, 13.4), (4.1, 13.7), (4.5, 14.1), (4.7, 14.6), (4.8, 15.3)]
     for k, (b, t) in enumerate(zip(BS, TP)): u = (V(*t) - b) / np.linalg.norm(V(*t) - b); M.seg(f'su_feather_{k}', V(*t) - u * .45, V(*t) + u * (.55 + .12 * k), .6, 1.75 + .1 * (k % 2), tipp if k % 2 else gold(3.6), light=12 if k % 2 else 0, mirror=True)
     M.ring('su_rim', C, 1.75, 1.3, 12, 3.4, gold(3.5), start=15); core(M, 'su_core', C, 1.5, 3.75)
     for a, L in ((28, 2.3), (52, 2.8), (76, 2.2)): ray(M, f'su_ray_{a}', V(0, 17.0) + d2(a) * 2.7, d2(a), L, .8, 1.6, True)
-    core(M, 'su_pom', (0, 1.1), 1.0, 3.0); [ray(M, f'su_pom_{k}', (0, .2), d2(a), 2.0, .7, 1.3) for k, a in enumerate((180, 150, 210))]; back(M); return M
+    core(M, 'su_pom', (0, 1.1), 1.0, 3.0); [ray(M, f'su_pom_{k}', (0, .2), d2(a), 2.0, .7, 1.3) for k, a in enumerate((180, 150, 210))]; back(M)
+    halo(M, 'su_halo', (0, 17.4), 4.9, -90, 90, 15, (1.5, 2.5), gap=(0,)); orbsun(M, 'su_orb', (4.3, 29.0), 1.9); return M
 def bow(name, k=None):
     M = ML.bow('sunlit_' + name, k); O = V(.9, .4)
     def ray_(n, p, a, L, w=.85, t=1.3):
@@ -51,6 +68,13 @@ def bow(name, k=None):
         for j, (x, y, L) in enumerate(((5.0, 16.3, 1.9), (6.2, 17.6, 2.4), (7.2, 19.2, 2.0))): ray_(f'su_limb{j}_{n}', (x, s * y), S(-42), L, .8, 1.0)
         for j, (a, L) in enumerate(((-58, 1.8), (-18, 1.5), (62, 1.8))): ray_(f'su_tip{j}_{n}', (8.4, s * 22.0), S(a), L, .7, 1.2)
         M.b(f'su_tipc_{n}', 8.5, s * 22.0, 1.1, 1.1, 2.2, light, rot=45, light=15)
+    halo(M, 'su_halo', O, 7.4, -152, -28, 12.4, (1.5, 2.7), .75, 1.1, gap=())                    # 握りの前 (矢の飛ぶ側) の光の弧
+    for s, n in ((1, 'up'), (-1, 'dn')):
+        def star(m, c, R, A, L, t):
+            """しなりに合わせて動く、白く光る太陽"""
+            q, e = M.bend(c); [M.box(f'{m}{j}_{n}', (*q, 0), (R, R, t + .08 * j), hot(2.4 + .7 * j), rot=(45 * j + e + 180) % 360 - 180, light=15) for j in (0, 1)]
+            for j, a in enumerate(A): a = (a if s > 0 else 180 - a) - e; hray(M, f'{m}r{j}_{n}', V(*q) + d2(a) * R * .45, d2(a), L[j % len(L)], R * .42, t * .5)
+        star('su_star', (-.33, s * 8.36), 1.7, (-90, -55, -20, 55, 90, 125), (2.9, 2.2), 3.2); star('su_tipst', (8.6, s * 21.3), 1.5, (-100, -60, 60, 100, 140), (2.6, 1.9), 2.5)
     return M
 def aura():
     M = ML.aura(); M.name = 'sunlit_mist_longbow_aura'
