@@ -56,3 +56,16 @@ def low(K, name, b, ts):
     A = K.A; r = []
     for t in ts: p, h = A.rig.fast(A.rig.world(pose_at(ANIMS[name][1], t)), [b]); r.append(round(float((p[:, 1] - np.abs(h[:, :, 1]).sum(1)).min()), 1))
     return r
+class Prop:
+    """置物・部品の動き: f(t, st) の中で st(骨, 回転行列, 位置, 大きさ) を呼ぶ。回転は静止時の向きの後に掛ける。書かなかった骨は静止、fx_ は大きさ 0。sg=-1 で左右を鏡写しにする"""
+    def __init__(self, M, sg=1): self.M, self.A, self.S, self.out = M, Actor(M, base='root'), np.diag([sg, 1., 1.]), []
+    def clip(self, name, L, f, loop=False):
+        A, S = self.A, self.S
+        def g(t, o):
+            for b in self.M.bones: o[b] = (A.local(b), np.zeros(3), V(0, 0, 0) if b.startswith('fx_') else None)
+            def st(b, R=None, p=(0, 0, 0), s=None): o[b] = (A.local(b) @ (I3 if R is None else S @ R @ S), S @ np.array(p, float), None if s is None else np.asarray(s, float) * np.ones(3))
+            f(t, st, o)
+        N = int(round(L * 60)); C = {}                                              # 書いた時点の値で計算を済ませる
+        for i in range(N + 1): o = {}; g(i * L / N, o); C[i] = o
+        self.out.append(Free(A, name, L, loop, lambda t, o: o.update(C[int(round(t / L * N))])))
+    def done(self, tol=(1., .1, .02)): return make(self.M, self.out, tol)

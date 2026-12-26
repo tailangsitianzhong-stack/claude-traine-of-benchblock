@@ -227,29 +227,6 @@ def hang(M, b, parent, p):
     """世界で真下を向く骨。p は世界の点。中に置く部品の座標の原点を返す"""
     q = at_world(M, parent, p); M.bone(b, parent, fl(q)); twist_(M, b); return np.array(fl(q))
 def slashfx(M, at, R, w=7., K=6., b='fx_slash', n=9, span=105): crescent(M, b, at, K, R, w, span, n, cs=LV)
-def finish(M, fn=None):
-    snap(M); os.makedirs(f'{HERE}/{M.name}', exist_ok=True); settle(M); M.save(f'{HERE}/{M.name}', fn(M) if fn and '--rest' not in sys.argv else ()); print('部品', len(M.cubes))
-# ---- 動きの光 (普段は大きさ 0、体の中に隠す)
-def keycut(M, at, R, w=6., K=6., b='fx_slash', n=9, span=100):
-    """斬撃の光: なめらかな弧の外側に、鍵の歯の形の欠けを付ける。先端が +X"""
-    M.bone(b, 'root', at); at = np.array(at, float); g = 1 / M.D; q_ = lambda v: max(g, round(v / g) * g)
-    for k in range(n):
-        u = (k + .5) / n; f = math.sin(math.pi * min(1, .08 + .76 * u)) ** 1.2; a = math.radians(-span * (1 - u)); W = q_(w * f / K); r = (R - .28 * w) / K - W / 2; L = max(2 * g, math.ceil(2 * math.pi * (R - .3 * w) / K * span / 360 / n * 1.04 / g) * g)
-        P = [('', r, W, L, 0)] + ([('t', r + W / 2 + q_(.26 * w * f / K) / 2 - .02, q_(.26 * w * f / K), max(g, q_(L * .6)), 1)] if k % 2 and f > .35 else [])
-        for m, r_, W_, L_, e in P: c = np.round(at + [math.cos(a) * r_, math.sin(a) * r_, 0], 3); M.C(b, f'{b}_{k + 1}{m}', c - [W_ / 2, L_ / 2, g / 2 + .02 * e], c + [W_ / 2, L_ / 2, g / 2 + .02 * e], lambda q, u=u, e=e: glowc(.8 + 3.6 * u + 1.3 * e + (1.2 * ((q.x - at[0]) ** 2 + (q.y - at[1]) ** 2) ** .5 * K / R - .9 if not e else 0) + (rnd(q.i, q.j, q.n) - .5) * .5), (0, 0, math.degrees(a)), fl(c))
-def fxkey(M, b, at, s=1, rows=None, glow=True): M.bone(b, 'root', at); r = rows or KEYBIG; W, H = len(r[0]) / M.D * s, len(r) / M.D * s; at = np.array(at, float); M.C(b, b + '_p', at - [W / 2, H / 2, .25], at + [W / 2, H / 2, .25], pix(r, AU, .6, glow))
-def fxflame(M, b, at, n=3, w=1.5, h=3, r=1., parent='root'):
-    """小さな魂の火の束"""
-    M.bone(b, parent, at)
-    for k in range(n): a = 2.4 * k; p = np.array(at, float) + [r * math.cos(a) * (n > 1), .07 * k, r * math.sin(a) * (n > 1)]; wisp(M, b, f'{b}_{k + 1}', p, w, h, 2 * k)
-def fxring(M, b, at, r, n=10, w=None, h=1.):
-    """床の光の輪: 鎖の輪を並べた形"""
-    M.bone(b, 'root', at); at = np.array(at, float); g = 1 / M.D; w = max(3 * g, round((w or 2 * math.pi * r / n * 1.1) / g) * g); h = max(3 * g, round(h / g) * g)
-    def f(q):
-        if not flat_(q): return None
-        m = min(edge2(q)); return None if m >= 1 else glowc(4.8 - rnd(q.i, 3))
-    f = cut(f)
-    for k in range(n): d = .02 * (k % 2); M.C(b, f'{b}_{k + 1}', at + [-w / 2, -g / 2 + d, -r - h / 2], at + [w / 2, g / 2 + d, -r + h / 2], f, (0, 360 / n * k, 0), fl(at)); share(M, (b, 'rg'))
 def edge2(q): return min(q.i, q.w - 1 - q.i), min(q.j, q.h - 1 - q.j)
 def finish(M, fn=None):
     snap(M); os.makedirs(f'{HERE}/{M.name}', exist_ok=True); settle(M); M.save(f'{HERE}/{M.name}', fn(M) if fn and '--rest' not in sys.argv else ()); print('部品', len(M.cubes))
@@ -266,6 +243,15 @@ def fxflame(M, b, at, n=3, w=1.5, h=3, r=1., parent='root'):
     """小さな魂の火の束"""
     M.bone(b, parent, at)
     for k in range(n): a = 2.4 * k; p = np.array(at, float) + [r * math.cos(a) * (n > 1), .07 * k, r * math.sin(a) * (n > 1)]; wisp(M, b, f'{b}_{k + 1}', p, w, h, 2 * k)
+def star(n, r0, r1, k):
+    """光の輪と、k 本の先細りの光条の絵 (# が明るい、o が先の方)"""
+    out = []
+    for j in range(n):
+        L = ''
+        for i in range(n):
+            x, y = i + .5 - n / 2, j + .5 - n / 2; r = math.hypot(x, y); a = (math.degrees(math.atan2(x, y)) % (360 / k)) / (360 / k); w = r * min(a, 1 - a) * 2 * math.pi / k; L += '#' if r0 <= r <= r1 else 'o' if r1 < r <= n / 2 + .2 and w < .75 * (1.3 - r / n * 2 * .6) + .2 else '.'
+        out.append(L)
+    return out
 def fxring(M, b, at, r, n=10, w=None, h=1.):
     """床の光の輪: 鎖の輪を並べた形"""
     M.bone(b, 'root', at); at = np.array(at, float); w = w or 2 * math.pi * r / n * 1.02; g = 1 / M.D; w = max(3 * g, round(w / g) * g)
