@@ -180,5 +180,15 @@ def claw(M, b, name, p, d, w, L, paint, n=(0, 0, 1), k=2):
     p = np.array(p, float); d = unitv(np.array(d, float)); r = euler(basis(d, n)); o = fl(p)
     for i in range(k):
         a, z = L * i / k, L * (i + 1) / k; v = max(.5, round(w * (1 - i / k * .7) * 2) / 2); M.C(b, f'{name}_{i + 1}', p + [-v / 2, a - .1 * i, -v / 2], p + [v / 2, z, v / 2], paint, r, o)
+HS = [(112, 106, 122), (141, 135, 148), (176, 168, 178), (207, 198, 204), (226, 218, 224), (244, 238, 240), (252, 249, 249)]  # 聖火台の石 (#8d8794 #cfc6cc #f4eef0)
+def hstone(l=0., seed=0, gold=None):
+    """聖火台の石: 面ごとの明るさ + 角の光 + まばらな筋。gold: 縁に金の線を入れる辺"""
+    def f(q):
+        if gold and ((('t' in gold) and q.j == 0) or (('b' in gold) and q.j == q.h - 1) or (('s' in gold) and q.i in (0, q.w - 1))): return ramp(AU, 4.4 - .9 * (q.j / max(1, q.h - 1)))
+        v = 3.1 + l + {"up": 1.1, "down": -1.6, "north": .15, "south": -.35}.get(q.face, -.3) - .8 * (q.j / max(1, q.h - 1)) * (q.face not in ('up', 'down')) + (rnd(q.i // 2, q.j // 2, seed) - .5) * .5
+        if min(q.i, q.w - 1 - q.i) == 0 or q.j == 0: v += .7
+        if abs(((q.x * .8 + q.y * .55 + q.z * .6 + seed * 1.7) % 7) - 3.5) < .16: v -= 1.1
+        return ramp(HS, v)
+    return f
 def finish(M, fn=None):
     snap(M); os.makedirs(f'{HERE}/{M.name}', exist_ok=True); settle(M); M.save(f'{HERE}/{M.name}', fn(M) if fn and '--rest' not in sys.argv else ()); print('部品', len(M.cubes))

@@ -67,7 +67,7 @@ for s, n in side2(): bone(f'bustle_{n}', 'body', (2.2 * s, 20.5, 1.4), (-24, -38
 flip(M, 'bst_r', 'bst_l'); C('body', 'bow_k', (-1.25, 19.5, 2.2), (1.25, 21.75, 3.5), sa(1.)); S('body', 'bow_l', (1, 19.25, 2.4), (4.5, 22, 3.1), sa(.9), (0, 12, 16), (1.2, 20.6, 2.8))
 # ---- 長い柄の黒い手鏡
 H = hold(M, 'mirror', 'right_forearm', RH, (.24, 1, -.14), (0, .14, 1)); A = lambda n, a, z, p, *r: C('mirror', n, H + a, H + z, p, *r); MC = 14.75
-A('mr_pole', (-.5, -15.5, -.5), (.5, 9, .5), lambda q: ramp(SB, 4.6 - (q.i % 2)) if q.j % 9 else ramp(AU, 4.2)); A('mr_tip', (-.6, -18, -.6), (.6, -15.2, .6), goldm(.2, 0)); A('mr_k1', (-1, -1.9, -1), (1, -1.1, 1), goldm(.4, 0)); A('mr_k2', (-1, 1.1, -1), (1, 1.9, 1), goldm(.4, 0)); A('mr_neck', (-1.25, 7, -1), (1.25, 9.25, 1), goldm(.3))
+A('mr_pole', (-.5, -9.5, -.5), (.5, 9, .5), lambda q: ramp(SB, 4.6 - (q.i % 2)) if q.j % 9 else ramp(AU, 4.2)); A('mr_tip', (-.6, -12, -.6), (.6, -9.2, .6), goldm(.2, 0)); A('mr_k1', (-1, -1.9, -1), (1, -1.1, 1), goldm(.4, 0)); A('mr_k2', (-1, 1.1, -1), (1, 1.9, 1), goldm(.4, 0)); A('mr_neck', (-1.25, 7, -1), (1.25, 9.25, 1), goldm(.3))
 def glass(q):
     if q.face not in ('north', 'south'): return ramp(AU, 2)
     x, y = q.x - H[0], q.y - H[1] - MC; r = math.hypot(x / 4.2, y / 5.2)

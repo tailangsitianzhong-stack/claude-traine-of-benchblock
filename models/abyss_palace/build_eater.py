@@ -95,7 +95,7 @@ for s, n, k in ((1, 'right', 1), (-1, 'left', 2)):
         R, p = world(M, b); bone(f'shroud_{kk}', 'shroud', fl(p), euler(R)); d = np.array(M.bones[f'shroud_{kk}']['origin']) - np.array(M.bones[b]['origin'])
         def B_(name, a, z, paint, d=d, kk=kk, s=s): a, z = mm(s, a, z); C(f'shroud_{kk}', name, fl(d + a), fl(d + z), (lambda p_, d: (lambda f: (setattr(f, 'cut', getattr(p_, 'cut', 0)), f)[1])(lambda q: (setattr(q, 'x', (q.x - d[0]) * s), setattr(q, 'y', q.y - d[1]), setattr(q, 'z', q.z - d[2]), p_(q))[3]))(paint, d))
         c = n[0]
-        if kk <= 2: B_(f'sv_a{c}', (12, 34, -5), (22.25, 51, 5.2), smoke(.3, 34, 6, 1)); B_(f'sv_b{c}', (20.75, 30, -4.5), (23.25, 50, 5), smoke(.6, 30, 9, 2)); B_(f'sv_c{c}', (13, 29, 4.6), (22, 49, 6.4), smoke(.4, 29, 9, 3))
+        if kk <= 2: B_(f'sv_a{c}', (12, 34, -5), (22.25, 51, 5.2), smoke(.3, 34, 6, 1)); B_(f'sv_b{c}', (20.75, 30.2, -4.5), (23.25, 49.8, 5), smoke(.6, 30, 9, 2)); B_(f'sv_c{c}', (13, 29, 4.6), (22, 49, 6.4), smoke(.4, 29, 9, 3))
         else: B_(f'sw_a{c}', (14, 15, -5), (24, 33.5, 5.2), smoke(.2, 15, 8, 4)); B_(f'sw_b{c}', (22.8, 12, -4), (24.8, 31, 4.75), smoke(.5, 12, 9, 5)); B_(f'sw_c{c}', (15, 12.5, 4.75), (23, 32, 6.5), smoke(.3, 12.5, 9, 6)); B_(f'sw_d{c}', (15.5, 12, -6.4), (22.5, 30, -4.6), smoke(.5, 12, 9, 7))
 # 5-7: 肩と背のかたまり
 sh(5, (0, 52, 4)); C('shroud_5', 'so_y', (-17, 45, -7.5), (17, 55.5, 10.75), smoke(.4, 45, 4, 8)); C('shroud_5', 'so_h1', (-13.75, 50.5, -5.5), (13.75, 62.25, 14.25), smoke(.6, 50.5, 3, 9), (10, 0, 0), (0, 52, 4)); C('shroud_5', 'so_h2', (-9.75, 59, -3), (9.75, 66.75, 11.75), smoke(.8, 59, 2, 10), (14, 0, 0), (0, 58, 4))
