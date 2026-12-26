@@ -86,7 +86,7 @@ class Model:
                         col = c['paint'](q)
                         if col is None: continue
                         s = np.s_[(py + j) * k:(py + j + 1) * k, (px + i) * k:(px + i + 1) * k]; al = c.get('alpha', 255); img[s] = (*mul(col[:3], self.shade.get(f, 1)), al(q) if callable(al) else al)   # alpha: 半透明 (値か、ドットごとの関数)
-                        lit[s] = img[s] if len(col) > 3 else 0                    # 4つ目の値がある色は光るドット
+                        lit[s] = 0 if len(col) < 4 else img[s] if col[3] >= 1 else (*mul(img[(py + j) * k, (px + i) * k, :3], col[3]), 255)                    # 4つ目の値がある色は光るドット (1 未満は薄い光)
         self.lit = Image.fromarray(lit) if lit.any() else None
         return Image.fromarray(img)
     def save(self, folder, animations=()):
