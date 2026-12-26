@@ -77,6 +77,10 @@
 - `items/soulfire_staff.json` (アイテム定義。`assets/delversrealm/items/` へ置く) で、持ち物欄・地面・額縁・棚では長い炎と粒 `soulfire_staff_flame` も重なる。`.png.mcmeta` も必ず一緒に `textures/item/` へ置く。手に持っている時は、動く演出モデル `soulfire_staff_moves/soul_flame` を使う (アイテム側では描かない)
 - 作り直し: `python3 build_soulfire_staff.py` のあと2つとも `finish_item.cjs`
 
+## 冥魂の大斧と杖 (`abyssal_withered_king_axe/`, `abyssal_soulfire_staff/`)
+
+- 枯王の大斧と魂火の杖の強化版。持ち方・長さ・まとまりの名前は元と同じ。説明は `../abyssal/README_1.md`、作り直しは `python3 build_abyssal_weapons.py [axe staff]` のあと4つとも `finish_item.cjs`
+
 ## 伸びる炎の刃 (`sun_greatsword_flame/`)
 
 - 大剣のモデルは変えず、炎だけのモデルを重ねて描く。持ち方の値を合わせてあるので、そのまま重ねれば位置が合う
