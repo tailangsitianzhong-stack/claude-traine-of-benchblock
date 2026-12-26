@@ -12,6 +12,8 @@
 | 霧の狩装束 `mist` | 50・86・44・42 = 222 | [mist/README.md](mist/README.md) |
 | 陽光の砂王の装束 `sunlit_sand_king` (砂王の装束に飾りを足した版) | 63・94・58・54 = 269 | [sunlit_sand_king/README.md](sunlit_sand_king/README.md) |
 | 陽光の霧の狩装束 `sunlit_mist` (霧の狩装束に飾りを足した版) | 77・111・54・58 = 300 | [sunlit_mist/README.md](sunlit_mist/README.md) |
+| 冥魂の枯王 `abyssal_withered_king` (枯王の強化版) | 69・113・65・52 = 299 | [../abyssal/README_2.md](../abyssal/README_2.md) |
+| 冥魂の魂火 `abyssal_soulfire` (魂火の強化版) | 64・93・42・42 = 241 | [../abyssal/README_2.md](../abyssal/README_2.md) |
 | 枯王 `withered_king` | 48・82・52・42 = 224 | [withered_king/README.md](withered_king/README.md) |
 | 魂火 `soulfire` | 45・76・37・34 = 192 | [soulfire/README.md](soulfire/README.md) |
 
