@@ -93,11 +93,11 @@ for k, (a, z, r) in enumerate((((-.3, 9.6, -3.5), (.3, 11.2, -2.9), -14), ((-.26
 bone('flame', 'root', (0, 11.9, 0)); flame('flame', 'soul', (0, 11.9, 0), 2.5, 3.5, 2)
 # ---- 浮く環: 文字の刻まれた石と、鎖のつなぎ (4組)
 bone('ring', 'root', (0, 14.9, 0)); RR = 6.1
-RUN = ["#.#", "##.", "#.#", ".#.", "###"]
+RUN = (["#..", "##.", "#.#", ".##", "..#"], ["..#", "###", "#..", "###", "..#"], ["##.", "#..", "###", "..#", ".##"])
 def stone(k):
     def f(q):
         i, j = q.i - (q.w - 3) // 2, q.j - (q.h - 5) // 2
-        if q.face in ('north', 'south') and 0 <= i < 3 and 0 <= j < 5 and RUN[(j + k) % 5][i] == '#': return glow(4.2)
+        if q.face in ('north', 'south') and 0 <= i < 3 and 0 <= j < 5 and RUN[k][j][i] == '#': return glow(4.2)
         return trim(obs(3.4, .7), 1, 'tb')(q)
     return f
 def link(q):
