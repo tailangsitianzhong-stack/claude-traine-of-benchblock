@@ -30,7 +30,9 @@ def soulfilter(M):
             if c is None or len(c) < 4: return c
             h, d = hue(c); return c if 252 < h < 305 or d < .1 else soul(c)
         return keepcut(f, p)
-    for c in M.cubes: p = c['paint']; P.setdefault(id(p), mk(p)); c['paint'] = P[id(p)]
+    for c in M.cubes:
+        if c['bone'].startswith(getattr(M, 'keep', ('\0',))): continue                       # 元の色のまま残す所 (大司教の4色の翼)
+        p = c['paint']; P.setdefault(id(p), mk(p)); c['paint'] = P[id(p)]
 def rift(p, k=3., w=.2, share=.45, seed=0, v=4.2, faces=('north', 'south', 'east', 'west', 'up')):
     """割れ目: なわばりの境目のうち share の割合の線だけが、紫白に光る。まわりは暗く焦げる"""
     def f(q):
@@ -60,7 +62,7 @@ def lit_near(p, q):
         r = Moved(q, di, dj)
         if 0 <= r.i < q.w and 0 <= r.j < q.h and (c := p(r)) is not None and len(c) > 3: return True
     return False
-def fissure(p, c, n=5, L=6., seed=0, w=.34, faces=('north',), v=5., a0=None, keep=True):
+def fissure(p, c, n=5, L=6., seed=0, w=.34, faces=('north',), v=5., a0=None, keep=True, lim=330):
     """1点から枝を伸ばす割れ目。中心ほど太く白く、先は紫に細る。白銀の縁と、光っている所のまわりは避ける。c: 中心 (面の横, 高さ。上の面では横, 奥行き)"""
     S = []
     for i in range(n):
@@ -74,18 +76,19 @@ def fissure(p, c, n=5, L=6., seed=0, w=.34, faces=('north',), v=5., a0=None, kee
         x, y = {'n': (q.x, q.y), 's': (q.x, q.y), 'u': (q.x, q.z), 'd': (q.x, q.z)}.get(q.face[0], (q.z, q.y)); P = np.array([x, y]); A, D = S[:, :2], S[:, 2:4] - S[:, :2]; t = np.clip(((P - A) * D).sum(1) / (D ** 2).sum(1), 0, 1); r = np.hypot(*(P - A - D * t[:, None]).T); T = S[:, 4] + (S[:, 5] - S[:, 4]) * t; W = np.maximum(.25, w * (1.15 - T)); k = int((r / W).argmin()); return r[k] / W[k], T[k], r[k]
     def f(q):
         c_ = p(q)
-        if c_ is None or len(c_) > 3 or q.face not in faces or sum(c_) > 330: return c_
+        if c_ is None or len(c_) > 3 or q.face not in faces or sum(c_) > lim: return c_
         u, t, r = near(q)
         if u >= 2.1 or keep and lit_near(p, q): return c_
         return G.lit(G.ramp(FL, v - 2.7 * t - .5 * u)) if u < 1 else mix(c_, (5, 3, 10), .62)
     return f
-def seam_(p, paths, w=.6, face='north', v=5.2, hole=0.):
+def seam_(p, paths, w=.6, face='north', v=5.2, hole=0., keep=False):
     """折れ線に沿う大きな割れ目。hole: まん中が抜けて奥が見える幅"""
     S = [(np.array(P[:-1], float), np.array(P[1:], float) - np.array(P[:-1], float), np.array(P[0], float), np.array(P[-1], float)) for P in paths]; back = {'north': 'south', 'south': 'north'}.get(face)
     def f(q):
         c = p(q)
         if c is None or q.face not in (face, back): return c
-        a = np.array([q.x, q.z if face in ('up', 'down') else q.y]); B = (1e9, 1.)
+        if keep and len(c) > 3: return c
+        a = np.array([q.z if face in ('east', 'west') else q.x, q.z if face in ('up', 'down') else q.y]); B = (1e9, 1.)
         for A, D, e0, e1 in S: t = np.clip(((a - A) * D).sum(1) / (D ** 2).sum(1), 0, 1); d = np.hypot(*(a - A - D * t[:, None]).T).min(); W = w * min(1, .3 + .14 * min(np.hypot(*(a - e0)), np.hypot(*(a - e1)))) * (1 + .22 * math.sin(1.7 * a[1] + a[0])); B = min(B, (d / W, W))
         u, W = B
         if q.face == back: return None if hole and u < hole else c
@@ -93,6 +96,11 @@ def seam_(p, paths, w=.6, face='north', v=5.2, hole=0.):
         return G.lit(G.ramp(FL, v - 2.4 * max(0, u - hole) / (1 - hole))) if u < 1 else mix(c[:3], (5, 3, 10), .7) if (u - 1) * W < .55 else c
     if hole: f.cut = True
     return f
+def rend(M, names, a, b, seed=0, w=.7, face='north', br=2, amp=1.):
+    """a から b へ走る1本のぎざぎざの裂け目と、br 本の枝。a, b: (面の横, 高さ)"""
+    a, b = np.array(a, float), np.array(b, float); d = b - a; L = float(np.hypot(*d)); n = max(3, round(L / 2.2)); u = d / L; v = np.array([-u[1], u[0]]); P = [a + d * i / n + v * amp * (0 if i in (0, n) else (1 if i % 2 else -1) * (.35 + .75 * rnd(seed, i, 3))) for i in range(n + 1)]; Q = [[tuple(p) for p in P]]
+    for k in range(br): i = 1 + int((n - 1) * (k + .3 + .4 * rnd(seed, k, 5)) / max(1, br)); g = (1 if i % 2 else -1); e = P[i] + v * g * (1.3 + 1.2 * rnd(seed, k, 7)) + u * (.6 + .8 * rnd(seed, k, 9)); Q.append([tuple(P[i]), tuple(e), tuple(e + v * g * .6 + u * 1.3)])
+    wrap(M, names, lambda p: seam_(p, Q, w, face, keep=True))
 def split(M, names, c, n=5, L=6., seed=0, **o): wrap(M, names, lambda p: fissure(p, c, n, L, seed, **o))
 def gleam(M, names, v=0., faces=None):
     """宝石などを、元の明暗のまま光らせる"""
@@ -155,6 +163,11 @@ def flicker(M, Z, A, L, loop, t, o, name=''):
     for i, (b, a, s) in enumerate(M.wisps):
         p = A.B[b]['parent']; R, _ = Z.near_pose(A, o, p); k = 1 + i % 2; g = e * a
         o[b] = (R.T @ Z.rx(7 * g * Z.sn(t, L, k, s)) @ Z.rz(8 * g * Z.sn(t, L, 1, s + 1.3)), R.T @ np.array([0, .35 * g * Z.sn(t, L, 1, s), 0]), np.array([1 - .06 * g * Z.sn(t, L, 2, s), 1 + .14 * g * Z.sn(t, L, 2, s), 1 - .06 * g * Z.sn(t, L, 2, s)]) * off)
+def caller(name):
+    """いま動きを組み立てている元の関数 (名前 name) の中の変数を見る"""
+    f = sys._getframe(1)
+    while f and f.f_code.co_name != name: f = f.f_back
+    return f.f_locals
 def moves(M, Z, fn, more=None, clips=None):
     """Z.fn(M) を、人魂の揺れ (と more(K, name, L, loop, t, o, v)) を重ねて焼く。clips(K, out): 新しい動きを足す"""
     kin0, done0, prop0 = getattr(Z, 'kin', None), getattr(Z, 'done', None), getattr(Z, 'Prop', None)

@@ -1,5 +1,5 @@
 // 任意の角度で大きく撮影して横に並べる。
-// 使い方: node shot.cjs <model.bbmodel> <out.png> <yaw,pitch[,anim,time]> ...   環境変数 SIZE=700  FOCUS=ボーン名(その付近を拡大)  ZOOM=1.4(引いて撮る)  FIX=中心の高さ,半径(枠を固定。GIF 用)  BG=背景色
+// 使い方: node shot.cjs <model.bbmodel> <out.png> <yaw,pitch[,anim,time]> ...   環境変数 SIZE=700  FOCUS=ボーン名(その付近を拡大)  ZOOM=1.4(引いて撮る)  FIX=中心の高さ,半径(枠を固定。GIF 用)  BG=背景色  FLOOR=色(y=0 に床の板を置く。床下は隠れる)
 //   yaw 0=正面, 正でキャラの左側へ回り込む (90=左側面, 180=背面, -90=右側面)。pitch 正で見下ろし。
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -7,7 +7,7 @@ const [model, out, ...angles] = process.argv.slice(2);
 (async () => {
   const browser = await chromium.connectOverCDP(`http://127.0.0.1:${process.env.BB_PORT || 9333}`);
   const page = browser.contexts()[0].pages()[0];
-  const url = await page.evaluate(async ({ content, name, angles, S, focus, zoom, fix, bg }) => {
+  const url = await page.evaluate(async ({ content, name, angles, S, focus, zoom, fix, bg, floor }) => {
     while (ModelProject.all.length) { Project.saved = true; await Project.close(true); }
     loadModelFile({ name, path: '/nonexistent/' + name, content });
     await new Promise(r => setTimeout(r, 1000));
@@ -23,6 +23,7 @@ const [model, out, ...angles] = process.argv.slice(2);
     const cv = document.createElement('canvas'); cv.width = S * angles.length; cv.height = S;
     const g = cv.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, cv.width, S);
     const rest = box(), c = rest.getCenter(new THREE.Vector3()); if (fix) c.set(0, fix[0], 0); const r = fix ? fix[1] : rest.getSize(new THREE.Vector3()).length() / 2 * .92 * zoom;
+    let fl; if (floor) { fl = new THREE.Mesh(new THREE.PlaneGeometry(320, 320), new THREE.MeshBasicMaterial({ color: floor })); fl.rotation.x = -Math.PI / 2; fl.position.y = -.02; scene.add(fl); }
     for (let n = 0; n < angles.length; n++) {
       const [yaw, pitch, anim, time] = angles[n].split(',');
       if (anim) { Modes.options.animate.select(); Animation.all.find(a => a.name === anim).select(); Timeline.setTime(+time); Animator.preview(); }
@@ -33,8 +34,8 @@ const [model, out, ...angles] = process.argv.slice(2);
       let u; Canvas.withoutGizmos(() => { pv.render(); u = pv.canvas.toDataURL(); });
       await new Promise(res => { const im = new Image(); im.onload = () => { g.drawImage(im, n * S, 0, S, S); res(); }; im.src = u; });
     }
-    if (Modes.selected.id !== 'edit') Modes.options.edit.select();
+    if (fl) scene.remove(fl); if (Modes.selected.id !== 'edit') Modes.options.edit.select();
     Project.saved = true; return cv.toDataURL();
-  }, { content: fs.readFileSync(model, 'utf8'), name: path.basename(model), angles, S: +(process.env.SIZE || 700), focus: process.env.FOCUS || '', zoom: +(process.env.ZOOM || 1), fix: process.env.FIX ? process.env.FIX.split(',').map(Number) : null, bg: process.env.BG || '#f2efe8' });
+  }, { content: fs.readFileSync(model, 'utf8'), name: path.basename(model), angles, S: +(process.env.SIZE || 700), focus: process.env.FOCUS || '', zoom: +(process.env.ZOOM || 1), fix: process.env.FIX ? process.env.FIX.split(',').map(Number) : null, bg: process.env.BG || '#f2efe8', floor: process.env.FLOOR || '' });
   fs.writeFileSync(out, Buffer.from(url.split(',')[1], 'base64')); process.exit(0);
 })().catch(e => { console.error(e.message); process.exit(1); });
