@@ -4,12 +4,12 @@
 import void as _v; VOIDP = _v.void
 from void import *
 _v.TALL = 0.
-M = VModel('void_king', 512, 2); M.gap = .04; C, S2, bn, seg, spike = M.C, M.S2, M.bone, M.seg, M.spike; vo = flesh
+M = VModel('void_king', 512, 2, uvh=64); M.gap = .04; C, S2, bn, seg, spike = M.C, M.S2, M.bone, M.seg, M.spike; vo = flesh
 SIDE = ((1, 'right'), (-1, 'left'))
 def deep(p, D):
     """下と後ろほど沈む色、板の下端の濃い影、上端の明るい筋"""
     y = (p.y - p.y.min()) / max(.5, float(np.ptp(p.y))) if p.face not in ('up', 'down') else np.full((p.h, p.w), .7); return -1.1 * np.clip((21 - p.W[..., 1]) / 21, 0, 1) - .9 * np.clip((p.W[..., 2] - 1) / 5, 0, 1) - 1.7 * np.clip(.45 - y, 0, 1) + 1.1 * np.clip(y - .72, 0, 1) - .8 * (p.face in ('east', 'west'))
-def bo(l=.5, crack=.55, *m, cell=6., chip=.75, glow=0., seed=0, **k): return bone(l - .55, crack, cell, .34, chip, .95, glow, seed, mods=(*m, deep), **k)
+def bo(l=.5, crack=.55, *m, cell=6., chip=.42, glow=0., seed=0, **k): return bone(l - .55, crack, cell, .34, chip, .95, glow, seed, mods=(*m, deep), **k)
 # ================ 骨組み (腕と脚はまっすぐ下げて作る)
 bn('root', None, (0, 0, 0)); bn('body', 'root', (0, 23, 0)); bn('chest', 'body', (0, 28, .25), (4, 0, 0)); bn('head', 'chest', (0, 37.25, -.25), (3, 0, 0)); bn('crown', 'chest', (0, 41.5, 6.75), (-6, 0, 0))
 AX, SY, EY_, WY = 6.5, 35.25, 27., 18.75; LX, HY, KY, AY = 2.9, 22.25, 12.5, 2.75
