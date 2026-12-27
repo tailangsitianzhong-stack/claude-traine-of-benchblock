@@ -4,7 +4,7 @@ import build_giant as g, giant_move as Z
 from rig import *
 def f(M):
     A = Giant(M); base = {}
-    if len(sys.argv) > 2: Z.DU.update({b: np.array(M.bones[b]['origin'], float) for b in M.bones if b.startswith('fx_')}); base = {c.name: c for c in Z.giant_clips(A)}[sys.argv[2]].F[0]
+    if len(sys.argv) > 2: Z.DU.update({b: np.array(M.bones[b]['origin'], float) for b in M.bones if b.startswith('fx_')}); A.mid = Z.mids(M); base = {c.name: c for c in Z.giant_clips(A)}[sys.argv[2]].F[0]
     def fn(t):
         o = {b: (I3, None, ONE * 0.) for b in M.bones if b.startswith(('fx_', 'scar_'))} | {b: v for b, v in base.items()}
         for n in range(1, 8):
